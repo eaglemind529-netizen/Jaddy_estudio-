@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -43,7 +44,20 @@
         <h1 class="text-4xl md:text-6xl font-black italic uppercase tracking-tighter">THE <span class="text-orange-500">MARKET</span></h1>
         <p class="text-[9px] font-bold text-neutral-500 uppercase tracking-[0.4em] mt-2 text-center">Jaddy Studio Professional Production</p>
         
-        <div class="flex justify-center gap-2 mt-8">
+        <!-- BARRA DE BÚSQUEDA POR ETIQUETAS -->
+        <div class="max-w-md mx-auto mt-6 px-4">
+            <div class="relative">
+                <i data-lucide="search" class="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-500"></i>
+                <input type="text" id="tagSearchInput" oninput="window.handleTagSearch(this.value)" placeholder="Buscar por etiquetas (ej. trap, rap, dark, guitarras)..." class="w-full bg-[#111] border border-white/10 rounded-full py-3 pl-11 pr-4 text-xs font-bold text-white placeholder-neutral-600 focus:border-orange-500 outline-none transition-all uppercase tracking-wider">
+            </div>
+            <div id="activeTagPill" class="hidden mt-2 flex items-center justify-center gap-2">
+                <span class="text-[8px] uppercase tracking-widest text-neutral-500 font-bold">Filtro activo:</span>
+                <span id="tagNameDisplay" class="bg-orange-500/20 text-orange-500 border border-orange-500/30 px-2 py-0.5 rounded-full text-[9px] font-black uppercase"></span>
+                <button onclick="window.clearTagSearch()" class="text-neutral-500 hover:text-white cursor-pointer"><i data-lucide="x" class="w-3 h-3"></i></button>
+            </div>
+        </div>
+
+        <div class="flex justify-center gap-2 mt-6">
             <button onclick="window.filterBeats('all')" id="filter-all" class="filter-btn active px-4 py-1.5 rounded-full border border-white/10 text-[9px] font-black uppercase tracking-widest transition-all cursor-pointer">Todo</button>
             <button onclick="window.filterBeats('exclusiva')" id="filter-exclusiva" class="filter-btn px-4 py-1.5 rounded-full border border-white/10 text-[9px] font-black uppercase tracking-widest transition-all cursor-pointer">Exclusivas</button>
             <button onclick="window.filterBeats('licencia')" id="filter-licencia" class="filter-btn px-4 py-1.5 rounded-full border border-white/10 text-[9px] font-black uppercase tracking-widest transition-all cursor-pointer">Licencias</button>
@@ -79,7 +93,6 @@
         </div>
     </main>
 
-    <!-- Reproductor -->
     <div id="player" class="hidden fixed bottom-0 left-0 right-0 z-[100] glass p-4 md:p-6 shadow-2xl border-t border-orange-500/20">
         <div class="max-w-6xl mx-auto">
             <div class="flex justify-between items-center mb-4">
@@ -178,6 +191,7 @@
         const db = getFirestore(app);
         let allBeats = [];
         let currentFilter = 'all';
+        let currentTagQuery = '';
         let selectedBeat = null;
         let selectedMode = 'contado';
         let lastNotifCount = null;
@@ -289,12 +303,43 @@
             render();
         };
 
+        window.handleTagSearch = (val) => {
+            currentTagQuery = val.trim().toLowerCase();
+            const pillContainer = document.getElementById('activeTagPill');
+            const nameDisplay = document.getElementById('tagNameDisplay');
+            if (currentTagQuery.length > 0) {
+                pillContainer.classList.remove('hidden');
+                nameDisplay.innerText = `#${currentTagQuery}`;
+            } else {
+                pillContainer.classList.add('hidden');
+            }
+            render();
+        };
+
+        window.clearTagSearch = () => {
+            document.getElementById('tagSearchInput').value = '';
+            currentTagQuery = '';
+            document.getElementById('activeTagPill').classList.add('hidden');
+            render();
+        };
+
         function render() {
             const g = document.getElementById('grid');
-            const filtered = allBeats.filter(b => currentFilter === 'all' || b.category === currentFilter);
+            let filtered = allBeats.filter(b => currentFilter === 'all' || b.category === currentFilter);
             
+            if (currentTagQuery !== '') {
+                filtered = filtered.filter(b => {
+                    const titleMatch = b.title && b.title.toLowerCase().includes(currentTagQuery);
+                    const genreMatch = b.genre && b.genre.toLowerCase().includes(currentTagQuery);
+                    const descMatch = b.description && b.description.toLowerCase().includes(currentTagQuery);
+                    // Soporte adicional si los beats tienen un campo de etiquetas separado (como tags o keywords)
+                    const tagsMatch = b.tags && Array.isArray(b.tags) && b.tags.some(t => t.toLowerCase().includes(currentTagQuery));
+                    return titleMatch || genreMatch || descMatch || tagsMatch;
+                });
+            }
+
             if (filtered.length === 0) {
-                g.innerHTML = `<div class="p-20 text-center text-neutral-600 font-bold uppercase text-xs">No hay pistas disponibles en esta categoría.</div>`;
+                g.innerHTML = `<div class="p-20 text-center text-neutral-600 font-bold uppercase text-xs">No hay pistas disponibles con esta etiqueta o filtro.</div>`;
                 return;
             }
 
@@ -357,4 +402,4 @@
     </script>
 </body>
 </html>
-
+```
