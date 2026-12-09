@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -15,7 +14,9 @@
         .glass { background: rgba(13, 13, 13, 0.95); backdrop-filter: blur(20px); border-top: 1px solid #ea580c; }
         #purchaseModal { backdrop-filter: blur(8px); background: rgba(0,0,0,0.8); }
         .tab-active { background: #ea580c; color: white; }
-        .filter-btn.active { background: #ea580c; color: white; border-color: #ea580c; }
+        .filter-btn { background: rgba(255, 255, 255, 0.03); color: #a3a3a3; border-color: rgba(255, 255, 255, 0.1); }
+        .filter-btn:hover { background: rgba(255, 255, 255, 0.08); color: #ffffff; }
+        .filter-btn.active { background: #ea580c; color: white; border-color: #ea580c; box-shadow: 0 8px 24px rgba(234, 88, 12, 0.25); }
         audio::-webkit-media-controls-enclosure { overflow:hidden; }
         ::-webkit-scrollbar { width: 6px; }
         ::-webkit-scrollbar-track { background: #050505; }
@@ -57,10 +58,16 @@
             </div>
         </div>
 
-        <div class="flex justify-center gap-2 mt-6">
-            <button onclick="window.filterBeats('all')" id="filter-all" class="filter-btn active px-4 py-1.5 rounded-full border border-white/10 text-[9px] font-black uppercase tracking-widest transition-all cursor-pointer">Todo</button>
-            <button onclick="window.filterBeats('exclusiva')" id="filter-exclusiva" class="filter-btn px-4 py-1.5 rounded-full border border-white/10 text-[9px] font-black uppercase tracking-widest transition-all cursor-pointer">Exclusivas</button>
-            <button onclick="window.filterBeats('licencia')" id="filter-licencia" class="filter-btn px-4 py-1.5 rounded-full border border-white/10 text-[9px] font-black uppercase tracking-widest transition-all cursor-pointer">Licencias</button>
+        <!-- SELECTOR DE SECCIÓN: PISTAS EXCLUSIVAS (POR DEFECTO) / PISTAS POR LICENCIA -->
+        <div id="sectionTabsContainer" class="flex flex-wrap justify-center items-center gap-3 mt-7">
+            <button onclick="window.filterBeats('exclusiva')" id="filter-exclusiva" class="filter-btn active px-5 py-2.5 rounded-full border text-[10px] font-black uppercase tracking-widest transition-all cursor-pointer flex items-center gap-2">
+                <i data-lucide="crown" class="w-3.5 h-3.5"></i>
+                <span>Pistas Exclusivas</span>
+            </button>
+            <button onclick="window.filterBeats('licencia')" id="filter-licencia" class="filter-btn px-5 py-2.5 rounded-full border text-[10px] font-black uppercase tracking-widest transition-all cursor-pointer flex items-center gap-2">
+                <i data-lucide="file-badge" class="w-3.5 h-3.5"></i>
+                <span>Pistas por Licencia</span>
+            </button>
         </div>
     </header>
 
@@ -80,6 +87,25 @@
     </div>
 
     <main class="max-w-5xl mx-auto mt-6 px-4">
+        <!-- INDICADOR DE SECCIÓN ACTIVA Y ACCESO RÁPIDO ENTRE CATÁLOGOS -->
+        <div id="sectionBanner" class="mb-4 px-5 py-3.5 rounded-2xl bg-[#0d0d0d] border border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 text-center sm:text-left">
+                <span id="sectionDot" class="w-2 h-2 rounded-full bg-orange-500 shrink-0"></span>
+                <p id="sectionBannerText" class="text-[10px] font-black uppercase tracking-widest text-neutral-300">
+                    CATÁLOGO EXCLUSIVO • DERECHOS TOTALES &amp; PRODUCCIÓN PREMIUM
+                </p>
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-2 shrink-0">
+                <button id="shareSectionBtn" onclick="window.shareSectionLink()" class="text-[9px] font-black uppercase tracking-widest text-neutral-300 hover:text-white bg-white/5 hover:bg-white/10 border border-white/10 px-3.5 py-1.5 rounded-full transition-all cursor-pointer flex items-center gap-1.5">
+                    <i data-lucide="link" class="w-3 h-3"></i>
+                    <span id="shareSectionLabel">Compartir enlace Exclusivas</span>
+                </button>
+                <button id="sectionSwitchCta" onclick="window.filterBeats('licencia')" class="text-[9px] font-black uppercase tracking-widest text-orange-500 hover:text-white bg-orange-500/10 hover:bg-orange-600 border border-orange-500/30 px-3.5 py-1.5 rounded-full transition-all cursor-pointer shrink-0">
+                    Ver Pistas por Licencia &rarr;
+                </button>
+            </div>
+        </div>
+
         <div class="hidden md:grid grid-cols-12 px-6 py-4 text-[10px] font-black uppercase text-neutral-600 tracking-widest">
             <div class="col-span-1">#</div>
             <div class="col-span-5">Título / Productor</div>
@@ -190,23 +216,70 @@
         const auth = getAuth(app);
         const db = getFirestore(app);
         let allBeats = [];
-        let currentFilter = 'all';
+        // Detectar enlace directo por parámetro de URL (?vista=exclusiva / ?vista=licencia o ?tipo=...)
+        const urlParams = new URLSearchParams(window.location.search);
+        const rawViewParam = (urlParams.get('vista') || urlParams.get('tipo') || '').toLowerCase().trim();
+        const lockedSection = (rawViewParam === 'exclusiva' || rawViewParam === 'licencia') ? rawViewParam : null;
+        // Vista principal por defecto: solo pistas exclusivas (o la sección bloqueada del enlace directo)
+        let currentFilter = lockedSection || 'exclusiva';
         let currentTagQuery = '';
         let selectedBeat = null;
         let selectedMode = 'contado';
         let lastNotifCount = null;
 
+        function copyTextFallback(text) {
+            const tempInput = document.createElement('input');
+            tempInput.value = text;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+        }
+
+        function getSectionDirectUrl(section) {
+            const targetUrl = new URL(window.location.href);
+            targetUrl.searchParams.delete('tipo');
+            targetUrl.searchParams.set('vista', section);
+            return targetUrl.toString();
+        }
+
         window.shareCatalog = () => {
+            const shareUrl = lockedSection ? getSectionDirectUrl(lockedSection) : window.location.href;
             const shareData = {
                 title: 'Jaddy Studio Marketplace',
                 text: 'Mira el catálogo de beats profesionales de Jaddy Studio:',
-                url: window.location.href
+                url: shareUrl
             };
             if (navigator.share) {
                 navigator.share(shareData).catch(err => console.log('Error compartiendo:', err));
             } else {
-                navigator.clipboard.writeText(window.location.href);
-                alert("¡Enlace del catálogo copiado al portapapeles!");
+                copyTextFallback(shareUrl);
+            }
+        };
+
+        window.shareSectionLink = () => {
+            const sectionUrl = getSectionDirectUrl(currentFilter);
+            const labelEl = document.getElementById('shareSectionLabel');
+            const defaultLabel = currentFilter === 'exclusiva' ? 'Compartir enlace Exclusivas' : 'Compartir enlace Licencias';
+
+            copyTextFallback(sectionUrl);
+            if (labelEl) {
+                labelEl.innerText = '¡Enlace copiado!';
+                setTimeout(() => {
+                    labelEl.innerText = currentFilter === 'exclusiva' ? 'Compartir enlace Exclusivas' : 'Compartir enlace Licencias';
+                }, 2200);
+            }
+
+            if (navigator.share) {
+                navigator.share({
+                    title: currentFilter === 'exclusiva' ? 'Jaddy Studio - Pistas Exclusivas' : 'Jaddy Studio - Pistas por Licencia',
+                    text: currentFilter === 'exclusiva'
+                        ? 'Explora nuestro catálogo de Pistas Exclusivas en Jaddy Studio:'
+                        : 'Explora nuestro catálogo de Pistas por Licencia en Jaddy Studio:',
+                    url: sectionUrl
+                }).catch(() => {});
+            } else if (!labelEl) {
+                console.log(defaultLabel, sectionUrl);
             }
         };
 
@@ -296,10 +369,51 @@
             lucide.createIcons();
         }
 
+        function updateSectionBanner() {
+            const bannerText = document.getElementById('sectionBannerText');
+            const switchCta = document.getElementById('sectionSwitchCta');
+            const dot = document.getElementById('sectionDot');
+            const tabsContainer = document.getElementById('sectionTabsContainer');
+            const shareSectionLabel = document.getElementById('shareSectionLabel');
+
+            if (lockedSection && tabsContainer) {
+                tabsContainer.classList.add('hidden');
+            }
+
+            if (currentFilter === 'exclusiva') {
+                bannerText.innerHTML = 'CATÁLOGO EXCLUSIVO &bull; DERECHOS TOTALES &amp; PRODUCCIÓN PREMIUM';
+                dot.className = 'w-2 h-2 rounded-full bg-orange-500 shrink-0';
+                if (shareSectionLabel) shareSectionLabel.innerText = 'Compartir enlace Exclusivas';
+                if (lockedSection) {
+                    switchCta.classList.add('hidden');
+                } else {
+                    switchCta.classList.remove('hidden');
+                    switchCta.innerHTML = 'Ver Pistas por Licencia &rarr;';
+                    switchCta.className = 'text-[9px] font-black uppercase tracking-widest text-orange-500 hover:text-white bg-orange-500/10 hover:bg-orange-600 border border-orange-500/30 px-3.5 py-1.5 rounded-full transition-all cursor-pointer shrink-0';
+                    switchCta.onclick = () => window.filterBeats('licencia');
+                }
+            } else {
+                bannerText.innerHTML = 'CATÁLOGO POR LICENCIA &bull; OPCIONES ACCESIBLES PARA ARTISTAS';
+                dot.className = 'w-2 h-2 rounded-full bg-blue-500 shrink-0';
+                if (shareSectionLabel) shareSectionLabel.innerText = 'Compartir enlace Licencias';
+                if (lockedSection) {
+                    switchCta.classList.add('hidden');
+                } else {
+                    switchCta.classList.remove('hidden');
+                    switchCta.innerHTML = '&larr; Volver a Pistas Exclusivas';
+                    switchCta.className = 'text-[9px] font-black uppercase tracking-widest text-blue-400 hover:text-white bg-blue-500/10 hover:bg-blue-600 border border-blue-500/30 px-3.5 py-1.5 rounded-full transition-all cursor-pointer shrink-0';
+                    switchCta.onclick = () => window.filterBeats('exclusiva');
+                }
+            }
+        }
+
         window.filterBeats = (filter) => {
+            if (lockedSection && filter !== lockedSection) return;
             currentFilter = filter;
             document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
-            document.getElementById(`filter-${filter}`).classList.add('active');
+            const activeBtn = document.getElementById(`filter-${filter}`);
+            if (activeBtn) activeBtn.classList.add('active');
+            updateSectionBanner();
             render();
         };
 
@@ -325,7 +439,7 @@
 
         function render() {
             const g = document.getElementById('grid');
-            let filtered = allBeats.filter(b => currentFilter === 'all' || b.category === currentFilter);
+            let filtered = allBeats.filter(b => b.category === currentFilter);
             
             if (currentTagQuery !== '') {
                 filtered = filtered.filter(b => {
@@ -339,7 +453,8 @@
             }
 
             if (filtered.length === 0) {
-                g.innerHTML = `<div class="p-20 text-center text-neutral-600 font-bold uppercase text-xs">No hay pistas disponibles con esta etiqueta o filtro.</div>`;
+                const sectionName = currentFilter === 'exclusiva' ? 'pistas exclusivas' : 'pistas por licencia';
+                g.innerHTML = `<div class="p-20 text-center text-neutral-600 font-bold uppercase text-xs">No hay ${sectionName} disponibles con esta etiqueta o filtro.</div>`;
                 return;
             }
 
@@ -360,6 +475,7 @@
 
         window.play = (id) => {
             const b = allBeats.find(x => x.id === id);
+            if (!b) return;
             selectedBeat = b;
             document.getElementById('player').classList.remove('hidden');
             document.getElementById('pt').innerText = b.title;
@@ -392,14 +508,15 @@
 
         document.getElementById('confirmPurchaseBtn').onclick = async () => {
             const artist = document.getElementById('artistNameInput').value.trim();
-            if(!artist) return;
+            if(!artist || !selectedBeat) return;
             const msg = `¡Hola Jaddy Studio! Soy "${artist}". Me interesa: "${selectedBeat.title}" (${selectedBeat.category.toUpperCase()}) en modalidad ${selectedMode.toUpperCase()}.`;
             window.open(`https://wa.me/${selectedBeat.whatsapp.replace(/\D/g,'')}?text=${encodeURIComponent(msg)}`, '_blank');
             closeModal();
         };
 
+        // Inicializar vista por defecto o sección bloqueada por enlace directo
+        window.filterBeats(currentFilter);
         lucide.createIcons();
     </script>
 </body>
 </html>
-```
