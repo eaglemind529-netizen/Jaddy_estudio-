@@ -149,16 +149,25 @@
                             <span id="termsLicenseTag" class="text-[7px] font-black uppercase px-1.5 py-0.5 rounded bg-white/5 text-neutral-400"></span>
                         </div>
                         <div class="space-y-2 max-h-36 md:max-h-40 overflow-y-auto pr-1">
-                            <div class="bg-white/[0.03] border border-white/5 rounded-md p-2">
-                                <p class="text-[8px] font-black uppercase tracking-wider text-orange-400 mb-0.5">Licencia No Exclusiva Básica</p>
+                            <div id="cardBasica" onclick="window.selectLicense('basica')" class="bg-white/[0.03] border border-white/10 hover:border-orange-500/50 rounded-md p-2 cursor-pointer transition-all">
+                                <div class="flex items-center justify-between gap-2 mb-0.5">
+                                    <p class="text-[8px] font-black uppercase tracking-wider text-orange-400">Licencia No Exclusiva Básica</p>
+                                    <span id="pPriceBasica" class="text-[9px] font-black italic text-white"></span>
+                                </div>
                                 <p id="pTermBasica" class="text-[10px] text-neutral-300 leading-relaxed whitespace-pre-line"></p>
                             </div>
-                            <div class="bg-white/[0.03] border border-white/5 rounded-md p-2">
-                                <p class="text-[8px] font-black uppercase tracking-wider text-orange-400 mb-0.5">Licencia No Exclusiva Estándar</p>
+                            <div id="cardEstandar" onclick="window.selectLicense('estandar')" class="bg-white/[0.03] border border-white/10 hover:border-orange-500/50 rounded-md p-2 cursor-pointer transition-all">
+                                <div class="flex items-center justify-between gap-2 mb-0.5">
+                                    <p class="text-[8px] font-black uppercase tracking-wider text-orange-400">Licencia No Exclusiva Estándar</p>
+                                    <span id="pPriceEstandar" class="text-[9px] font-black italic text-white"></span>
+                                </div>
                                 <p id="pTermEstandar" class="text-[10px] text-neutral-300 leading-relaxed whitespace-pre-line"></p>
                             </div>
-                            <div class="bg-white/[0.03] border border-white/5 rounded-md p-2">
-                                <p class="text-[8px] font-black uppercase tracking-wider text-orange-400 mb-0.5">Licencia No Exclusiva Pro</p>
+                            <div id="cardPro" onclick="window.selectLicense('pro')" class="bg-white/[0.03] border border-white/10 hover:border-orange-500/50 rounded-md p-2 cursor-pointer transition-all">
+                                <div class="flex items-center justify-between gap-2 mb-0.5">
+                                    <p class="text-[8px] font-black uppercase tracking-wider text-orange-400">Licencia No Exclusiva Pro</p>
+                                    <span id="pPricePro" class="text-[9px] font-black italic text-white"></span>
+                                </div>
                                 <p id="pTermPro" class="text-[10px] text-neutral-300 leading-relaxed whitespace-pre-line"></p>
                             </div>
                         </div>
@@ -202,7 +211,9 @@
                 <button onclick="closeModal()" class="w-full text-neutral-600 hover:text-white text-[9px] font-bold uppercase tracking-widest transition-colors cursor-pointer">CANCELAR</button>
             </div>
         </div>
-    </div> <!-- Modal / Alerta Flotante Emergente para Nuevas Notificaciones -->
+    </div>
+
+    <!-- Modal / Alerta Flotante Emergente para Nuevas Notificaciones -->
     <div id="popupModal" class="fixed inset-0 z-[300] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 hidden animate-entrada">
         <div class="max-w-md w-full bg-[#111] border border-purple-500/40 p-6 rounded-3xl shadow-2xl relative">
             <div class="absolute -top-3 -right-3 bg-purple-600 text-white w-8 h-8 rounded-full flex items-center justify-center shadow-lg">
@@ -245,6 +256,8 @@
         let currentTagQuery = '';
         let selectedBeat = null;
         let selectedMode = 'contado';
+        let selectedLicenseKey = null;
+        let currentLicensesData = null;
         let lastNotifCount = null;
 
         function copyTextFallback(text) {
@@ -331,7 +344,8 @@
                 console.log("Audio not allowed yet");
             }
         }
-  signInAnonymously(auth).then(() => {
+
+        signInAnonymously(auth).then(() => {
             // Carga pistas visibles del marketplace y respeta categoría aunque no venga definida en algún documento
             onSnapshot(collection(db, 'beats'), (snap) => {
                 allBeats = snap.docs
@@ -561,21 +575,81 @@
                 return fallbackText;
             };
 
-            document.getElementById('pTermBasica').innerText = readAdminLicenseCondition(
+            const readAdminLicensePrice = (beatObj, keys) => {
+                const sources = [
+                    beatObj,
+                    beatObj.licensePrices,
+                    beatObj.preciosLicencias,
+                    beatObj.licenses && beatObj.licenses.prices,
+                    beatObj.licenses,
+                    beatObj.licencias
+                ].filter(src => src && typeof src === 'object');
+
+                for (const src of sources) {
+                    for (const key of keys) {
+                        const val = src[key];
+                        if (val !== undefined && val !== null && String(val).trim() !== '') {
+                            const num = Number(val);
+                            return Number.isNaN(num) ? String(val).trim() : `$${num}`;
+                        }
+                    }
+                }
+                return '';
+            };
+
+            const precioBasicaText = readAdminLicensePrice(b, ['precioLicenciaBasica', 'basicPrice', 'precioBasica', 'basica']);
+            const precioEstandarText = readAdminLicensePrice(b, ['precioLicenciaEstandar', 'standardPrice', 'precioEstandar', 'estandar']);
+            const precioProText = readAdminLicensePrice(b, ['precioLicenciaPro', 'proPrice', 'precioPro', 'pro']);
+
+            const condBasicaText = readAdminLicenseCondition(
                 b,
                 ['licenciaBasica', 'basicLicense', 'basica', 'basic', 'noExclusivaBasica', 'nonExclusiveBasic'],
                 'Sin condición de uso registrada desde el administrador.'
             );
-            document.getElementById('pTermEstandar').innerText = readAdminLicenseCondition(
+            const condEstandarText = readAdminLicenseCondition(
                 b,
                 ['licenciaEstandar', 'standardLicense', 'estandar', 'standard', 'noExclusivaEstandar', 'nonExclusiveStandard'],
                 'Sin condición de uso registrada desde el administrador.'
             );
-            document.getElementById('pTermPro').innerText = readAdminLicenseCondition(
+            const condProText = readAdminLicenseCondition(
                 b,
                 ['licenciaPro', 'proLicense', 'pro', 'premiumLicense', 'noExclusivaPro', 'nonExclusivePro'],
                 'Sin condición de uso registrada desde el administrador.'
             );
+
+            currentLicensesData = {
+                basica: {
+                    label: 'Licencia No Exclusiva Básica',
+                    priceText: precioBasicaText || `$${b.price}`,
+                    condition: condBasicaText
+                },
+                estandar: {
+                    label: 'Licencia No Exclusiva Estándar',
+                    priceText: precioEstandarText || `$${b.price}`,
+                    condition: condEstandarText
+                },
+                pro: {
+                    label: 'Licencia No Exclusiva Pro',
+                    priceText: precioProText || `$${b.price}`,
+                    condition: condProText
+                }
+            };
+            selectedLicenseKey = null;
+
+            document.getElementById('pPriceBasica').innerText = precioBasicaText;
+            document.getElementById('pPriceEstandar').innerText = precioEstandarText;
+            document.getElementById('pPricePro').innerText = precioProText;
+
+            document.getElementById('pTermBasica').innerText = condBasicaText;
+            document.getElementById('pTermEstandar').innerText = condEstandarText;
+            document.getElementById('pTermPro').innerText = condProText;
+            document.getElementById('priceLabel').innerText = 'Pago único';
+
+            ['basica', 'estandar', 'pro'].forEach((k) => {
+                const cardId = k === 'basica' ? 'cardBasica' : (k === 'estandar' ? 'cardEstandar' : 'cardPro');
+                const cardEl = document.getElementById(cardId);
+                if (cardEl) cardEl.className = 'bg-white/[0.03] border border-white/10 hover:border-orange-500/50 rounded-md p-2 cursor-pointer transition-all';
+            });
 
             const toggle = document.getElementById('paymentToggle');
             if(b.saleType === 'ambos') { toggle.classList.remove('hidden'); window.switchMode('contado'); } else { toggle.classList.add('hidden'); window.switchMode(b.saleType === 'credito' ? 'credito' : 'contado'); }
@@ -583,6 +657,27 @@
             document.getElementById('pm').innerHTML = b.type === 'youtube' ? `<iframe width="100%" height="45" src="https://www.youtube.com/embed/${b.url}?autoplay=1" frameborder="0" class="rounded-lg"></iframe>` : `<audio src="${b.url}" controls autoPlay class="w-full h-8 invert opacity-70"></audio>`;
             document.getElementById('pb').onclick = () => window.initPurchase(b.id);
             lucide.createIcons();
+        };
+
+        window.selectLicense = (licenseKey) => {
+            if (!selectedBeat || !currentLicensesData || !currentLicensesData[licenseKey]) return;
+            selectedLicenseKey = licenseKey;
+            const chosen = currentLicensesData[licenseKey];
+
+            ['basica', 'estandar', 'pro'].forEach((k) => {
+                const cardId = k === 'basica' ? 'cardBasica' : (k === 'estandar' ? 'cardEstandar' : 'cardPro');
+                const cardEl = document.getElementById(cardId);
+                if (!cardEl) return;
+                if (k === licenseKey) {
+                    cardEl.className = 'bg-orange-500/15 border border-orange-500 rounded-md p-2 cursor-pointer transition-all shadow-lg shadow-orange-950/30';
+                } else {
+                    cardEl.className = 'bg-white/[0.03] border border-white/10 hover:border-orange-500/50 rounded-md p-2 cursor-pointer transition-all';
+                }
+            });
+
+            document.getElementById('pr').innerText = chosen.priceText;
+            document.getElementById('priceLabel').innerText = `${chosen.label} — ${chosen.condition}`;
+            window.switchMode('contado');
         };
 
         window.switchMode = (mode) => {
@@ -600,7 +695,10 @@
         document.getElementById('confirmPurchaseBtn').onclick = async () => {
             const artist = document.getElementById('artistNameInput').value.trim();
             if(!artist || !selectedBeat) return;
-            const msg = `¡Hola Jaddy Studio! Soy "${artist}". Me interesa: "${selectedBeat.title}" (${selectedBeat.category.toUpperCase()}) en modalidad ${selectedMode.toUpperCase()}.`;
+            const licenseDetail = (selectedLicenseKey && currentLicensesData && currentLicensesData[selectedLicenseKey])
+                ? ` - ${currentLicensesData[selectedLicenseKey].label} (${currentLicensesData[selectedLicenseKey].priceText})`
+                : '';
+            const msg = `¡Hola Jaddy Studio! Soy "${artist}". Me interesa: "${selectedBeat.title}" (${selectedBeat.category.toUpperCase()}${licenseDetail}) en modalidad ${selectedMode.toUpperCase()}.`;
             window.open(`https://wa.me/${selectedBeat.whatsapp.replace(/\D/g,'')}?text=${encodeURIComponent(msg)}`, '_blank');
             closeModal();
         };
