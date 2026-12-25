@@ -80,11 +80,15 @@
                     <a href="#catalogo-comunidad" class="inline-flex items-center justify-center px-6 py-3.5 rounded-2xl bg-[#D4AF37] text-[#050505] font-black text-xs uppercase tracking-widest hover:bg-[#f3d674] transition-colors shadow-lg">
                         Explorar catálogo ahora
                     </a>
+                    <button type="button" onclick="shareCommunityInvite()" class="inline-flex items-center justify-center px-6 py-3.5 rounded-2xl border border-[#D4AF37]/55 bg-[#D4AF37]/15 text-[#fff2c6] font-extrabold text-xs uppercase tracking-widest hover:bg-[#D4AF37]/25 transition-colors cursor-pointer">
+                        Compartir comunidad
+                    </button>
                     <button type="button" onclick="openCommunityInfoModal()" class="inline-flex items-center justify-center px-6 py-3.5 rounded-2xl border border-[#D4AF37]/45 bg-black/50 text-[#f3d674] font-bold text-xs uppercase tracking-widest hover:bg-[#D4AF37]/15 transition-colors cursor-pointer">
                         Reglas de uso y licencias
                     </button>
                 </div>
             </div>
+            <p id="shareStatusMsg" class="hidden mt-4 text-xs font-semibold text-[#fff2c6]"></p>
         </section>
 
         <!-- Aviso de registro obligatorio para miembros no autenticados -->
@@ -99,10 +103,10 @@
                 Para escuchar las pistas, comparar precios de comunidad y solicitar licencias, debes crear tu cuenta o iniciar sesión desde el inicio.
             </p>
             <div class="flex flex-wrap items-center justify-center gap-3 pt-1">
-                <a href="index.html#register" class="px-6 py-3.5 rounded-2xl bg-[#D4AF37] text-[#050505] font-black text-xs uppercase tracking-widest hover:bg-[#f3d674] transition-colors">
+                <a href="index.html?redirect=comunidad.html#register" class="px-6 py-3.5 rounded-2xl bg-[#D4AF37] text-[#050505] font-black text-xs uppercase tracking-widest hover:bg-[#f3d674] transition-colors">
                     Registrarse en Home
                 </a>
-                <a href="index.html" class="px-6 py-3.5 rounded-2xl border border-[#D4AF37]/45 bg-black/50 text-[#f3d674] font-bold text-xs uppercase tracking-widest hover:bg-[#D4AF37]/15 transition-colors">
+                <a href="index.html?redirect=comunidad.html" class="px-6 py-3.5 rounded-2xl border border-[#D4AF37]/45 bg-black/50 text-[#f3d674] font-bold text-xs uppercase tracking-widest hover:bg-[#D4AF37]/15 transition-colors">
                     Iniciar sesión
                 </a>
             </div>
@@ -424,6 +428,64 @@
             modal.classList.add("flex");
         }
 
+        function getCommunityInviteUrl() {
+            const origin = window.location.origin && window.location.origin !== "null"
+                ? window.location.origin
+                : "";
+            const basePath = window.location.pathname.replace(/[^/]*$/, "");
+            const target = origin ? `${origin}${basePath}index.html` : "index.html";
+            return `${target}?redirect=comunidad.html#register`;
+        }
+
+        function setShareFeedback(message) {
+            const el = document.getElementById("shareStatusMsg");
+            if (!el) return;
+            el.textContent = message;
+            el.classList.remove("hidden");
+        }
+
+        window.shareCommunityInvite = async () => {
+            const inviteUrl = getCommunityInviteUrl();
+            const shareText = `Únete a la Comunidad de Jaddy Studio (requiere registro): ${inviteUrl}`;
+
+            if (navigator.share) {
+                try {
+                    await navigator.share({
+                        title: "Jaddy Studio | Comunidad",
+                        text: "Regístrate en Jaddy Studio para acceder a la Comunidad.",
+                        url: inviteUrl
+                    });
+                    setShareFeedback("Enlace de registro compartido.");
+                    return;
+                } catch (err) {
+                    if (err?.name === "AbortError") return;
+                }
+            }
+
+            try {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    await navigator.clipboard.writeText(shareText);
+                    setShareFeedback("Enlace copiado: quien lo abra deberá registrarse primero.");
+                    return;
+                }
+            } catch (_) {}
+
+            const helper = document.createElement("textarea");
+            helper.value = shareText;
+            helper.setAttribute("readonly", "");
+            helper.style.position = "fixed";
+            helper.style.opacity = "0";
+            document.body.appendChild(helper);
+            helper.select();
+            try {
+                document.execCommand("copy");
+                setShareFeedback("Enlace copiado: quien lo abra deberá registrarse primero.");
+            } catch (_) {
+                setShareFeedback(`Comparte este enlace (requiere registro): ${inviteUrl}`);
+            }
+            document.body.removeChild(helper);
+        };
+
         window.closeCommunityModal = () => {
             const modal = document.getElementById("communityModal");
             modal.classList.add("hidden");
@@ -555,6 +617,7 @@
             const authGate = document.getElementById("authGateSection");
             const memberBadge = document.getElementById("memberBadge");
             const statusEl = document.getElementById("syncStatusText");
+            const inviteUrl = getCommunityInviteUrl();
 
             if (!user) {
                 audioPlayer.pause();
@@ -562,6 +625,8 @@
                 authGate.classList.remove("hidden");
                 memberBadge.classList.add("hidden");
                 if (statusEl) statusEl.textContent = "Debes registrarte o iniciar sesión en Home para ver el catálogo.";
+                const registerLink = authGate.querySelector('a[href^="index.html"]');
+                if (registerLink) registerLink.setAttribute("href", inviteUrl);
                 renderBeats();
                 return;
             }
