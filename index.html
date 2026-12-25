@@ -92,7 +92,7 @@
             </a>
 
             <!-- Comunidad -->
-            <a href="comunidad.html" class="group">
+            <a href="comunidad.html" id="community-link" onclick="return window.handleCommunityAccess(event)" class="group">
                 <div class="glass-card p-8 rounded-[2.5rem] h-full flex flex-col items-center text-center border-purple-500/20 bg-purple-500/5">
                     <div class="w-14 h-14 bg-purple-500/20 text-purple-400 rounded-2xl flex items-center justify-center mb-6 group-hover:bg-purple-500 group-hover:text-black transition-colors">
                         <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
@@ -172,10 +172,25 @@
         const auth = getAuth(app);
         const db = getFirestore(app);
         const MASTER_EMAIL = "jaddymusicrecords@gmail.com";
+        let currentAuthUser = null;
 
         setPersistence(auth, browserLocalPersistence);
 
+        window.handleCommunityAccess = (event) => {
+            if (currentAuthUser) {
+                return true;
+            }
+            if (event) event.preventDefault();
+            window.switchTab('register');
+            const modal = document.getElementById('login-modal');
+            if (modal && modal.classList.contains('hidden')) {
+                modal.classList.remove('hidden');
+            }
+            return false;
+        };
+
         onAuthStateChanged(auth, async (user) => {
+            currentAuthUser = user;
             const adminLink = document.getElementById('admin-link');
             const authHeader = document.getElementById('auth-header');
             const userInfo = document.getElementById('user-info');
