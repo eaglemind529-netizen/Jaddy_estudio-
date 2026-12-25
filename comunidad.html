@@ -112,6 +112,19 @@
             </div>
         </section>
 
+        <!-- Bloqueo en vivo controlado desde el panel de control (status === "blocked") -->
+        <section id="blockedGateSection" class="hidden gold-panel rounded-3xl p-8 text-center space-y-5 border-red-500/50">
+            <p class="text-[11px] font-extrabold uppercase tracking-[0.25em] text-red-400">
+                Acceso Suspendido &bull; Panel de Control
+            </p>
+            <h3 class="text-2xl md:text-3xl font-black text-[#fff2c6]">
+                Tu cuenta en Comunidad está bloqueada
+            </h3>
+            <p class="text-sm text-[#D4AF37]/80 max-w-xl mx-auto leading-relaxed">
+                Cuando la administración te desbloquee desde el panel de control, aquí se restaurará automáticamente todo tu acceso, vistas previas y solicitudes.
+            </p>
+        </section>
+
         <!-- Catálogo direccionado desde el marketplace -->
         <section id="catalogo-comunidad" class="space-y-6">
             <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#D4AF37]/20 pb-5">
@@ -169,7 +182,7 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
         import { getAuth, onAuthStateChanged, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
-        import { getFirestore, collection, onSnapshot, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+        import { getFirestore, collection, doc, onSnapshot, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyDIaAvpJZrJjQUKsh6KGD7gALJNskto8A8",
@@ -223,6 +236,8 @@
         ];
 
         let currentUser = null;
+        let currentArtistStatus = "active";
+        let unsubArtistProfile = null;
         let allBeats = [...FALLBACK_BEATS];
         let activeFilter = "all";
         let playingBeatId = null;
@@ -230,6 +245,54 @@
 
         const audioPlayer = document.getElementById("communityAudioPlayer");
         const beatsMap = new Map();
+
+        function isBlocked() {
+            return Boolean(currentUser) && currentArtistStatus === "blocked";
+        }
+
+        function syncAccessGate() {
+            const authGate = document.getElementById("authGateSection");
+            const blockedGate = document.getElementById("blockedGateSection");
+            const catalogSection = document.getElementById("catalogo-comunidad");
+            const memberBadge = document.getElementById("memberBadge");
+            const statusEl = document.getElementById("syncStatusText");
+            const inviteUrl = getCommunityInviteUrl();
+
+            if (!currentUser) {
+                audioPlayer.pause();
+                playingBeatId = null;
+                authGate.classList.remove("hidden");
+                blockedGate.classList.add("hidden");
+                catalogSection.classList.add("hidden");
+                memberBadge.classList.add("hidden");
+                if (statusEl) statusEl.textContent = "Debes registrarte o iniciar sesión en Home para ver el catálogo.";
+                const registerLink = authGate.querySelector('a[href^="index.html"]');
+                if (registerLink) registerLink.setAttribute("href", inviteUrl);
+                renderBeats();
+                return;
+            }
+
+            authGate.classList.add("hidden");
+
+            if (isBlocked()) {
+                audioPlayer.pause();
+                playingBeatId = null;
+                blockedGate.classList.remove("hidden");
+                catalogSection.classList.add("hidden");
+                window.closeCommunityModal();
+                memberBadge.textContent = `${currentUser.email || "Miembro"} • BLOQUEADO`;
+                memberBadge.classList.remove("hidden");
+                if (statusEl) statusEl.textContent = "Acceso bloqueado desde el panel de control.";
+                renderBeats();
+                return;
+            }
+
+            blockedGate.classList.add("hidden");
+            catalogSection.classList.remove("hidden");
+            memberBadge.textContent = currentUser.email || "Miembro";
+            memberBadge.classList.remove("hidden");
+            renderBeats();
+        }
 
         function isDirectedToCommunity(data) {
             if (data?.visible === false) return false;
@@ -291,7 +354,7 @@
 
         function renderBeats() {
             const grid = document.getElementById("beatsGrid");
-            if (!currentUser) {
+            if (!currentUser || isBlocked()) {
                 grid.innerHTML = "";
                 return;
             }
@@ -382,7 +445,7 @@
         }
 
         window.toggleBeatPreview = (beatId) => {
-            if (!currentUser) return;
+            if (!currentUser || isBlocked()) return;
             const beat = allBeats.find((item) => item.id === beatId);
             if (!beat) return;
 
@@ -509,7 +572,7 @@
         };
 
         window.openClaimModal = (beatId) => {
-            if (!currentUser) return;
+            if (!currentUser || isBlocked()) return;
             const beat = allBeats.find((item) => item.id === beatId);
             if (!beat) return;
             const priceText = beat.price <= 0 ? "Gratis ($0)" : `$${beat.price.toFixed(2)} USD (Comunidad)`;
@@ -538,7 +601,7 @@
         };
 
         window.submitBeatClaim = async (beatId) => {
-            if (!currentUser) return;
+            if (!currentUser || isBlocked()) return;
             const beat = allBeats.find((item) => item.id === beatId);
             const requester = document.getElementById("claimArtistInput")?.value.trim() || currentUser.email || "Miembro Comunidad";
             const statusEl = document.getElementById("claimStatusMsg");
@@ -598,14 +661,14 @@
                         }
                     });
                     rebuildBeatsList();
-                    if (statusEl && currentUser) {
+                    if (statusEl && currentUser && !isBlocked()) {
                         statusEl.textContent = beatsMap.size > 0
                             ? `Sincronizado (${beatsMap.size} pista(s) enviadas desde Marketplace Admin).`
                             : "Mostrando selección de muestra (sin pistas marcadas para Comunidad aún).";
                     }
                 },
                 () => {
-                    if (statusEl && currentUser && beatsMap.size === 0) {
+                    if (statusEl && currentUser && !isBlocked() && beatsMap.size === 0) {
                         statusEl.textContent = "Modo sin conexión: mostrando selección de muestra de Comunidad.";
                     }
                 }
@@ -614,27 +677,29 @@
 
         onAuthStateChanged(auth, (user) => {
             currentUser = user;
-            const authGate = document.getElementById("authGateSection");
-            const memberBadge = document.getElementById("memberBadge");
-            const statusEl = document.getElementById("syncStatusText");
-            const inviteUrl = getCommunityInviteUrl();
+            currentArtistStatus = "active";
+
+            if (unsubArtistProfile) {
+                unsubArtistProfile();
+                unsubArtistProfile = null;
+            }
 
             if (!user) {
-                audioPlayer.pause();
-                playingBeatId = null;
-                authGate.classList.remove("hidden");
-                memberBadge.classList.add("hidden");
-                if (statusEl) statusEl.textContent = "Debes registrarte o iniciar sesión en Home para ver el catálogo.";
-                const registerLink = authGate.querySelector('a[href^="index.html"]');
-                if (registerLink) registerLink.setAttribute("href", inviteUrl);
-                renderBeats();
+                syncAccessGate();
                 return;
             }
 
-            authGate.classList.add("hidden");
-            memberBadge.textContent = user.email || "Miembro";
-            memberBadge.classList.remove("hidden");
-            renderBeats();
+            unsubArtistProfile = onSnapshot(
+                doc(db, "artists", user.uid),
+                (snap) => {
+                    currentArtistStatus = snap.exists() ? (snap.data()?.status || "active") : "active";
+                    syncAccessGate();
+                },
+                () => {
+                    currentArtistStatus = "active";
+                    syncAccessGate();
+                }
+            );
 
             if (!listenersAttached) {
                 listenersAttached = true;
@@ -642,6 +707,8 @@
                 attachCommunityCollectionListener("marketplaceBeats", "marketplaceBeats");
             }
         });
+
+        syncAccessGate();
     </script>
 </body>
 </html>
