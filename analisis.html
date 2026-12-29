@@ -115,6 +115,9 @@
                 <a href="vocal_analyzer.html" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-fl-cyan hover:text-white whitespace-nowrap">
                     App Voz ↗
                 </a>
+                <a href="vocal_cleaner_studio.html" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-fl-green hover:text-white whitespace-nowrap">
+                    Clean Lab ↗
+                </a>
                 <button onclick="switchTab('ai')" id="tab-ai" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-300 hover:text-white whitespace-nowrap flex items-center gap-1.5">
                     <span class="w-2 h-2 rounded-full bg-fl-cyan animate-pulse"></span>
                     Asistente IA
@@ -592,7 +595,30 @@
                 </div>
 
                 <div id="vocal-status" class="text-xs font-mono text-slate-400 bg-fl-bg border border-fl-border rounded-xl px-4 py-3">
-                    Esperando archivo... Tip: exporta tu voz seca (sin reverb ni delay) para que la lectura sea más limpia.
+                    Esperando archivo... Tip: exporta tu voz seca (sin reverb ni delay) para que la lectura sea más limpia. Para limpiar eco/ruido y exportar WAV, usa <b>App Voz ↗</b>.
+                </div>
+
+                <!-- Reproductor del archivo de voz subido -->
+                <div id="vocal-player-wrap" class="hidden mt-3 bg-fl-bg border border-fl-border rounded-xl p-3 flex flex-wrap items-center justify-between gap-3">
+                    <div class="text-xs font-mono text-slate-300">
+                        <span class="text-fl-cyan font-bold">Escuchar voz:</span>
+                        <span id="vocal-player-name" class="text-white">--</span>
+                    </div>
+                    <audio id="vocal-tab-player" controls preload="metadata" class="w-full sm:w-96 h-9"></audio>
+                </div>
+
+                <!-- Vista previa A/B rápida (Original vs Procesado) -->
+                <div id="vocal-ab-box" class="hidden mt-3 bg-fl-card border border-fl-cyan/40 rounded-xl p-3 flex flex-wrap items-center justify-between gap-3">
+                    <div class="text-xs font-mono text-slate-300">
+                        <span class="text-fl-cyan font-bold">Simulador A/B:</span>
+                        <span id="vocal-ab-status" class="text-white">Procesado (EQ + Saturación + Compresión + Limitación)</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="toggleTabABPlay()" id="vocal-tab-play-btn"
+                                class="px-3 py-1.5 rounded-lg bg-fl-green text-black font-bold text-xs">▶ Escuchar</button>
+                        <button type="button" onclick="toggleTabABMode()" id="vocal-tab-mode-btn"
+                                class="px-3 py-1.5 rounded-lg bg-fl-orange text-black font-bold text-xs">Ver: B (Procesado)</button>
+                    </div>
                 </div>
 
                 <!-- Espectro promedio de la toma -->
@@ -1785,9 +1811,68 @@
         // ============================================================
         // ANALIZADOR DE VOZ SUBIDA (OFFLINE / WEB AUDIO API)
         // ============================================================
+        let vocalTabObjectUrl = null;
+        let tabAB = { ctx: null, dry: null, wet: null, hpf: null, box: null, sib: null, air: null, sat: null, comp: null, lim: null, wetOn: true };
+
+        function ensureTabAB(audioEl) {
+            if (tabAB.ctx) return;
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            const ctx = new AudioCtx();
+            const src = ctx.createMediaElementSource(audioEl);
+            const dry = ctx.createGain();
+            const wet = ctx.createGain();
+            const hpf = ctx.createBiquadFilter(); hpf.type = 'highpass'; hpf.frequency.value = 100;
+            const box = ctx.createBiquadFilter(); box.type = 'peaking'; box.frequency.value = 320; box.Q.value = 1.5; box.gain.value = -2.5;
+            const sib = ctx.createBiquadFilter(); sib.type = 'peaking'; sib.frequency.value = 7200; sib.Q.value = 2.0; sib.gain.value = -2;
+            const air = ctx.createBiquadFilter(); air.type = 'highshelf'; air.frequency.value = 11000; air.gain.value = 1.5;
+            const sat = ctx.createWaveShaper();
+            const curve = new Float32Array(256);
+            for (let i = 0; i < 256; i++) { const x = (i * 2) / 256 - 1; curve[i] = Math.tanh(x * 1.6); }
+            sat.curve = curve;
+            const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -20; comp.ratio.value = 3.5;
+            const lim = ctx.createDynamicsCompressor(); lim.threshold.value = -3; lim.ratio.value = 20; lim.attack.value = 0.002;
+
+            src.connect(dry); dry.connect(ctx.destination);
+            src.connect(hpf); hpf.connect(box); box.connect(sib); sib.connect(air); air.connect(sat); sat.connect(comp); comp.connect(lim); lim.connect(wet); wet.connect(ctx.destination);
+            dry.gain.value = 0; wet.gain.value = 1;
+            tabAB = { ctx, dry, wet, hpf, box, sib, air, sat, comp, lim, wetOn: true };
+        }
+
+        async function toggleTabABPlay() {
+            const el = document.getElementById('vocal-tab-player');
+            const btn = document.getElementById('vocal-tab-play-btn');
+            if (!el || !el.src) return;
+            ensureTabAB(el);
+            if (tabAB.ctx.state === 'suspended') await tabAB.ctx.resume();
+            if (el.paused) { await el.play(); btn.textContent = '⏸ Pausar'; } else { el.pause(); btn.textContent = '▶ Escuchar'; }
+        }
+
+        function toggleTabABMode() {
+            tabAB.wetOn = !tabAB.wetOn;
+            const btn = document.getElementById('vocal-tab-mode-btn');
+            const st = document.getElementById('vocal-ab-status');
+            if (tabAB.ctx) {
+                tabAB.dry.gain.value = tabAB.wetOn ? 0 : 1;
+                tabAB.wet.gain.value = tabAB.wetOn ? 1 : 0;
+            }
+            if (btn) btn.textContent = tabAB.wetOn ? 'Ver: B (Procesado)' : 'Ver: A (Original)';
+            if (st) st.textContent = tabAB.wetOn ? 'Procesado (EQ + Saturación + Compresión + Limitación)' : 'Original sin efectos';
+        }
+
         async function analyzeUploadedVocal(event) {
             const file = event.target.files && event.target.files[0];
             if (!file) return;
+
+            const playerWrap = document.getElementById('vocal-player-wrap');
+            const playerEl = document.getElementById('vocal-tab-player');
+            const playerName = document.getElementById('vocal-player-name');
+            if (vocalTabObjectUrl) {
+                URL.revokeObjectURL(vocalTabObjectUrl);
+            }
+            vocalTabObjectUrl = URL.createObjectURL(file);
+            playerEl.src = vocalTabObjectUrl;
+            playerName.textContent = file.name;
+            playerWrap.classList.remove('hidden');
 
             const statusEl = document.getElementById('vocal-status');
             statusEl.className = 'text-xs font-mono text-fl-cyan bg-fl-bg border border-fl-cyan/40 rounded-xl px-4 py-3';
@@ -1911,6 +1996,17 @@
                 const sibCutDb = sibRatio > 0.55 ? -3.5 : -1.5;
                 const airBoostDb = airE < midE * 0.2 ? 2.5 : 1.0;
                 const gainDelta = (-18 - rmsDb).toFixed(1);
+
+                document.getElementById('vocal-ab-box').classList.remove('hidden');
+                const playerEl = document.getElementById('vocal-tab-player');
+                if (playerEl && playerEl.src) {
+                    ensureTabAB(playerEl);
+                    tabAB.hpf.frequency.value = hpfHz;
+                    tabAB.box.frequency.value = boxPeakHz;
+                    tabAB.box.gain.value = boxCutDb;
+                    tabAB.sib.gain.value = sibCutDb;
+                    tabAB.air.gain.value = airBoostDb;
+                }
 
                 // Dibujar espectro
                 const specBox = document.getElementById('vocal-spectrum-box');
