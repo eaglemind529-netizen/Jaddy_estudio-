@@ -35,18 +35,12 @@
         }
     </script>
     <style>
-        body {
-            background-color: #111214;
-            color: #e2e8f0;
-        }
-        canvas {
-            display: block;
-            width: 100%;
-        }
+        body { background-color: #111214; color: #e2e8f0; }
+        canvas { display: block; width: 100%; }
     </style>
 </head>
 <body class="font-sans antialiased min-h-screen flex flex-col">
-    <!-- Encabezado -->
+    <!-- Barra superior -->
     <header class="bg-fl-panel border-b border-fl-border sticky top-0 z-30">
         <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-3">
@@ -57,592 +51,498 @@
                     <h1 class="text-lg font-extrabold text-white leading-none">
                         FL <span class="text-fl-green">Vocal Clean Lab</span>
                     </h1>
-                    <p class="text-[11px] font-mono text-slate-400 mt-0.5">Subir WAV/MP3 • Grabar • Nivelar (Auto/Manual) • Limpiar • A/B • Exportar WAV</p>
+                    <p class="text-[11px] font-mono text-slate-400 mt-0.5">Subir WAV/MP3 • Grabar • Nivelar • Limpiar • A/B • Exportar WAV</p>
                 </div>
             </div>
             <div class="flex items-center gap-2">
-                <a href="vocal_analyzer.html" class="px-3 py-1.5 rounded-lg bg-fl-card border border-fl-border text-xs font-semibold text-fl-cyan hover:text-white transition">
-                    Analizador ↗
-                </a>
-                <a href="fl_mixing_logic.html" class="px-3 py-1.5 rounded-lg bg-fl-card border border-fl-border text-xs font-semibold text-slate-200 hover:text-white transition">
+                <a href="fl_mixing_logic.html" class="px-3 py-1.5 rounded-lg bg-fl-card border border-fl-border text-xs font-semibold text-slate-200 hover:border-fl-orange">
                     ← Mixing Logic
+                </a>
+                <a href="vocal_analyzer.html" class="px-3 py-1.5 rounded-lg bg-fl-card border border-fl-border text-xs font-semibold text-fl-cyan hover:border-fl-cyan">
+                    Analizador
                 </a>
             </div>
         </div>
     </header>
 
-    <main class="max-w-6xl w-full mx-auto px-4 py-5 space-y-5 flex-1">
-        <!-- Entrada: Subir archivo o Grabar -->
+    <main class="max-w-6xl w-full mx-auto px-4 py-5 flex-1 space-y-5">
+        <!-- Carga y Grabación -->
         <section class="bg-fl-panel border border-fl-border rounded-2xl p-5 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <div>
                     <h2 class="text-base font-extrabold text-white">1. Cargar o Grabar Voz</h2>
-                    <p class="text-xs text-slate-400 mt-0.5">
-                        100% local en tu navegador. Sube un WAV/MP3 o graba una toma directa desde tu micrófono.
-                    </p>
+                    <p class="text-xs text-slate-400">Funciona 100% local en tu navegador. Si subes un archivo dañado o sin soporte de códec, te avisará.</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
-                    <label class="px-4 py-2.5 rounded-xl bg-fl-orange text-black font-bold text-xs cursor-pointer hover:brightness-110 transition">
+                    <label class="px-4 py-2 rounded-xl bg-fl-orange text-black font-bold text-xs cursor-pointer hover:brightness-110 transition">
                         Subir WAV / MP3
                         <input id="file-input" type="file" accept="audio/*" class="hidden">
                     </label>
-                    <button id="btn-record" type="button" class="px-4 py-2.5 rounded-xl bg-fl-red text-white font-bold text-xs hover:brightness-110 transition">
+                    <button id="btn-record" type="button" class="px-4 py-2 rounded-xl bg-fl-red text-white font-bold text-xs hover:brightness-110 transition">
                         ● Grabar Voz
                     </button>
                 </div>
             </div>
 
-            <!-- Estado -->
-            <div id="status-box" class="bg-fl-bg border border-fl-border rounded-xl px-4 py-3 text-xs font-mono text-slate-300">
-                Listo. Sube un archivo de voz o presiona "Grabar Voz" para probar.
+            <div id="status-bar" class="text-xs font-mono text-slate-300 bg-fl-bg border border-fl-border rounded-xl px-4 py-3">
+                Listo. Sube un archivo WAV/MP3 o graba una toma corta para ver el Antes y Después.
+            </div>
+        </section>
+
+        <!-- Limpiador + Nivelación Integrada -->
+        <section class="bg-fl-panel border border-fl-border rounded-2xl p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-base font-extrabold text-white">2. Limpiador de Voz & Nivelación (Auto + Manual)</h2>
+                    <p class="text-xs text-slate-400">
+                        Nivela el clip antes de comprimir y atenúa el piso de ruido/eco de forma gradual.
+                    </p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button id="btn-auto-level" type="button" class="px-3.5 py-2 rounded-xl bg-fl-amber text-black font-bold text-xs hover:brightness-110 transition">
+                        ⚡ Auto-Nivelar Clip
+                    </button>
+                    <button id="btn-reset-level" type="button" class="px-3 py-2 rounded-xl bg-fl-card border border-fl-border text-xs font-mono text-slate-200 hover:border-fl-orange transition">
+                        Reset Nivel
+                    </button>
+                </div>
             </div>
 
-            <!-- Transporte A/B + Exportar -->
-            <div id="transport-box" class="hidden flex flex-wrap items-center justify-between gap-3 bg-fl-card border border-fl-border rounded-xl p-3.5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 text-xs font-mono">
+                <label class="bg-fl-bg border border-fl-border rounded-xl p-3 flex flex-col gap-1.5">
+                    <div class="flex justify-between">
+                        <span class="text-slate-300">Clip Gain Manual</span>
+                        <span id="val-clip-gain" class="text-fl-amber">0.0 dB</span>
+                    </div>
+                    <input id="ctrl-clip-gain" type="range" min="-12" max="12" step="0.5" value="0" class="accent-fl-amber">
+                </label>
+
+                <label class="bg-fl-bg border border-fl-border rounded-xl p-3 flex flex-col gap-1.5">
+                    <div class="flex justify-between">
+                        <span class="text-slate-300">Nivelación Pre-Comp</span>
+                        <span id="val-level-amt" class="text-fl-amber">0%</span>
+                    </div>
+                    <input id="ctrl-level-amt" type="range" min="0" max="100" step="5" value="0" class="accent-fl-amber">
+                </label>
+
+                <label class="bg-fl-bg border border-fl-border rounded-xl p-3 flex flex-col gap-1.5">
+                    <div class="flex justify-between">
+                        <span class="text-slate-300">Quitar Ruido</span>
+                        <span id="val-noise" class="text-fl-green">35%</span>
+                    </div>
+                    <input id="ctrl-noise" type="range" min="0" max="100" value="35" class="accent-fl-green">
+                </label>
+
+                <label class="bg-fl-bg border border-fl-border rounded-xl p-3 flex flex-col gap-1.5">
+                    <div class="flex justify-between">
+                        <span class="text-slate-300">Vol. Ruido (Bajar)</span>
+                        <span id="val-noise-vol" class="text-fl-red">-6 dB</span>
+                    </div>
+                    <input id="ctrl-noise-vol" type="range" min="-48" max="0" step="1" value="-6" class="accent-fl-red">
+                </label>
+
+                <label class="bg-fl-bg border border-fl-border rounded-xl p-3 flex flex-col gap-1.5">
+                    <div class="flex justify-between">
+                        <span class="text-slate-300">Eco Cuarto</span>
+                        <span id="val-room" class="text-fl-cyan">30%</span>
+                    </div>
+                    <input id="ctrl-room" type="range" min="0" max="100" step="1" value="30" class="accent-fl-cyan">
+                </label>
+
+                <label class="bg-fl-bg border border-fl-border rounded-xl p-3 flex flex-col gap-1.5">
+                    <div class="flex justify-between">
+                        <span class="text-slate-300">Anti-Caja (Hz)</span>
+                        <span id="val-box" class="text-fl-orange">-3.0 dB</span>
+                    </div>
+                    <input id="ctrl-box" type="range" min="-8" max="0" step="0.5" value="-3" class="accent-fl-orange">
+                </label>
+
+                <label class="bg-fl-bg border border-fl-border rounded-xl p-3 flex flex-col gap-1.5">
+                    <div class="flex justify-between">
+                        <span class="text-slate-300">Preservar Voz</span>
+                        <span id="val-protect" class="text-white">75%</span>
+                    </div>
+                    <input id="ctrl-protect" type="range" min="0" max="100" value="75" class="accent-white">
+                </label>
+            </div>
+
+            <!-- Transporte A/B y Exportación -->
+            <div id="controls-section" class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-fl-border">
                 <div class="flex flex-wrap items-center gap-2">
                     <button id="btn-play" type="button" class="px-4 py-2 rounded-xl bg-fl-green text-black font-bold text-xs hover:brightness-110 transition">
                         ▶ Reproducir
                     </button>
-                    <button id="btn-mode-before" type="button" class="px-3.5 py-2 rounded-xl bg-fl-bg border border-fl-border text-xs font-mono font-bold text-slate-300 hover:text-white transition">
+                    <button id="btn-mode-before" type="button" class="px-3.5 py-2 rounded-xl bg-fl-card border border-fl-border text-xs font-bold text-slate-200 transition">
                         Antes (Sucio)
                     </button>
-                    <button id="btn-mode-after" type="button" class="px-3.5 py-2 rounded-xl bg-fl-cyan text-black text-xs font-mono font-bold transition">
+                    <button id="btn-mode-after" type="button" class="px-3.5 py-2 rounded-xl bg-fl-cyan text-black font-bold text-xs transition">
                         Después (Limpio)
                     </button>
                 </div>
-                <div class="flex items-center gap-3">
-                    <span id="meta-info" class="text-xs font-mono text-slate-400">--</span>
-                    <button id="btn-export" type="button" class="px-4 py-2 rounded-xl bg-fl-orange text-black font-bold text-xs hover:brightness-110 transition">
-                        ⬇ Exportar WAV Limpio
-                    </button>
-                </div>
+                <button id="btn-export" type="button" class="px-4 py-2 rounded-xl bg-fl-orange text-black font-bold text-xs hover:brightness-110 transition">
+                    ⬇ Exportar WAV Limpio
+                </button>
             </div>
         </section>
 
-        <!-- Módulo Limpiador de Voz + Nivelación Integrada -->
-        <section class="bg-fl-panel border border-fl-border rounded-2xl p-5 space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                    <h2 class="text-base font-extrabold text-white">2. Limpiador de Voz & Nivelación Pre-Compresión</h2>
-                    <p class="text-xs text-slate-400 mt-0.5">
-                        Primero nivela picos y valles (Auto + Manual), luego limpia graves/caja/ruido y comprime suavemente.
-                    </p>
-                </div>
-                <span class="text-[11px] font-mono text-fl-green bg-fl-green/10 border border-fl-green/30 px-2.5 py-1 rounded-full">
-                    Tiempo real + Export
-                </span>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs font-mono">
-                <label class="bg-fl-bg border border-fl-border rounded-xl p-3 space-y-1.5">
-                    <div class="flex justify-between">
-                        <span class="text-slate-300">Corte HPF</span>
-                        <span id="val-hpf" class="text-fl-red">100 Hz</span>
-                    </div>
-                    <input id="slider-hpf" type="range" min="40" max="220" value="100" step="5" class="w-full accent-fl-red">
-                </label>
-
-                <label class="bg-fl-bg border border-fl-border rounded-xl p-3 space-y-1.5">
-                    <div class="flex justify-between">
-                        <span class="text-slate-300">Quitar Caja</span>
-                        <span id="val-box" class="text-fl-amber">-3.0 dB</span>
-                    </div>
-                    <input id="slider-box" type="range" min="0" max="8" value="3" step="0.5" class="w-full accent-fl-amber">
-                </label>
-
-                <label class="bg-fl-bg border border-fl-border rounded-xl p-3 space-y-1.5">
-                    <div class="flex justify-between">
-                        <span class="text-slate-300">Gate / Ruido</span>
-                        <span id="val-gate" class="text-fl-cyan">35%</span>
-                    </div>
-                    <input id="slider-gate" type="range" min="0" max="100" value="35" step="5" class="w-full accent-fl-cyan">
-                </label>
-
-                <label class="bg-fl-bg border border-fl-border rounded-xl p-3 space-y-1.5">
-                    <div class="flex justify-between">
-                        <span class="text-slate-300">Brillo / Aire</span>
-                        <span id="val-air" class="text-fl-green">+2.0 dB</span>
-                    </div>
-                    <input id="slider-air" type="range" min="0" max="6" value="2" step="0.5" class="w-full accent-fl-green">
-                </label>
-            </div>
-
-            <!-- Nivelación integrada dentro del limpiador -->
-            <div class="bg-fl-card border border-fl-cyan/40 rounded-xl p-4 space-y-3">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                        <div class="text-xs font-mono font-bold uppercase text-fl-cyan">Nivelación del Limpiador (Auto + Manual)</div>
-                        <p id="leveler-info" class="text-[11px] text-slate-400">
-                            Iguala partes altas y bajas antes de comprimir para que la compresión trabaje pareja.
-                        </p>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <button id="btn-auto-level" type="button" class="px-3 py-1.5 rounded-lg bg-fl-cyan text-black font-bold text-xs hover:brightness-110 transition">
-                            ⚡ Auto-Nivelar
-                        </button>
-                        <button id="btn-reset-level" type="button" class="px-3 py-1.5 rounded-lg bg-fl-bg border border-fl-border text-slate-300 font-bold text-xs hover:text-white transition">
-                            Reset
-                        </button>
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs font-mono">
-                    <label class="bg-fl-bg border border-fl-border rounded-xl p-3 space-y-1.5">
-                        <div class="flex justify-between">
-                            <span class="text-slate-300">Auto-Nivelación</span>
-                            <span id="val-level-auto" class="text-fl-cyan">60%</span>
-                        </div>
-                        <input id="slider-level-auto" type="range" min="0" max="100" value="60" class="w-full accent-fl-cyan">
-                    </label>
-                    <label class="bg-fl-bg border border-fl-border rounded-xl p-3 space-y-1.5">
-                        <div class="flex justify-between">
-                            <span class="text-slate-300">Clip Gain Manual</span>
-                            <span id="val-gain-manual" class="text-fl-orange">0.0 dB</span>
-                        </div>
-                        <input id="slider-gain-manual" type="range" min="-12" max="12" value="0" step="0.5" class="w-full accent-fl-orange">
-                    </label>
-                </div>
-            </div>
-        </section>
-
-        <!-- Gráficas: Antes vs Después + Espectro -->
+        <!-- Gráficas Comparativas: Onda y Espectro -->
         <section class="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <div class="bg-fl-panel border border-fl-border rounded-2xl p-4 space-y-2">
                 <div class="flex items-center justify-between text-xs font-mono">
-                    <span class="font-bold text-fl-amber">Onda Antes (Sucio)</span>
-                    <span id="rms-before" class="text-slate-400">RMS: -- dB</span>
+                    <span class="text-fl-amber font-bold">Onda: Antes (Gris) vs Después (Verde)</span>
+                    <span id="meta-duration" class="text-slate-400">--</span>
                 </div>
-                <canvas id="canvas-wave-before" class="h-36 bg-[#0d0f12] border border-fl-border rounded-xl"></canvas>
+                <canvas id="wave-canvas" class="h-44 bg-[#0d0f12] rounded-xl border border-fl-border"></canvas>
             </div>
-
             <div class="bg-fl-panel border border-fl-border rounded-2xl p-4 space-y-2">
                 <div class="flex items-center justify-between text-xs font-mono">
-                    <span class="font-bold text-fl-green">Onda Después (Nivelado + Limpio)</span>
-                    <span id="rms-after" class="text-slate-400">RMS: -- dB</span>
+                    <span class="text-fl-cyan font-bold">Espectro: Antes vs Después</span>
+                    <span id="meta-levels" class="text-slate-400">RMS -- / Pico --</span>
                 </div>
-                <canvas id="canvas-wave-after" class="h-36 bg-[#0d0f12] border border-fl-border rounded-xl"></canvas>
+                <canvas id="spec-canvas" class="h-44 bg-[#0d0f12] rounded-xl border border-fl-border"></canvas>
             </div>
-        </section>
-
-        <section class="bg-fl-panel border border-fl-border rounded-2xl p-4 space-y-2">
-            <div class="flex items-center justify-between text-xs font-mono">
-                <span class="font-bold text-fl-cyan">Espectro Comparativo (20 Hz – 16 kHz)</span>
-                <span class="text-slate-400">Gris: Antes • Cian/Verde: Después</span>
-            </div>
-            <canvas id="canvas-spectrum" class="h-44 bg-[#0d0f12] border border-fl-border rounded-xl"></canvas>
         </section>
     </main>
 
     <script>
+        // ============================================================
+        // ESTADO GLOBAL Y REFERENCIAS DOM
+        // ============================================================
         const el = {
             fileInput: document.getElementById('file-input'),
             btnRecord: document.getElementById('btn-record'),
-            statusBox: document.getElementById('status-box'),
-            transportBox: document.getElementById('transport-box'),
-            btnPlay: document.getElementById('btn-play'),
-            btnModeBefore: document.getElementById('btn-mode-before'),
-            btnModeAfter: document.getElementById('btn-mode-after'),
-            btnExport: document.getElementById('btn-export'),
-            metaInfo: document.getElementById('meta-info'),
-            sliderHpf: document.getElementById('slider-hpf'),
-            sliderBox: document.getElementById('slider-box'),
-            sliderGate: document.getElementById('slider-gate'),
-            sliderAir: document.getElementById('slider-air'),
-            sliderLevelAuto: document.getElementById('slider-level-auto'),
-            sliderGainManual: document.getElementById('slider-gain-manual'),
             btnAutoLevel: document.getElementById('btn-auto-level'),
             btnResetLevel: document.getElementById('btn-reset-level'),
-            levelerInfo: document.getElementById('leveler-info'),
-            valHpf: document.getElementById('val-hpf'),
+            btnPlay: document.getElementById('btn-play'),
+            btnBefore: document.getElementById('btn-mode-before'),
+            btnAfter: document.getElementById('btn-mode-after'),
+            btnExport: document.getElementById('btn-export'),
+            statusBar: document.getElementById('status-bar'),
+            waveCanvas: document.getElementById('wave-canvas'),
+            specCanvas: document.getElementById('spec-canvas'),
+            metaDuration: document.getElementById('meta-duration'),
+            metaLevels: document.getElementById('meta-levels'),
+            ctrlClipGain: document.getElementById('ctrl-clip-gain'),
+            ctrlLevelAmt: document.getElementById('ctrl-level-amt'),
+            ctrlNoise: document.getElementById('ctrl-noise'),
+            ctrlNoiseVol: document.getElementById('ctrl-noise-vol'),
+            ctrlRoom: document.getElementById('ctrl-room'),
+            ctrlBox: document.getElementById('ctrl-box'),
+            ctrlProtect: document.getElementById('ctrl-protect'),
+            valClipGain: document.getElementById('val-clip-gain'),
+            valLevelAmt: document.getElementById('val-level-amt'),
+            valNoise: document.getElementById('val-noise'),
+            valNoiseVol: document.getElementById('val-noise-vol'),
+            valRoom: document.getElementById('val-room'),
             valBox: document.getElementById('val-box'),
-            valGate: document.getElementById('val-gate'),
-            valAir: document.getElementById('val-air'),
-            valLevelAuto: document.getElementById('val-level-auto'),
-            valGainManual: document.getElementById('val-gain-manual'),
-            rmsBefore: document.getElementById('rms-before'),
-            rmsAfter: document.getElementById('rms-after'),
-            waveBefore: document.getElementById('canvas-wave-before'),
-            waveAfter: document.getElementById('canvas-wave-after'),
-            spectrum: document.getElementById('canvas-spectrum')
+            valProtect: document.getElementById('val-protect')
         };
 
-        const state = {
-            rawBuffer: null,
-            cleanBuffer: null,
-            fileName: 'voz',
-            mode: 'after',
-            isPlaying: false,
-            ctx: null,
-            source: null,
-            startTime: 0,
-            offset: 0,
-            mediaRecorder: null,
-            chunks: [],
-            isRecording: false
-        };
+        let rawBuffer = null;
+        let cleanBuffer = null;
+        let currentSourceName = 'voz_grabada';
+        let mode = 'after'; // 'before' | 'after'
+        let audioCtx = null;
+        let sourceNode = null;
+        let isPlaying = false;
+        let mediaRecorder = null;
+        let recordChunks = [];
+        let recordStream = null;
 
-        function setStatus(msg, tone = 'text-slate-300 border-fl-border') {
-            el.statusBox.className = `bg-fl-bg border rounded-xl px-4 py-3 text-xs font-mono ${tone}`;
-            el.statusBox.textContent = msg;
-        }
-
-        function getParams() {
-            return {
-                hpfHz: Number(el.sliderHpf.value),
-                boxCutDb: -Number(el.sliderBox.value),
-                gateAmt: Number(el.sliderGate.value) / 100,
-                airBoostDb: Number(el.sliderAir.value),
-                levelAutoAmt: Number(el.sliderLevelAuto.value) / 100,
-                manualGainDb: Number(el.sliderGainManual.value)
-            };
+        function setStatus(msg, toneClass = 'text-slate-300 border-fl-border') {
+            el.statusBar.className = `text-xs font-mono bg-fl-bg border rounded-xl px-4 py-3 ${toneClass}`;
+            el.statusBar.textContent = msg;
         }
 
         function syncLabels() {
-            const p = getParams();
-            el.valHpf.textContent = `${p.hpfHz} Hz`;
-            el.valBox.textContent = `${p.boxCutDb.toFixed(1)} dB`;
-            el.valGate.textContent = `${Math.round(p.gateAmt * 100)}%`;
-            el.valAir.textContent = `+${p.airBoostDb.toFixed(1)} dB`;
-            el.valLevelAuto.textContent = `${Math.round(p.levelAutoAmt * 100)}%`;
-            el.valGainManual.textContent = `${p.manualGainDb >= 0 ? '+' : ''}${p.manualGainDb.toFixed(1)} dB`;
+            const g = Number(el.ctrlClipGain.value);
+            const nv = Number(el.ctrlNoiseVol.value);
+            el.valClipGain.textContent = `${g >= 0 ? '+' : ''}${g.toFixed(1)} dB`;
+            el.valLevelAmt.textContent = `${el.ctrlLevelAmt.value}%`;
+            el.valNoise.textContent = `${el.ctrlNoise.value}%`;
+            el.valNoiseVol.textContent = `${nv} dB`;
+            el.valRoom.textContent = `${el.ctrlRoom.value}%`;
+            el.valBox.textContent = `${Number(el.ctrlBox.value).toFixed(1)} dB`;
+            el.valProtect.textContent = `${el.ctrlProtect.value}%`;
         }
 
-        function computeRmsDb(buffer) {
-            if (!buffer) return '-- dB';
-            const data = buffer.getChannelData(0);
-            let sum = 0;
-            for (let i = 0; i < data.length; i += 4) sum += data[i] * data[i];
-            const rms = Math.sqrt(sum / Math.max(1, data.length / 4));
-            return rms > 1e-6 ? `${(20 * Math.log10(rms)).toFixed(1)} dB` : '-80.0 dB';
+        function setMode(nextMode) {
+            mode = nextMode;
+            if (mode === 'before') {
+                el.btnBefore.className = 'px-3.5 py-2 rounded-xl bg-fl-amber text-black font-bold text-xs transition';
+                el.btnAfter.className = 'px-3.5 py-2 rounded-xl bg-fl-card border border-fl-border text-xs font-bold text-slate-200 transition';
+            } else {
+                el.btnAfter.className = 'px-3.5 py-2 rounded-xl bg-fl-cyan text-black font-bold text-xs transition';
+                el.btnBefore.className = 'px-3.5 py-2 rounded-xl bg-fl-card border border-fl-border text-xs font-bold text-slate-200 transition';
+            }
+            if (isPlaying) {
+                stopPlayback();
+                startPlayback();
+            }
         }
 
-        function stopPlayback(resetOffset = false) {
-            if (state.source) {
-                try { state.source.stop(); } catch (e) {}
-                state.source.disconnect();
-                state.source = null;
+        // ============================================================
+        // PROCESAMIENTO LOCAL: NIVELACIÓN + LIMPIEZA SUAVE
+        // ============================================================
+        function cloneAudioBuffer(ctx, buffer) {
+            const copy = ctx.createBuffer(buffer.numberOfChannels, buffer.length, buffer.sampleRate);
+            for (let ch = 0; ch < buffer.numberOfChannels; ch++) {
+                copy.getChannelData(ch).set(buffer.getChannelData(ch));
             }
-            if (state.isPlaying && state.ctx) {
-                state.offset += state.ctx.currentTime - state.startTime;
+            return copy;
+        }
+
+        function computeAutoClipGainDb(buffer) {
+            const ch = buffer.getChannelData(0);
+            let sumSq = 0;
+            let peak = 0;
+            for (let i = 0; i < ch.length; i++) {
+                const v = ch[i];
+                sumSq += v * v;
+                const a = Math.abs(v);
+                if (a > peak) peak = a;
             }
-            if (resetOffset) state.offset = 0;
-            state.isPlaying = false;
+            const rms = Math.sqrt(sumSq / Math.max(1, ch.length));
+            const rmsDb = rms > 1e-6 ? 20 * Math.log10(rms) : -60;
+            const peakDb = peak > 1e-6 ? 20 * Math.log10(peak) : -60;
+            const targetDb = -18;
+            const delta = Math.max(-12, Math.min(12, targetDb - rmsDb));
+            // Evitar que el pico supere -1.5 dB tras nivelar
+            const safeDelta = Math.min(delta, (-1.5) - peakDb);
+            return Number(safeDelta.toFixed(1));
+        }
+
+        function renderProcessedBuffer() {
+            if (!rawBuffer) return;
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            const ctx = new Ctx();
+            const out = cloneAudioBuffer(ctx, rawBuffer);
+            ctx.close?.();
+
+            const gainDb = Number(el.ctrlClipGain.value) || 0;
+            const gainLin = Math.pow(10, gainDb / 20);
+            const levelAmt = (Number(el.ctrlLevelAmt.value) || 0) / 100;
+            const noiseAmt = Number(el.ctrlNoise.value) / 100;
+            const noiseVolLin = Math.pow(10, (Number(el.ctrlNoiseVol.value) || 0) / 20);
+            const roomAmt = Number(el.ctrlRoom.value) / 100;
+            const boxDb = Number(el.ctrlBox.value) || 0;
+            const protectAmt = Number(el.ctrlProtect.value) / 100;
+
+            // 1. Nivelación de clip + nivelación previa a compresión por frase (pre-compression leveling)
+            const win = 1024;
+            const hop = 512;
+            const targetRms = Math.pow(10, -18 / 20);
+            for (let c = 0; c < out.numberOfChannels; c++) {
+                const data = out.getChannelData(c);
+                const env = new Float32Array(data.length);
+
+                // Estimación de piso de ruido
+                const energies = [];
+                for (let s = 0; s + win <= data.length; s += hop) {
+                    let e = 0;
+                    for (let i = 0; i < win; i += 4) e += data[s + i] * data[s + i];
+                    energies.push(Math.sqrt(e / (win / 4)));
+                }
+                energies.sort((a, b) => a - b);
+                const floor = energies[Math.floor(energies.length * 0.15)] || 1e-5;
+
+                let running = 0;
+                let smoothPhraseGain = 1.0;
+                for (let s = 0; s < data.length; s += hop) {
+                    let sumSq = 0;
+                    const end = Math.min(data.length, s + win);
+                    for (let i = s; i < end; i++) sumSq += data[i] * data[i];
+                    const rms = Math.sqrt(sumSq / Math.max(1, end - s));
+
+                    const isTail = rms < running * 0.82 && rms > floor * 1.4;
+                    running = Math.max(rms, running * 0.9);
+
+                    // Ganancia de frase previa a compresión (solo en voz activa, no en silencios)
+                    let phraseGain = 1.0;
+                    if (levelAmt > 0 && rms > floor * 2.4) {
+                        const desired = Math.max(0.45, Math.min(2.6, targetRms / Math.max(1e-5, rms)));
+                        phraseGain = 1 + (desired - 1) * levelAmt;
+                    }
+                    smoothPhraseGain += 0.25 * (phraseGain - smoothPhraseGain);
+
+                    let g = gainLin * smoothPhraseGain;
+                    // Atenuación gradual de piso de ruido (sin separar IA real)
+                    if (noiseAmt > 0 && rms < floor * 2.2) {
+                        const floorRatio = Math.max(noiseVolLin, 1 - noiseAmt * 0.75);
+                        g *= Math.min(gainLin * noiseVolLin, gainLin * floorRatio);
+                    }
+                    // Atenuación suave de cola de habitación
+                    if (roomAmt > 0 && isTail) {
+                        g *= Math.max(0.35, 1 - roomAmt * (0.45 * (1 - protectAmt * 0.5)));
+                    }
+
+                    for (let i = s; i < end; i++) {
+                        env[i] = g;
+                    }
+                }
+
+                // Filtro suave de caja (aproximación IIR de 1 polo en 320 Hz)
+                const boxFactor = Math.pow(10, boxDb / 20);
+                let lp = 0;
+                const alpha = 0.08;
+                for (let i = 0; i < data.length; i++) {
+                    const x = data[i] * (env[i] || gainLin);
+                    lp += alpha * (x - lp);
+                    const boxComp = lp * (boxFactor - 1) * 0.45;
+                    data[i] = Math.max(-0.99, Math.min(0.99, x + boxComp));
+                }
+            }
+
+            cleanBuffer = out;
+            drawWaveforms();
+            drawSpectrum();
+            updateMeta();
+        }
+
+        // ============================================================
+        // GRÁFICAS: ONDA Y ESPECTRO
+        // ============================================================
+        function drawWaveforms() {
+            const canvas = el.waveCanvas;
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width = canvas.clientWidth || 500;
+            const h = canvas.height = canvas.clientHeight || 176;
+            ctx.clearRect(0, 0, w, h);
+
+            if (!rawBuffer) return;
+            const mid = h / 2;
+
+            const drawChannel = (buf, color, alpha) => {
+                const data = buf.getChannelData(0);
+                const step = Math.max(1, Math.floor(data.length / w));
+                ctx.save();
+                ctx.globalAlpha = alpha;
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                for (let x = 0; x < w; x++) {
+                    let min = 1, max = -1;
+                    const start = x * step;
+                    const end = Math.min(data.length, start + step);
+                    for (let i = start; i < end; i++) {
+                        const v = data[i];
+                        if (v < min) min = v;
+                        if (v > max) max = v;
+                    }
+                    ctx.moveTo(x, mid + min * (mid - 6));
+                    ctx.lineTo(x, mid + max * (mid - 6));
+                }
+                ctx.stroke();
+                ctx.restore();
+            };
+
+            drawChannel(rawBuffer, '#94a3b8', 0.45);
+            if (cleanBuffer) drawChannel(cleanBuffer, '#00e676', 0.9);
+        }
+
+        function drawSpectrum() {
+            const canvas = el.specCanvas;
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width = canvas.clientWidth || 500;
+            const h = canvas.height = canvas.clientHeight || 176;
+            ctx.clearRect(0, 0, w, h);
+
+            if (!rawBuffer) return;
+
+            const bandEnergies = (buf) => {
+                const data = buf.getChannelData(0);
+                const bands = 64;
+                const out = new Float32Array(bands);
+                const step = Math.max(1, Math.floor(data.length / 24));
+                let count = 0;
+                for (let s = 0; s + 256 < data.length; s += step) {
+                    for (let b = 0; b < bands; b++) {
+                        const idx = s + Math.floor((b / bands) * 255);
+                        out[b] += Math.abs(data[idx]);
+                    }
+                    count++;
+                }
+                const maxVal = Math.max(...out, 1e-6);
+                for (let b = 0; b < bands; b++) out[b] = (out[b] / Math.max(1, count)) / maxVal;
+                return out;
+            };
+
+            const beforeBands = bandEnergies(rawBuffer);
+            const afterBands = cleanBuffer ? bandEnergies(cleanBuffer) : beforeBands;
+            const bw = w / beforeBands.length;
+
+            for (let b = 0; b < beforeBands.length; b++) {
+                const bh = beforeBands[b] * (h - 14);
+                ctx.fillStyle = 'rgba(148, 163, 184, 0.35)';
+                ctx.fillRect(b * bw, h - bh, Math.max(1.5, bw - 2), bh);
+
+                const ah = afterBands[b] * (h - 14);
+                ctx.fillStyle = '#00e5ff';
+                ctx.fillRect(b * bw + 1, h - ah, Math.max(1, bw - 4), ah * 0.65);
+            }
+        }
+
+        function updateMeta() {
+            const buf = mode === 'before' ? rawBuffer : (cleanBuffer || rawBuffer);
+            if (!buf) return;
+            el.metaDuration.textContent = `${buf.duration.toFixed(1)}s • ${Math.round(buf.sampleRate / 1000)} kHz`;
+
+            const ch = buf.getChannelData(0);
+            let sumSq = 0, peak = 0;
+            for (let i = 0; i < ch.length; i++) {
+                const v = ch[i];
+                sumSq += v * v;
+                const a = Math.abs(v);
+                if (a > peak) peak = a;
+            }
+            const rmsDb = sumSq > 0 ? 20 * Math.log10(Math.sqrt(sumSq / ch.length)) : -80;
+            const peakDb = peak > 0 ? 20 * Math.log10(peak) : -80;
+            el.metaLevels.textContent = `RMS ${rmsDb.toFixed(1)} dB / Pico ${peakDb.toFixed(1)} dB`;
+        }
+
+        // ============================================================
+        // REPRODUCCIÓN A/B Y EXPORTACIÓN WAV
+        // ============================================================
+        function stopPlayback() {
+            if (sourceNode) {
+                try { sourceNode.stop(); } catch (e) {}
+                sourceNode.disconnect();
+                sourceNode = null;
+            }
+            isPlaying = false;
             el.btnPlay.textContent = '▶ Reproducir';
         }
 
         function startPlayback() {
-            const buf = state.mode === 'after' ? state.cleanBuffer : state.rawBuffer;
-            if (!buf) return;
-            stopPlayback(false);
+            const buf = mode === 'before' ? rawBuffer : (cleanBuffer || rawBuffer);
+            if (!buf) {
+                setStatus('Primero sube o graba un audio.', 'text-fl-amber border-fl-amber/50');
+                return;
+            }
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!audioCtx) audioCtx = new Ctx();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
 
-            const AudioCtx = window.AudioContext || window.webkitAudioContext;
-            if (!state.ctx) state.ctx = new AudioCtx();
-            if (state.ctx.state === 'suspended') state.ctx.resume();
-
-            const src = state.ctx.createBufferSource();
+            stopPlayback();
+            const src = audioCtx.createBufferSource();
             src.buffer = buf;
-            src.connect(state.ctx.destination);
-
-            const dur = buf.duration;
-            const startAt = state.offset >= dur ? 0 : state.offset;
-            state.offset = startAt;
-            state.startTime = state.ctx.currentTime;
-            src.start(0, startAt);
-            src.onended = () => {
-                if (state.isPlaying) {
-                    state.isPlaying = false;
-                    state.offset = 0;
-                    el.btnPlay.textContent = '▶ Reproducir';
-                }
-            };
-            state.source = src;
-            state.isPlaying = true;
-            el.btnPlay.textContent = '⏸ Pausar';
+            src.connect(audioCtx.destination);
+            src.onended = () => stopPlayback();
+            src.start();
+            sourceNode = src;
+            isPlaying = true;
+            el.btnPlay.textContent = '⏹ Detener';
         }
 
-        function setMode(mode) {
-            const wasPlaying = state.isPlaying;
-            stopPlayback(false);
-            state.mode = mode;
-
-            if (mode === 'before') {
-                el.btnModeBefore.className = 'px-3.5 py-2 rounded-xl bg-fl-amber text-black text-xs font-mono font-bold transition';
-                el.btnModeAfter.className = 'px-3.5 py-2 rounded-xl bg-fl-bg border border-fl-border text-xs font-mono font-bold text-slate-300 hover:text-white transition';
-            } else {
-                el.btnModeAfter.className = 'px-3.5 py-2 rounded-xl bg-fl-cyan text-black text-xs font-mono font-bold transition';
-                el.btnModeBefore.className = 'px-3.5 py-2 rounded-xl bg-fl-bg border border-fl-border text-xs font-mono font-bold text-slate-300 hover:text-white transition';
-            }
-            if (wasPlaying) startPlayback();
-        }
-
-        async function buildCleanBuffer(rawBuffer) {
-            const p = getParams();
-            const sr = rawBuffer.sampleRate;
-            const numCh = rawBuffer.numberOfChannels;
-            const OfflineCtx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
-            const off = new OfflineCtx(numCh, rawBuffer.length, sr);
-
-            // 1. Nivelación previa (Auto + Manual)
-            const leveled = off.createBuffer(numCh, rawBuffer.length, sr);
-            const manualLin = Math.pow(10, p.manualGainDb / 20);
-            const winLevel = Math.max(128, Math.floor(sr * 0.04));
-            const activeRms = [];
-
-            for (let c = 0; c < numCh; c++) {
-                const inp = rawBuffer.getChannelData(c);
-                for (let i = 0; i < inp.length; i += winLevel) {
-                    let sq = 0;
-                    const end = Math.min(inp.length, i + winLevel);
-                    for (let j = i; j < end; j++) sq += inp[j] * inp[j];
-                    const r = Math.sqrt(sq / Math.max(1, end - i));
-                    if (r > 0.012) activeRms.push(r);
-                }
-            }
-
-            const sortedRms = [...activeRms].sort((a, b) => a - b);
-            const medianRms = sortedRms.length ? sortedRms[Math.floor(sortedRms.length * 0.5)] : 0.08;
-            const targetRms = medianRms;
-            let minGain = 99, maxGain = 0;
-
-            for (let c = 0; c < numCh; c++) {
-                const inp = rawBuffer.getChannelData(c);
-                const out = leveled.getChannelData(c);
-                let smooth = 1.0;
-                for (let i = 0; i < inp.length; i += winLevel) {
-                    let sq = 0;
-                    const end = Math.min(inp.length, i + winLevel);
-                    for (let j = i; j < end; j++) sq += inp[j] * inp[j];
-                    const r = Math.sqrt(sq / Math.max(1, end - i));
-
-                    let autoG = 1.0;
-                    if (p.levelAutoAmt > 0 && r > 0.012) {
-                        const rawRatio = targetRms / r;
-                        const clampedRatio = Math.max(0.22, Math.min(4.5, rawRatio));
-                        autoG = Math.pow(clampedRatio, p.levelAutoAmt);
-                    }
-                    const desired = autoG * manualLin;
-                    const coeff = desired < smooth ? 0.25 : 0.08;
-                    for (let j = i; j < end; j++) {
-                        smooth = smooth * (1 - coeff) + desired * coeff;
-                        out[j] = Math.max(-1, Math.min(1, inp[j] * smooth));
-                    }
-                    if (r > 0.012) {
-                        minGain = Math.min(minGain, desired);
-                        maxGain = Math.max(maxGain, desired);
-                    }
-                }
-            }
-
-            if (activeRms.length) {
-                const minDb = (20 * Math.log10(Math.max(0.05, minGain))).toFixed(1);
-                const maxDb = (20 * Math.log10(Math.max(0.05, maxGain))).toFixed(1);
-                el.levelerInfo.textContent = `Nivelación aplicada antes de comprimir: ${minDb} dB a ${maxDb} dB.`;
-            }
-
-            // 2. Gate suave por ventanas
-            const gated = off.createBuffer(numCh, rawBuffer.length, sr);
-            const winGate = 512;
-            for (let c = 0; c < numCh; c++) {
-                const inp = leveled.getChannelData(c);
-                const out = gated.getChannelData(c);
-                for (let i = 0; i < inp.length; i += winGate) {
-                    let sq = 0;
-                    const end = Math.min(inp.length, i + winGate);
-                    for (let j = i; j < end; j++) sq += inp[j] * inp[j];
-                    const rms = Math.sqrt(sq / Math.max(1, end - i));
-                    const g = rms < 0.015 ? (1 - p.gateAmt * 0.85) : 1.0;
-                    for (let j = i; j < end; j++) out[j] = inp[j] * g;
-                }
-            }
-
-            // 3. Cadena EQ + Compresión + Limitación
-            const src = off.createBufferSource();
-            src.buffer = gated;
-
-            const hpf = off.createBiquadFilter();
-            hpf.type = 'highpass';
-            hpf.frequency.value = p.hpfHz;
-
-            const box = off.createBiquadFilter();
-            box.type = 'peaking';
-            box.frequency.value = 320;
-            box.Q.value = 1.6;
-            box.gain.value = p.boxCutDb;
-
-            const sib = off.createBiquadFilter();
-            sib.type = 'peaking';
-            sib.frequency.value = 7200;
-            sib.Q.value = 2.0;
-            sib.gain.value = -2.0;
-
-            const air = off.createBiquadFilter();
-            air.type = 'highshelf';
-            air.frequency.value = 11000;
-            air.gain.value = p.airBoostDb;
-
-            const comp = off.createDynamicsCompressor();
-            comp.threshold.value = -22;
-            comp.ratio.value = 3.5;
-            comp.attack.value = 0.01;
-            comp.release.value = 0.1;
-
-            const lim = off.createDynamicsCompressor();
-            lim.threshold.value = -2.5;
-            lim.ratio.value = 20;
-            lim.attack.value = 0.002;
-            lim.release.value = 0.06;
-
-            src.connect(hpf);
-            hpf.connect(box);
-            box.connect(sib);
-            sib.connect(air);
-            air.connect(comp);
-            comp.connect(lim);
-            lim.connect(off.destination);
-            src.start(0);
-
-            return await off.startRendering();
-        }
-
-        function drawWaveform(canvas, buffer, color) {
-            const ctx = canvas.getContext('2d');
-            const w = canvas.width = canvas.clientWidth || 500;
-            const h = canvas.height = canvas.clientHeight || 144;
-            ctx.clearRect(0, 0, w, h);
-
-            ctx.strokeStyle = '#242933';
-            ctx.beginPath();
-            ctx.moveTo(0, h / 2);
-            ctx.lineTo(w, h / 2);
-            ctx.stroke();
-
-            if (!buffer) return;
-            const data = buffer.getChannelData(0);
-            const step = Math.max(1, Math.floor(data.length / w));
-            ctx.fillStyle = color;
-
-            for (let x = 0; x < w; x++) {
-                let min = 1, max = -1;
-                const start = x * step;
-                const end = Math.min(data.length, start + step);
-                for (let i = start; i < end; i++) {
-                    const v = data[i];
-                    if (v < min) min = v;
-                    if (v > max) max = v;
-                }
-                const y1 = (1 + min) * (h / 2);
-                const y2 = (1 + max) * (h / 2);
-                ctx.fillRect(x, y1, 1.5, Math.max(1, y2 - y1));
-            }
-        }
-
-        function computeSpectrumEnvelope(buffer, bins = 96) {
-            if (!buffer) return new Float32Array(bins);
-            const data = buffer.getChannelData(0);
-            const sr = buffer.sampleRate;
-            const win = 1024;
-            const out = new Float32Array(bins);
-            const freqs = [];
-            for (let i = 0; i < bins; i++) freqs.push(20 * Math.pow(16000 / 20, i / Math.max(1, bins - 1)));
-
-            const stride = Math.max(win, Math.floor(data.length / 18));
-            let count = 0;
-            for (let s = 0; s + win <= data.length; s += stride) {
-                for (let b = 0; b < bins; b++) {
-                    const w = (2 * Math.PI * freqs[b]) / sr;
-                    let re = 0, im = 0;
-                    for (let n = 0; n < win; n += 8) {
-                        const v = data[s + n];
-                        re += v * Math.cos(w * n);
-                        im -= v * Math.sin(w * n);
-                    }
-                    out[b] += Math.sqrt(re * re + im * im);
-                }
-                count++;
-            }
-            if (count > 0) for (let b = 0; b < bins; b++) out[b] /= count;
-            return out;
-        }
-
-        function drawSpectrum() {
-            const canvas = el.spectrum;
-            const ctx = canvas.getContext('2d');
-            const w = canvas.width = canvas.clientWidth || 800;
-            const h = canvas.height = canvas.clientHeight || 176;
-            ctx.clearRect(0, 0, w, h);
-
-            if (!state.rawBuffer || !state.cleanBuffer) return;
-            const bins = 96;
-            const beforeEnv = computeSpectrumEnvelope(state.rawBuffer, bins);
-            const afterEnv = computeSpectrumEnvelope(state.cleanBuffer, bins);
-            const maxVal = Math.max(...beforeEnv, ...afterEnv, 1e-6);
-
-            const drawCurve = (env, stroke, fill) => {
-                ctx.beginPath();
-                for (let i = 0; i < bins; i++) {
-                    const x = (i / (bins - 1)) * w;
-                    const y = h - Math.min(1, env[i] / maxVal) * (h - 14);
-                    if (i === 0) ctx.moveTo(x, y);
-                    else ctx.lineTo(x, y);
-                }
-                ctx.strokeStyle = stroke;
-                ctx.lineWidth = 2;
-                ctx.stroke();
-                if (fill) {
-                    ctx.lineTo(w, h);
-                    ctx.lineTo(0, h);
-                    ctx.closePath();
-                    ctx.fillStyle = fill;
-                    ctx.fill();
-                }
-            };
-
-            drawCurve(beforeEnv, '#64748b', 'rgba(100, 116, 139, 0.14)');
-            drawCurve(afterEnv, '#00e676', 'rgba(0, 230, 118, 0.14)');
-        }
-
-        function renderVisuals() {
-            drawWaveform(el.waveBefore, state.rawBuffer, '#ffb300');
-            drawWaveform(el.waveAfter, state.cleanBuffer, '#00e676');
-            drawSpectrum();
-            el.rmsBefore.textContent = `RMS: ${computeRmsDb(state.rawBuffer)}`;
-            el.rmsAfter.textContent = `RMS: ${computeRmsDb(state.cleanBuffer)}`;
-        }
-
-        async function reprocessClean() {
-            if (!state.rawBuffer) return;
-            stopPlayback(false);
-            state.cleanBuffer = await buildCleanBuffer(state.rawBuffer);
-            renderVisuals();
-        }
-
-        async function loadAudioArrayBuffer(arrayBuffer, name) {
-            const AudioCtx = window.AudioContext || window.webkitAudioContext;
-            const tempCtx = new AudioCtx();
-            const decoded = await tempCtx.decodeAudioData(arrayBuffer);
-            await tempCtx.close();
-
-            stopPlayback(true);
-            state.rawBuffer = decoded;
-            state.fileName = name || 'voz';
-            state.cleanBuffer = await buildCleanBuffer(decoded);
-
-            el.transportBox.classList.remove('hidden');
-            el.metaInfo.textContent = `${decoded.duration.toFixed(1)}s • ${Math.round(decoded.sampleRate / 1000)} kHz`;
-            renderVisuals();
-            setStatus(`✓ Cargado "${state.fileName}". Escucha Antes vs Después o exporta WAV.`, 'text-fl-green border-fl-green/50');
-        }
-
-        function encodeWavBlob(buffer) {
+        function encodeWAV(buffer) {
             const numCh = buffer.numberOfChannels;
             const sr = buffer.sampleRate;
-            const samples = buffer.length;
-            const bytesPerSample = 2;
-            const dataSize = samples * numCh * bytesPerSample;
-            const out = new ArrayBuffer(44 + dataSize);
-            const view = new DataView(out);
-
+            const len = buffer.length;
+            const dataSize = len * numCh * 2;
+            const ab = new ArrayBuffer(44 + dataSize);
+            const view = new DataView(ab);
             const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+
             writeStr(0, 'RIFF');
             view.setUint32(4, 36 + dataSize, true);
             writeStr(8, 'WAVE');
@@ -651,23 +551,45 @@
             view.setUint16(20, 1, true);
             view.setUint16(22, numCh, true);
             view.setUint32(24, sr, true);
-            view.setUint32(28, sr * numCh * bytesPerSample, true);
-            view.setUint16(32, numCh * bytesPerSample, true);
+            view.setUint32(28, sr * numCh * 2, true);
+            view.setUint16(32, numCh * 2, true);
             view.setUint16(34, 16, true);
             writeStr(36, 'data');
             view.setUint32(40, dataSize, true);
 
-            let pos = 44;
-            for (let i = 0; i < samples; i++) {
+            let off = 44;
+            for (let i = 0; i < len; i++) {
                 for (let c = 0; c < numCh; c++) {
-                    const v = Math.max(-1, Math.min(1, buffer.getChannelData(c)[i]));
-                    view.setInt16(pos, v < 0 ? v * 0x8000 : v * 0x7fff, true);
-                    pos += 2;
+                    const s = Math.max(-1, Math.min(1, buffer.getChannelData(c)[i]));
+                    view.setInt16(off, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+                    off += 2;
                 }
             }
-            return new Blob([out], { type: 'audio/wav' });
+            return new Blob([ab], { type: 'audio/wav' });
         }
 
+        async function loadAudioArrayBuffer(arrayBuffer, name) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            const ctx = new Ctx();
+            let decoded;
+            try {
+                decoded = await ctx.decodeAudioData(arrayBuffer.slice(0));
+            } catch (e) {
+                ctx.close?.();
+                throw new Error('DECODE_FAILED');
+            }
+            ctx.close?.();
+
+            stopPlayback();
+            rawBuffer = decoded;
+            currentSourceName = name.replace(/\.[^.]+$/, '');
+            renderProcessedBuffer();
+            setStatus(`✓ Cargado "${name}" (${decoded.duration.toFixed(1)}s). Escucha Antes/Después o exporta WAV.`, 'text-fl-green border-fl-green/50');
+        }
+
+        // ============================================================
+        // EVENTOS
+        // ============================================================
         el.fileInput.addEventListener('change', async (e) => {
             const file = e.target.files && e.target.files[0];
             if (!file) return;
@@ -675,88 +597,106 @@
             try {
                 await loadAudioArrayBuffer(await file.arrayBuffer(), file.name);
             } catch (err) {
-                setStatus('No se pudo leer el archivo. Prueba con WAV o MP3.', 'text-fl-red border-fl-red/50');
+                if (err && err.message === 'DECODE_FAILED') {
+                    setStatus('No se pudo decodificar ese archivo (prueba con WAV PCM o MP3 estándar).', 'text-fl-red border-fl-red/50');
+                } else {
+                    setStatus('Error al procesar el audio.', 'text-fl-red border-fl-red/50');
+                }
             }
         });
 
         el.btnRecord.addEventListener('click', async () => {
-            if (!state.isRecording) {
-                try {
-                    const stream = await navigator.mediaDevices.getUserMedia({
-                        audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
-                    });
-                    state.chunks = [];
-                    state.mediaRecorder = new MediaRecorder(stream);
-                    state.mediaRecorder.ondataavailable = (ev) => {
-                        if (ev.data && ev.data.size > 0) state.chunks.push(ev.data);
-                    };
-                    state.mediaRecorder.onstop = async () => {
-                        stream.getTracks().forEach(t => t.stop());
-                        const blob = new Blob(state.chunks, { type: state.mediaRecorder.mimeType || 'audio/webm' });
-                        await loadAudioArrayBuffer(await blob.arrayBuffer(), 'grabacion_mic.webm');
-                    };
-                    state.mediaRecorder.start();
-                    state.isRecording = true;
-                    el.btnRecord.textContent = '■ Detener Grabación';
-                    setStatus('Grabando desde micrófono... habla o canta y presiona Detener.', 'text-fl-red border-fl-red/50');
-                } catch (err) {
-                    setStatus('No se pudo acceder al micrófono.', 'text-fl-red border-fl-red/50');
-                }
-            } else {
-                state.isRecording = false;
-                el.btnRecord.textContent = '● Grabar Voz';
-                if (state.mediaRecorder && state.mediaRecorder.state !== 'inactive') {
-                    state.mediaRecorder.stop();
-                }
+            if (mediaRecorder && mediaRecorder.state === 'recording') {
+                mediaRecorder.stop();
+                return;
+            }
+            try {
+                recordStream = await navigator.mediaDevices.getUserMedia({
+                    audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
+                });
+                recordChunks = [];
+                mediaRecorder = new MediaRecorder(recordStream);
+                mediaRecorder.ondataavailable = (ev) => {
+                    if (ev.data && ev.data.size > 0) recordChunks.push(ev.data);
+                };
+                mediaRecorder.onstop = async () => {
+                    recordStream.getTracks().forEach(t => t.stop());
+                    el.btnRecord.textContent = '● Grabar Voz';
+                    const blob = new Blob(recordChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
+                    try {
+                        await loadAudioArrayBuffer(await blob.arrayBuffer(), 'grabacion_voz.webm');
+                    } catch (err) {
+                        setStatus('No se pudo decodificar la grabación del micrófono.', 'text-fl-red border-fl-red/50');
+                    }
+                };
+                mediaRecorder.start();
+                el.btnRecord.textContent = '■ Detener Grabación';
+                setStatus('Grabando desde el micrófono... pulsa Detener cuando termines.', 'text-fl-amber border-fl-amber/50');
+            } catch (err) {
+                setStatus('Permiso de micrófono denegado o no disponible.', 'text-fl-red border-fl-red/50');
             }
         });
 
-        el.btnPlay.addEventListener('click', () => {
-            if (state.isPlaying) stopPlayback(false);
-            else startPlayback();
+        el.btnAutoLevel.addEventListener('click', () => {
+            if (!rawBuffer) {
+                setStatus('Primero sube o graba una voz para auto-nivelar.', 'text-fl-amber border-fl-amber/50');
+                return;
+            }
+            const autoDb = computeAutoClipGainDb(rawBuffer);
+            el.ctrlClipGain.value = autoDb;
+            el.ctrlLevelAmt.value = 75;
+            syncLabels();
+            renderProcessedBuffer();
+            setStatus(`✓ Auto-nivelación aplicada: ${autoDb >= 0 ? '+' : ''}${autoDb.toFixed(1)} dB + nivelación previa al 75%.`, 'text-fl-green border-fl-green/50');
         });
-        el.btnModeBefore.addEventListener('click', () => setMode('before'));
-        el.btnModeAfter.addEventListener('click', () => setMode('after'));
+
+        el.btnResetLevel.addEventListener('click', () => {
+            el.ctrlClipGain.value = 0;
+            el.ctrlLevelAmt.value = 0;
+            el.ctrlNoise.value = 35;
+            el.ctrlNoiseVol.value = -6;
+            el.ctrlRoom.value = 30;
+            el.ctrlBox.value = -3;
+            el.ctrlProtect.value = 75;
+            syncLabels();
+            renderProcessedBuffer();
+        });
+
+        [el.ctrlClipGain, el.ctrlLevelAmt, el.ctrlNoise, el.ctrlNoiseVol, el.ctrlRoom, el.ctrlBox, el.ctrlProtect].forEach(inp => {
+            inp.addEventListener('input', () => {
+                syncLabels();
+                renderProcessedBuffer();
+            });
+        });
+
+        el.btnPlay.addEventListener('click', () => (isPlaying ? stopPlayback() : startPlayback()));
+        el.btnBefore.addEventListener('click', () => setMode('before'));
+        el.btnAfter.addEventListener('click', () => setMode('after'));
 
         el.btnExport.addEventListener('click', () => {
-            if (!state.cleanBuffer) return;
-            const blob = encodeWavBlob(state.cleanBuffer);
-            const url = URL.createObjectURL(blob);
+            if (!cleanBuffer) {
+                setStatus('Primero sube o graba un audio para exportar.', 'text-fl-amber border-fl-amber/50');
+                return;
+            }
+            const wav = encodeWAV(cleanBuffer);
+            const url = URL.createObjectURL(wav);
             const a = document.createElement('a');
-            const base = state.fileName.replace(/\.[^.]+$/, '');
             a.href = url;
-            a.download = `${base}_limpia_nivelada.wav`;
+            a.download = `${currentSourceName}_limpia.wav`;
             document.body.appendChild(a);
             a.click();
             a.remove();
             setTimeout(() => URL.revokeObjectURL(url), 2500);
-            setStatus(`✓ Descargado "${base}_limpia_nivelada.wav".`, 'text-fl-green border-fl-green/50');
+            setStatus(`✓ Descargado "${currentSourceName}_limpia.wav".`, 'text-fl-green border-fl-green/50');
         });
 
-        [el.sliderHpf, el.sliderBox, el.sliderGate, el.sliderAir, el.sliderLevelAuto, el.sliderGainManual].forEach(s => {
-            s.addEventListener('input', syncLabels);
-            s.addEventListener('change', reprocessClean);
+        window.addEventListener('resize', () => {
+            drawWaveforms();
+            drawSpectrum();
         });
 
-        el.btnAutoLevel.addEventListener('click', async () => {
-            if (!state.rawBuffer) return;
-            el.sliderLevelAuto.value = '100';
-            el.sliderGainManual.value = '0';
-            syncLabels();
-            await reprocessClean();
-            setStatus('✓ Auto-nivelación (100%) aplicada para igualar picos y valles.', 'text-fl-cyan border-fl-cyan/50');
-        });
-
-        el.btnResetLevel.addEventListener('click', async () => {
-            el.sliderLevelAuto.value = '0';
-            el.sliderGainManual.value = '0';
-            syncLabels();
-            await reprocessClean();
-            setStatus('Nivelación reiniciada (0 dB).', 'text-slate-300 border-fl-border');
-        });
-
-        window.addEventListener('resize', renderVisuals);
         syncLabels();
+        setMode('after');
     </script>
 </body>
 </html>
