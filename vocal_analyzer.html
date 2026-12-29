@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FL Vocal Analyzer — Diagnóstico Completo de Voz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        fl: {
+                            bg: '#111214',
+                            panel: '#1a1c20',
+                            card: '#22252a',
+                            border: '#2f343c',
+                            orange: '#ff7b00',
+                            amber: '#ffb300',
+                            cyan: '#00e5ff',
+                            green: '#00e676',
+                            red: '#ff4757'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background-color: #111214; color: #e2e8f0; }
+    </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col">
+    <header class="bg-fl-panel border-b border-fl-border sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-fl-orange to-fl-amber flex items-center justify-center font-extrabold text-black">
+                    VA
+                </div>
+                <div>
+                    <h1 class="text-lg font-extrabold text-white leading-none">
+                        FL <span class="text-fl-orange">Vocal Analyzer</span>
+                    </h1>
+                    <p class="text-[11px] font-mono text-slate-400 mt-0.5">Diagnóstico local de clips de voz • Lógica nativa FL Studio</p>
+                </div>
+            </div>
+            <a href="fl_mixing_logic.html" class="px-3 py-1.5 rounded-lg bg-fl-card border border-fl-border hover:border-fl-orange text-xs font-mono text-slate-200 transition">
+                ← Volver a FL Mixing Logic
+            </a>
+        </div>
+    </header>
+
+    <main class="max-w-6xl w-full mx-auto px-4 py-6 space-y-5 flex-1">
+        <!-- Carga de archivo -->
+        <section class="bg-fl-panel border border-fl-border rounded-2xl p-6">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-xl font-extrabold text-white">Sube tu toma de voz para diagnóstico lógico</h2>
+                    <p class="text-sm text-slate-400 mt-1">
+                        Acepta cualquier archivo de audio soportado por tu navegador (WAV, MP3, OGG, M4A, WEBM). Todo se analiza en tu PC sin subir nada.
+                    </p>
+                </div>
+                <label class="px-4 py-2.5 rounded-xl bg-fl-orange text-black font-bold text-sm cursor-pointer hover:brightness-110 transition">
+                    Seleccionar Audio
+                    <input id="audio-file" type="file" accept="audio/*" onchange="runVocalDiagnosis(event)" class="hidden">
+                </label>
+            </div>
+
+            <div id="status-bar" class="mt-4 text-xs font-mono text-slate-300 bg-fl-bg border border-fl-border rounded-xl px-4 py-3">
+                Listo. Tip: si vas a decidir si subir o bajar ganancia en el clip de FL Studio, exporta la voz sin limitador en el Master.
+            </div>
+
+            <div id="spectrum-wrap" class="hidden mt-4">
+                <div class="flex items-center justify-between text-[11px] font-mono text-slate-400 mb-1.5">
+                    <span>Espectro promedio (20 Hz – 16 kHz)</span>
+                    <span id="file-meta" class="text-fl-cyan"></span>
+                </div>
+                <canvas id="spectrum-canvas" class="w-full h-44 bg-[#0d0f12] border border-fl-border rounded-xl block"></canvas>
+            </div>
+        </section>
+
+        <!-- Métricas clave -->
+        <section id="metrics-grid" class="hidden grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-fl-card border border-fl-border rounded-2xl p-4">
+                <div class="text-[10px] font-mono uppercase text-slate-400">Decisión en el Clip</div>
+                <div id="clip-decision" class="text-lg font-extrabold font-mono text-fl-green mt-1">--</div>
+                <p id="clip-reason" class="text-xs text-slate-300 mt-1.5 leading-relaxed"></p>
+            </div>
+            <div class="bg-fl-card border border-fl-border rounded-2xl p-4">
+                <div class="text-[10px] font-mono uppercase text-fl-red">Corte HPF / Ruido</div>
+                <div id="hpf-decision" class="text-lg font-extrabold font-mono text-fl-red mt-1">--</div>
+                <p id="hpf-reason" class="text-xs text-slate-300 mt-1.5 leading-relaxed"></p>
+            </div>
+            <div class="bg-fl-card border border-fl-border rounded-2xl p-4">
+                <div class="text-[10px] font-mono uppercase text-fl-amber">Caja / Rebote</div>
+                <div id="box-decision" class="text-lg font-extrabold font-mono text-fl-amber mt-1">--</div>
+                <p id="box-reason" class="text-xs text-slate-300 mt-1.5 leading-relaxed"></p>
+            </div>
+            <div class="bg-fl-card border border-fl-border rounded-2xl p-4">
+                <div class="text-[10px] font-mono uppercase text-fl-cyan">Sibilancia & Aire</div>
+                <div id="air-decision" class="text-lg font-extrabold font-mono text-fl-cyan mt-1">--</div>
+                <p id="air-reason" class="text-xs text-slate-300 mt-1.5 leading-relaxed"></p>
+            </div>
+        </section>
+
+        <!-- Diagnóstico completo paso a paso -->
+        <section id="diagnosis-card" class="hidden bg-fl-panel border border-fl-orange/40 rounded-2xl p-6 space-y-3">
+            <h3 class="text-xs font-mono font-bold uppercase text-fl-orange">Plan de Acción en FL Studio (Orden Lógico)</h3>
+            <div id="diagnosis-steps" class="space-y-2 text-sm text-slate-200 leading-relaxed"></div>
+            <p class="text-xs text-slate-400 pt-2 border-t border-fl-border">
+                Nota de honestidad técnica: esto mide tu archivo con precisión matemática (pico, clipping, RMS y bandas), pero el corte final siempre se confirma de oído encima del beat.
+            </p>
+        </section>
+    </main>
+
+    <script>
+        function getSetupFromStorage() {
+            try {
+                const raw = localStorage.getItem('fl_mixing_logic_setup_v1');
+                return raw ? JSON.parse(raw) : null;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        async function runVocalDiagnosis(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+
+            const statusBar = document.getElementById('status-bar');
+            statusBar.className = 'mt-4 text-xs font-mono text-fl-cyan bg-fl-bg border border-fl-cyan/40 rounded-xl px-4 py-3';
+            statusBar.textContent = `Decodificando y analizando "${file.name}"...`;
+
+            try {
+                const buf = await file.arrayBuffer();
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                const ctx = new AudioCtx();
+                const audioBuffer = await ctx.decodeAudioData(buf);
+                const data = audioBuffer.getChannelData(0);
+                const sr = audioBuffer.sampleRate;
+
+                // 1. RMS, Pico y muestras cerca de clipping
+                let sumSq = 0, peak = 0, clippedSamples = 0;
+                for (let i = 0; i < data.length; i++) {
+                    const s = data[i];
+                    const abs = Math.abs(s);
+                    sumSq += s * s;
+                    if (abs > peak) peak = abs;
+                    if (abs >= 0.99) clippedSamples++;
+                }
+                const rms = Math.sqrt(sumSq / Math.max(1, data.length));
+                const rmsDb = rms > 1e-6 ? 20 * Math.log10(rms) : -80;
+                const peakDb = peak > 1e-6 ? 20 * Math.log10(peak) : -80;
+                const clipPct = (clippedSamples / Math.max(1, data.length)) * 100;
+
+                // 2. Espectro logarítmico (20 Hz - 16 kHz)
+                const fftSize = 2048;
+                const hann = new Float32Array(fftSize);
+                for (let i = 0; i < fftSize; i++) hann[i] = 0.5 * (1 - Math.cos((2 * Math.PI * i) / (fftSize - 1)));
+
+                const freqs = [];
+                for (let i = 0; i < 128; i++) freqs.push(20 * Math.pow(16000 / 20, i / 127));
+                const energy = new Float32Array(freqs.length);
+
+                const stride = Math.max(fftSize, Math.floor(data.length / 36));
+                let frames = 0;
+                for (let start = 0; start + fftSize < data.length; start += stride) {
+                    let wSum = 0;
+                    for (let i = 0; i < fftSize; i += 8) wSum += data[start + i] * data[start + i];
+                    if (Math.sqrt(wSum / (fftSize / 8)) < rms * 0.25) continue;
+
+                    for (let b = 0; b < freqs.length; b++) {
+                        const w = (2 * Math.PI * freqs[b]) / sr;
+                        let re = 0, im = 0;
+                        for (let n = 0; n < fftSize; n += 4) {
+                            const v = data[start + n] * hann[n];
+                            re += v * Math.cos(w * n);
+                            im -= v * Math.sin(w * n);
+                        }
+                        energy[b] += Math.sqrt(re * re + im * im);
+                    }
+                    frames++;
+                }
+                if (frames > 0) for (let b = 0; b < energy.length; b++) energy[b] /= frames;
+
+                const bandAvg = (minHz, maxHz) => {
+                    let sum = 0, c = 0;
+                    for (let b = 0; b < freqs.length; b++) {
+                        if (freqs[b] >= minHz && freqs[b] <= maxHz) { sum += energy[b]; c++; }
+                    }
+                    return c ? sum / c : 0;
+                };
+
+                const subE = bandAvg(20, 120);
+                const boxE = bandAvg(220, 500);
+                const midE = bandAvg(1200, 3500);
+                const sibE = bandAvg(5500, 9500);
+                const airE = bandAvg(10000, 16000);
+
+                let boxHz = 320, boxVal = -1;
+                for (let b = 0; b < freqs.length; b++) {
+                    if (freqs[b] >= 180 && freqs[b] <= 650 && energy[b] > boxVal) {
+                        boxVal = energy[b];
+                        boxHz = Math.round(freqs[b]);
+                    }
+                }
+
+                // 3. Lógica de decisión para el clip
+                const targetRms = -18;
+                const deltaGain = Number((targetRms - rmsDb).toFixed(1));
+                let clipTitle, clipText;
+                if (clipPct > 0.05 || peakDb > -0.3) {
+                    clipTitle = `BAJAR CLIP (${(peakDb - (-3)).toFixed(1)} dB)`;
+                    clipText = `Hay saturación/picos altos (${peakDb.toFixed(1)} dB). Baja el clip antes de comprimir.`;
+                } else if (rmsDb < -26) {
+                    clipTitle = `SUBIR CLIP (+${Math.min(12, Math.abs(deltaGain)).toFixed(1)} dB)`;
+                    clipText = `Toma muy baja (${rmsDb.toFixed(1)} dBFS). Sube el clip para atacar bien el compresor.`;
+                } else {
+                    clipTitle = `CLIP OK (${rmsDb.toFixed(1)} RMS)`;
+                    clipText = `Ganancia sana (Pico ${peakDb.toFixed(1)} dB). No hace falta forzar el clip.`;
+                }
+
+                const hpfHz = subE > boxE * 0.55 ? 120 : 95;
+                const boxCut = boxE > midE * 1.15 ? -3.5 : -2.0;
+                const sibRatio = sibE / Math.max(1e-6, midE);
+                const sibCut = sibRatio > 0.55 ? -3.5 : -1.5;
+                const airBoost = airE < midE * 0.2 ? '+2.5 dB' : '+1.0 dB';
+
+                // Dibujar espectro
+                const wrap = document.getElementById('spectrum-wrap');
+                const canvas = document.getElementById('spectrum-canvas');
+                wrap.classList.remove('hidden');
+                canvas.width = canvas.clientWidth || 800;
+                canvas.height = canvas.clientHeight || 176;
+                const g = canvas.getContext('2d');
+                g.clearRect(0, 0, canvas.width, canvas.height);
+
+                const maxE = Math.max(...energy, 1e-6);
+                const bw = canvas.width / energy.length;
+                for (let b = 0; b < energy.length; b++) {
+                    const h = Math.min(1, energy[b] / maxE) * (canvas.height - 14);
+                    const f = freqs[b];
+                    g.fillStyle = f < hpfHz ? '#ff4757' : (f < 700 ? '#ffb300' : (f < 9500 ? '#00e5ff' : '#00e676'));
+                    g.fillRect(b * bw, canvas.height - h, Math.max(1.5, bw - 0.5), h);
+                }
+
+                document.getElementById('file-meta').textContent = `${audioBuffer.duration.toFixed(1)}s • ${Math.round(sr / 1000)} kHz • Pico ${peakDb.toFixed(1)} dB`;
+
+                document.getElementById('metrics-grid').classList.remove('hidden');
+                document.getElementById('metrics-grid').classList.add('grid');
+                document.getElementById('clip-decision').textContent = clipTitle;
+                document.getElementById('clip-reason').textContent = clipText;
+
+                document.getElementById('hpf-decision').textContent = `HPF ${hpfHz} Hz`;
+                document.getElementById('hpf-reason').textContent = 'Corte 18 dB/oct en Fruity Parametric EQ 2 para limpiar retumbos.';
+
+                document.getElementById('box-decision').textContent = `${boxHz} Hz (${boxCut} dB)`;
+                document.getElementById('box-reason').textContent = 'Atenuación sugerida para reducir caja/rebote del cuarto.';
+
+                document.getElementById('air-decision').textContent = `Sibil ${sibCut} dB / Aire ${airBoost}`;
+                document.getElementById('air-reason').textContent = sibRatio > 0.55 ? 'Sibilancia alta: controla 6–8 kHz.' : 'Brillo equilibrado; prueba shelf suave en 11 kHz.';
+
+                const setup = getSetupFromStorage();
+                const roomNote = setup && setup.roomScan
+                    ? `Tu medición de cuarto sugiere Noise Gate en ${setup.roomScan.gateRecDb} dB y Low Cut en reverb de ${setup.roomScan.reverbTailMs > 450 ? '400 Hz' : '320 Hz'}.`
+                    : 'Si hay ruido de fondo, usa Noise Gate en Fruity Limiter (-42 a -35 dB).';
+
+                document.getElementById('diagnosis-card').classList.remove('hidden');
+                document.getElementById('diagnosis-steps').innerHTML = [
+                    `<p><b>1. Clip de audio:</b> ${clipText}</p>`,
+                    `<p><b>2. Limpieza (Fruity Limiter Gate):</b> ${roomNote}</p>`,
+                    `<p><b>3. EQ (Fruity Parametric EQ 2):</b> HPF en <b>${hpfHz} Hz</b>, baja <b>${boxCut} dB en ${boxHz} Hz</b>, controla "S" en <b>7 kHz (${sibCut} dB)</b> y aire <b>${airBoost} en 11 kHz</b>.</p>`,
+                    `<p><b>4. Dinámica (Fruity Compressor):</b> Ratio 3.5:1, Attack 10 ms, Release 80 ms (3–4 dB de reducción).</p>`,
+                    `<p><b>5. Espacio (Envío Reeverb 2 + Delay 3):</b> Pre-delay 35 ms, Low Cut 350 Hz, sin mojar en exceso para no perder frente.</p>`
+                ].join('');
+
+                statusBar.className = 'mt-4 text-xs font-mono text-fl-green bg-fl-bg border border-fl-green/40 rounded-xl px-4 py-3';
+                statusBar.textContent = `✓ Diagnóstico completado para "${file.name}".`;
+
+                if (ctx.state !== 'closed') ctx.close();
+            } catch (e) {
+                statusBar.className = 'mt-4 text-xs font-mono text-fl-red bg-fl-bg border border-fl-red/40 rounded-xl px-4 py-3';
+                statusBar.textContent = 'No se pudo leer el archivo de audio. Intenta con WAV o MP3 estándar.';
+            }
+        }
+    </script>
+</body>
+</html>
