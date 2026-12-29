@@ -102,6 +102,12 @@
                 <button onclick="switchTab('bpm')" id="tab-bpm" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-300 hover:text-white whitespace-nowrap">
                     Calculadora BPM
                 </button>
+                <button onclick="switchTab('checklist')" id="tab-checklist" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-300 hover:text-white whitespace-nowrap">
+                    Checklist Rápido
+                </button>
+                <button onclick="switchTab('levels')" id="tab-levels" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-300 hover:text-white whitespace-nowrap">
+                    Niveles y Master
+                </button>
                 <button onclick="switchTab('ai')" id="tab-ai" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-300 hover:text-white whitespace-nowrap flex items-center gap-1.5">
                     <span class="w-2 h-2 rounded-full bg-fl-cyan animate-pulse"></span>
                     Asistente IA
@@ -468,6 +474,93 @@
                     <div class="bg-fl-card border border-fl-border rounded-2xl p-4">
                         <h3 class="text-xs font-mono font-bold uppercase text-fl-cyan mb-3">Delay y Release del Compresor</h3>
                         <div id="bpm-delay" class="space-y-2"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- VISTA 2.5: CHECKLIST RÁPIDO INFALIBLE      -->
+        <!-- ========================================== -->
+        <div id="view-checklist" class="hidden max-w-4xl mx-auto space-y-5">
+            <div class="bg-fl-panel border border-fl-border rounded-2xl p-6">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                    <div>
+                        <h2 class="text-xl font-extrabold text-white">Flujo de Mezcla Rápido <span class="text-fl-orange">(Cero Fallos)</span></h2>
+                        <p class="text-sm text-slate-400 mt-1">Sigue este orden lógico para no atrasarte ni dar vueltas en círculos. Tu progreso se guarda solo.</p>
+                    </div>
+                    <button onclick="resetChecklist()" class="px-3 py-1.5 rounded-lg bg-fl-card border border-fl-border hover:border-fl-red text-xs font-mono text-slate-300 hover:text-fl-red transition">
+                        Reiniciar Pista
+                    </button>
+                </div>
+
+                <!-- Barra de progreso -->
+                <div class="mb-5">
+                    <div class="flex items-center justify-between text-xs font-mono mb-1.5">
+                        <span class="text-slate-400">Progreso de tu mezcla</span>
+                        <span id="checklist-progress-text" class="text-fl-green font-bold">0% completado</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-fl-bg rounded-full overflow-hidden border border-fl-border">
+                        <div id="checklist-progress-bar" class="h-full bg-gradient-to-r from-fl-orange to-fl-green transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <div id="checklist-container" class="space-y-2.5">
+                    <!-- Generado dinámicamente por JS -->
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- VISTA 2.7: NIVELES, HEADROOM Y FASE        -->
+        <!-- ========================================== -->
+        <div id="view-levels" class="hidden max-w-5xl mx-auto space-y-5">
+            <div class="bg-fl-panel border border-fl-border rounded-2xl p-6">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                    <div>
+                        <h2 class="text-xl font-extrabold text-white">Niveles de Volumen <span class="text-fl-orange">(Gain Staging & Headroom)</span></h2>
+                        <p class="text-sm text-slate-400 mt-1">
+                            La lógica para masterizar a <strong class="text-white">volumen alto sin saturar</strong> es que el pico del Master llegue a <span class="text-fl-green font-mono font-bold">-6 dB</span> antes de poner el limitador.
+                        </p>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5">
+                        <button onclick="renderLevels('trap')" id="lvl-btn-trap" class="px-3 py-1.5 rounded-lg text-xs font-mono font-bold bg-fl-orange text-black transition">Trap / Drill</button>
+                        <button onclick="renderLevels('reggaeton')" id="lvl-btn-reggaeton" class="px-3 py-1.5 rounded-lg text-xs font-mono font-bold bg-fl-card border border-fl-border text-slate-300 hover:text-white transition">Reggaeton / Afro</button>
+                        <button onclick="renderLevels('dembow')" id="lvl-btn-dembow" class="px-3 py-1.5 rounded-lg text-xs font-mono font-bold bg-fl-card border border-fl-border text-slate-300 hover:text-white transition">Dembow / Rap RD</button>
+                    </div>
+                </div>
+
+                <!-- Lista de niveles objetivo con barras visuales -->
+                <div id="levels-list" class="space-y-2.5">
+                    <!-- Generado dinámicamente por JS -->
+                </div>
+            </div>
+
+            <!-- Tarjetas de Master sin saturar y Fase -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="bg-fl-panel border border-fl-green/40 rounded-2xl p-5">
+                    <h3 class="text-sm font-bold text-white mb-2 flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-fl-green"></span>
+                        Cómo llegar a Volumen Alto sin Saturar
+                    </h3>
+                    <div class="space-y-2 text-xs text-slate-300 leading-relaxed">
+                        <p>• <b class="text-white">Paso 1 (Balance):</b> Con los niveles de arriba, tu Master debe picar entre <span class="text-fl-green font-mono">-6 dB y -3 dB</span> (nunca en rojo).</p>
+                        <p>• <b class="text-white">Paso 2 (Soft Clipper):</b> En el Master pon <span class="text-fl-orange font-mono">Fruity Soft Clipper</span> para redondear los picos del Kick y Snare sin distorsión fea.</p>
+                        <p>• <b class="text-white">Paso 3 (Fruity Limiter):</b> Sube la perilla <span class="text-fl-cyan font-mono">Gain</span> hasta ganar +3 a +6 dB de volumen. Deja el <span class="text-fl-cyan font-mono">Ceiling en -0.3 dB</span>.</p>
+                        <p>• <b class="text-white">Regla de oro:</b> Si suena aplastado o distorsiona, el problema NO es el Master: es que el Kick o el 808 están muy altos en la mezcla.</p>
+                    </div>
+                </div>
+
+                <div class="bg-fl-panel border border-fl-cyan/40 rounded-2xl p-5">
+                    <h3 class="text-sm font-bold text-white mb-2 flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-fl-cyan"></span>
+                        Cero Desfase (Regla de Mono y Fase)
+                    </h3>
+                    <div class="space-y-2 text-xs text-slate-300 leading-relaxed">
+                        <p>• <b class="text-white">100% Mono abajo de 120 Hz:</b> Kick, 808 y Bajo siempre al centro. Si los abres en estéreo se cancelan y pierden peso.</p>
+                        <p>• <b class="text-white">Cuidado con el Stereo Enhancer:</b> No uses "Phase Offset" extremo en la voz principal ni en el bus del beat.</p>
+                        <p>• <b class="text-white">Kick vs 808 en fase:</b> Si al sonar juntos se pierde el golpe, dale a <span class="text-fl-orange font-mono">Reverse Polarity</span> en el sampler del Kick y quédate con el que pegue más fuerte.</p>
+                        <p>• <b class="text-white">Prueba final:</b> Pon la perilla de separación estéreo del Master en <b class="text-white">100% Mono (derecha)</b> 3 segundos. Si nada desaparece, no tienes problemas de fase.</p>
                     </div>
                 </div>
             </div>
@@ -1606,7 +1699,7 @@
         // NAVEGACIÓN POR PESTAÑAS
         // ============================================================
         function switchTab(tab) {
-            ['logic', 'setup', 'bpm', 'ai'].forEach(t => {
+            ['logic', 'setup', 'bpm', 'checklist', 'levels', 'ai'].forEach(t => {
                 document.getElementById(`view-${t}`).classList.add('hidden');
                 const btn = document.getElementById(`tab-${t}`);
                 btn.classList.remove('bg-fl-orange', 'text-black', 'shadow');
@@ -1617,6 +1710,170 @@
             const activeBtn = document.getElementById(`tab-${tab}`);
             activeBtn.classList.add('bg-fl-orange', 'text-black', 'shadow');
             activeBtn.classList.remove('text-slate-300');
+        }
+
+        // ============================================================
+        // CHECKLIST RÁPIDO DE MEZCLA (localStorage)
+        // ============================================================
+        const CHECKLIST_STORAGE_KEY = 'fl_mixing_logic_checklist_v1';
+        const checklistSteps = [
+            {
+                id: 'gain',
+                phase: '1. Ganancia',
+                title: 'Gain Staging antes de poner plugins',
+                desc: 'Deja el Kick en -6 dB, 808 en -8 dB, Voces en -10 a -6 dB y Melodías en -14 dB aprox. Así el Master no satura.'
+            },
+            {
+                id: 'hpf',
+                phase: '2. Limpieza',
+                title: 'Cortes limpios (HPF) en Fruity Parametric EQ 2',
+                desc: 'Corta graves innecesarios en TODO lo que no sea Kick o 808 (Melodías 120–180 Hz, Voz 80–120 Hz, Hi-Hats 350–500 Hz).'
+            },
+            {
+                id: 'clash',
+                phase: '3. Choques',
+                title: 'Resolver los 2 choques principales',
+                desc: 'Kick vs 808 (Sidechain en Fruity Limiter) y Voz vs Melodía principal (baja -2.5 dB en 1.5–3 kHz en el Piano/Beat).'
+            },
+            {
+                id: 'comp',
+                phase: '4. Dinámica',
+                title: 'Compresión justa (Fruity Compressor / Limiter)',
+                desc: 'Controla picos de la voz (3–4 dB de reducción) y pon Noise Gate si grabaste con adaptador directo o ruido de cuarto.'
+            },
+            {
+                id: 'space',
+                phase: '5. Espacio',
+                title: 'Reverb y Delay por Envíos (Sends)',
+                desc: 'Usa un solo bus de Fruity Reeverb 2 y uno de Delay 3 al BPM de tu pista (ahorra RAM y mantiene toda la mezcla en el mismo espacio).'
+            },
+            {
+                id: 'check',
+                phase: '6. Revisión',
+                title: 'Chequeo en volumen bajo y en Mono',
+                desc: 'Pon el Master en Mono un segundo: si la voz, el kick y el snare siguen claros, tu mezcla no falla en ningún parlante.'
+            }
+        ];
+
+        function loadChecklistState() {
+            try {
+                const raw = localStorage.getItem(CHECKLIST_STORAGE_KEY);
+                return raw ? JSON.parse(raw) : {};
+            } catch (e) {
+                return {};
+            }
+        }
+
+        function saveChecklistState(state) {
+            try {
+                localStorage.setItem(CHECKLIST_STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {}
+        }
+
+        function renderChecklist() {
+            const container = document.getElementById('checklist-container');
+            if (!container) return;
+
+            const state = loadChecklistState();
+            const doneCount = checklistSteps.filter(s => state[s.id]).length;
+            const pct = Math.round((doneCount / checklistSteps.length) * 100);
+
+            document.getElementById('checklist-progress-bar').style.width = `${pct}%`;
+            document.getElementById('checklist-progress-text').textContent = `${pct}% completado (${doneCount}/${checklistSteps.length})`;
+
+            container.innerHTML = checklistSteps.map(step => {
+                const checked = !!state[step.id];
+                return `
+                    <label class="flex items-start gap-3 p-4 rounded-xl border cursor-pointer transition-all ${
+                        checked
+                        ? 'bg-fl-green/10 border-fl-green/40'
+                        : 'bg-fl-card border-fl-border hover:border-fl-orange/50'
+                    }">
+                        <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleChecklistItem('${step.id}')"
+                            class="mt-1 w-4 h-4 accent-[#00e676] rounded shrink-0">
+                        <div class="flex-1">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded bg-fl-bg text-fl-orange border border-fl-border">${step.phase}</span>
+                                <span class="text-sm font-bold ${checked ? 'line-through text-slate-400' : 'text-white'}">${step.title}</span>
+                            </div>
+                            <p class="text-xs text-slate-400 mt-1 leading-relaxed">${step.desc}</p>
+                        </div>
+                    </label>`;
+            }).join('');
+        }
+
+        function toggleChecklistItem(id) {
+            const state = loadChecklistState();
+            state[id] = !state[id];
+            saveChecklistState(state);
+            renderChecklist();
+        }
+
+        function resetChecklist() {
+            saveChecklistState({});
+            renderChecklist();
+        }
+
+        // ============================================================
+        // NIVELES DE VOLUMEN POR GÉNERO (GAIN STAGING)
+        // ============================================================
+        const levelsData = {
+            trap: [
+                { name: 'Kick (Bombo)', db: '-6 dB', pct: 85, color: 'bg-fl-orange', note: 'Marca el techo de la mezcla.' },
+                { name: '808 / Sub-grave', db: '-8 a -7 dB', pct: 78, color: 'bg-fl-red', note: 'Con Sidechain desde el Kick.' },
+                { name: 'Voz Principal (Lead)', db: '-9 a -6 dB', pct: 82, color: 'bg-fl-green', note: 'Clara y al frente sobre el beat.' },
+                { name: 'Snare / Clap', db: '-10 dB', pct: 70, color: 'bg-fl-amber', note: 'Con pegada sin opacar la voz.' },
+                { name: 'Melodía Principal (Piano/Synth)', db: '-16 a -14 dB', pct: 48, color: 'bg-fl-cyan', note: 'Dejando espacio en 1.5–3 kHz.' },
+                { name: 'Hi-Hats / Open Hats', db: '-18 a -15 dB', pct: 40, color: 'bg-slate-400', note: 'Que no fatiguen el oído.' },
+                { name: 'Ad-libs / Coros', db: '-18 a -15 dB', pct: 42, color: 'bg-fl-green/70', note: 'Paneados y con más reverb.' }
+            ],
+            reggaeton: [
+                { name: 'Kick (Bombo)', db: '-6 dB', pct: 85, color: 'bg-fl-orange', note: 'Firme y constante en 4x4.' },
+                { name: 'Bajo / Sub', db: '-9 a -8 dB', pct: 74, color: 'bg-fl-red', note: 'Cuerpo redondo debajo del Kick.' },
+                { name: 'Voz Principal (Lead)', db: '-8 a -6 dB', pct: 84, color: 'bg-fl-green', note: 'Protagonista en el centro.' },
+                { name: 'Snare / Palito Dembow', db: '-11 a -9 dB', pct: 68, color: 'bg-fl-amber', note: 'Que mueva la pista sin chillar.' },
+                { name: 'Melodías / Guitarras / Pads', db: '-16 a -13 dB', pct: 50, color: 'bg-fl-cyan', note: 'Abiertas en estéreo.' },
+                { name: 'Percusión / Shakers', db: '-18 a -16 dB', pct: 38, color: 'bg-slate-400', note: 'Acompañando en los lados.' },
+                { name: 'Ad-libs / Doblajes', db: '-17 a -14 dB', pct: 44, color: 'bg-fl-green/70', note: 'Para engordar el coro.' }
+            ],
+            dembow: [
+                { name: 'Kick (Bombo)', db: '-5 dB', pct: 90, color: 'bg-fl-orange', note: 'Protagonista absoluto del golpe.' },
+                { name: 'Bajo / 808', db: '-8 dB', pct: 76, color: 'bg-fl-red', note: 'Con Sidechain rápido al Kick.' },
+                { name: 'Voz Principal (Lead)', db: '-8 a -6 dB', pct: 84, color: 'bg-fl-green', note: 'Agresiva y bien comprimida.' },
+                { name: 'Snare / Loop Dembow', db: '-9 a -8 dB', pct: 74, color: 'bg-fl-amber', note: 'Cortar graves abajo de 150 Hz.' },
+                { name: 'Melodía / Chants', db: '-16 a -14 dB', pct: 46, color: 'bg-fl-cyan', note: 'Sin estorbar el ritmo.' },
+                { name: 'Percusión / Efectos', db: '-18 a -15 dB', pct: 40, color: 'bg-slate-400', note: 'Detalles cortos y limpios.' },
+                { name: 'Ad-libs / Gritos', db: '-16 a -13 dB', pct: 48, color: 'bg-fl-green/70', note: 'Paneados L/R con delay.' }
+            ]
+        };
+
+        function renderLevels(genre = 'trap') {
+            ['trap', 'reggaeton', 'dembow'].forEach(g => {
+                const btn = document.getElementById(`lvl-btn-${g}`);
+                if (!btn) return;
+                if (g === genre) {
+                    btn.className = 'px-3 py-1.5 rounded-lg text-xs font-mono font-bold bg-fl-orange text-black transition';
+                } else {
+                    btn.className = 'px-3 py-1.5 rounded-lg text-xs font-mono font-bold bg-fl-card border border-fl-border text-slate-300 hover:text-white transition';
+                }
+            });
+
+            const container = document.getElementById('levels-list');
+            if (!container) return;
+
+            const items = levelsData[genre] || levelsData.trap;
+            container.innerHTML = items.map(item => `
+                <div class="bg-fl-card border border-fl-border rounded-xl p-3.5">
+                    <div class="flex items-center justify-between gap-2 mb-1.5">
+                        <span class="text-sm font-bold text-white">${item.name}</span>
+                        <span class="font-mono text-xs font-extrabold text-fl-orange bg-fl-bg border border-fl-border px-2.5 py-0.5 rounded-lg">${item.db}</span>
+                    </div>
+                    <div class="w-full h-2 bg-fl-bg rounded-full overflow-hidden mb-1.5">
+                        <div class="h-full ${item.color} rounded-full transition-all duration-300" style="width: ${item.pct}%"></div>
+                    </div>
+                    <p class="text-[11px] text-slate-400">${item.note}</p>
+                </div>
+            `).join('');
         }
 
         // ============================================================
@@ -1727,6 +1984,8 @@ Entrega valores exactos en Hz, dB y ms en pasos numerados.`;
             loadSetup();
             selectInstrument('piano');
             calculateBPM();
+            renderChecklist();
+            renderLevels('trap');
         };
     </script>
 </body>
