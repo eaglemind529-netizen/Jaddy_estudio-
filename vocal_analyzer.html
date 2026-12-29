@@ -78,6 +78,56 @@
                 Listo. Tip: si vas a decidir si subir o bajar ganancia en el clip de FL Studio, exporta la voz sin limitador en el Master.
             </div>
 
+            <!-- Reproductor del archivo subido -->
+            <div id="player-wrap" class="hidden mt-4 bg-fl-bg border border-fl-border rounded-xl p-3 flex flex-wrap items-center justify-between gap-3">
+                <div class="text-xs font-mono text-slate-300">
+                    <span class="text-fl-cyan font-bold">Escuchar toma:</span>
+                    <span id="player-filename" class="text-white">--</span>
+                </div>
+                <audio id="vocal-audio-player" controls preload="metadata" class="w-full sm:w-96 h-9"></audio>
+            </div>
+
+            <!-- Simulador A/B en tiempo real (Original vs Procesado) -->
+            <div id="ab-preview-box" class="hidden mt-4 bg-fl-card border border-fl-cyan/40 rounded-2xl p-4 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h3 class="text-xs font-mono font-bold uppercase text-fl-cyan">Simulador A/B en Tiempo Real (Estimación de Cadena)</h3>
+                        <p class="text-[11px] text-slate-400 mt-0.5">
+                            Usa el audio cargado para escuchar cómo suena con la receta calculada (HPF + Caja + Sibilancia + Aire + Saturación + Compresión + Limitación).
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button id="ab-play-btn" type="button" onclick="toggleABPlayback()"
+                                class="px-3.5 py-1.5 rounded-lg bg-fl-green text-black font-bold text-xs hover:brightness-110 transition">
+                            ▶ Reproducir
+                        </button>
+                        <button id="ab-mode-btn" type="button" onclick="toggleABMode()"
+                                class="px-3.5 py-1.5 rounded-lg bg-fl-orange text-black font-bold text-xs hover:brightness-110 transition">
+                            Modo: PROCESADO (B)
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs font-mono">
+                    <label class="bg-fl-bg border border-fl-border rounded-xl p-2.5 flex flex-col gap-1">
+                        <span class="text-slate-400">EQ (HPF/Caja/Aire)</span>
+                        <input id="fx-eq-mix" type="range" min="0" max="100" value="100" oninput="updateFXChainParams()" class="accent-fl-orange">
+                    </label>
+                    <label class="bg-fl-bg border border-fl-border rounded-xl p-2.5 flex flex-col gap-1">
+                        <span class="text-slate-400">Saturación (Drive)</span>
+                        <input id="fx-sat-drive" type="range" min="0" max="100" value="28" oninput="updateFXChainParams()" class="accent-fl-amber">
+                    </label>
+                    <label class="bg-fl-bg border border-fl-border rounded-xl p-2.5 flex flex-col gap-1">
+                        <span class="text-slate-400">Compresión</span>
+                        <input id="fx-comp-amt" type="range" min="0" max="100" value="65" oninput="updateFXChainParams()" class="accent-fl-cyan">
+                    </label>
+                    <label class="bg-fl-bg border border-fl-border rounded-xl p-2.5 flex flex-col gap-1">
+                        <span class="text-slate-400">Limitación (Ceiling)</span>
+                        <input id="fx-lim-amt" type="range" min="0" max="100" value="55" oninput="updateFXChainParams()" class="accent-fl-green">
+                    </label>
+                </div>
+            </div>
+
             <div id="spectrum-wrap" class="hidden mt-4">
                 <div class="flex items-center justify-between text-[11px] font-mono text-slate-400 mb-1.5">
                     <span>Espectro promedio (20 Hz – 16 kHz)</span>
@@ -122,9 +172,159 @@
     </main>
 
     <script>
+        const SETUP_STORAGE_KEY = 'fl_mixing_logic_setup_v1';
+        let activeObjectUrl = null;
+        let abState = {
+            audioEl: null,
+            ctx: null,
+            source: null,
+            dryGain: null,
+            wetGain: null,
+            hpf: null,
+            boxDip: null,
+            sibDip: null,
+            airShelf: null,
+            saturator: null,
+            compressor: null,
+            limiter: null,
+            isProcessed: true,
+            recipe: { hpfHz: 100, boxHz: 320, boxCut: -2.5, sibCut: -2, airBoostDb: 1.5 }
+        };
+
+        function makeSaturationCurve(amount) {
+            const k = Math.max(0, amount) * 2.2;
+            const nSamples = 44100;
+            const curve = new Float32Array(nSamples);
+            if (k <= 0.01) {
+                for (let i = 0; i < nSamples; i++) curve[i] = (i * 2) / nSamples - 1;
+                return curve;
+            }
+            for (let i = 0; i < nSamples; i++) {
+                const x = (i * 2) / nSamples - 1;
+                curve[i] = ((3 + k) * x * 20 * (Math.PI / 180)) / (Math.PI + k * Math.abs(x));
+            }
+            return curve;
+        }
+
+        function ensureABGraph(audioEl) {
+            if (abState.ctx) return;
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            const ctx = new AudioCtx();
+            const source = ctx.createMediaElementSource(audioEl);
+
+            const dryGain = ctx.createGain();
+            const wetGain = ctx.createGain();
+
+            const hpf = ctx.createBiquadFilter();
+            hpf.type = 'highpass';
+            hpf.Q.value = 0.707;
+
+            const boxDip = ctx.createBiquadFilter();
+            boxDip.type = 'peaking';
+            boxDip.Q.value = 1.6;
+
+            const sibDip = ctx.createBiquadFilter();
+            sibDip.type = 'peaking';
+            sibDip.frequency.value = 7200;
+            sibDip.Q.value = 2.2;
+
+            const airShelf = ctx.createBiquadFilter();
+            airShelf.type = 'highshelf';
+            airShelf.frequency.value = 11000;
+
+            const saturator = ctx.createWaveShaper();
+            saturator.oversample = '2x';
+
+            const compressor = ctx.createDynamicsCompressor();
+            compressor.ratio.value = 3.5;
+            compressor.attack.value = 0.01;
+            compressor.release.value = 0.09;
+
+            const limiter = ctx.createDynamicsCompressor();
+            limiter.ratio.value = 20;
+            limiter.attack.value = 0.002;
+            limiter.release.value = 0.05;
+            limiter.knee.value = 0;
+
+            // Ruta seca (A)
+            source.connect(dryGain);
+            dryGain.connect(ctx.destination);
+
+            // Ruta procesada (B)
+            source.connect(hpf);
+            hpf.connect(boxDip);
+            boxDip.connect(sibDip);
+            sibDip.connect(airShelf);
+            airShelf.connect(saturator);
+            saturator.connect(compressor);
+            compressor.connect(limiter);
+            limiter.connect(wetGain);
+            wetGain.connect(ctx.destination);
+
+            abState = { ...abState, audioEl, ctx, source, dryGain, wetGain, hpf, boxDip, sibDip, airShelf, saturator, compressor, limiter };
+            updateFXChainParams();
+        }
+
+        function updateFXChainParams() {
+            if (!abState.ctx) return;
+            const eqMix = (Number(document.getElementById('fx-eq-mix')?.value ?? 100)) / 100;
+            const satDrive = (Number(document.getElementById('fx-sat-drive')?.value ?? 28)) / 100;
+            const compAmt = (Number(document.getElementById('fx-comp-amt')?.value ?? 65)) / 100;
+            const limAmt = (Number(document.getElementById('fx-lim-amt')?.value ?? 55)) / 100;
+
+            const r = abState.recipe;
+            abState.hpf.frequency.value = Math.max(25, r.hpfHz * eqMix);
+            abState.boxDip.frequency.value = r.boxHz;
+            abState.boxDip.gain.value = r.boxCut * eqMix;
+            abState.sibDip.gain.value = r.sibCut * eqMix;
+            abState.airShelf.gain.value = r.airBoostDb * eqMix;
+
+            abState.saturator.curve = makeSaturationCurve(satDrive * 35);
+            abState.compressor.threshold.value = -10 - compAmt * 24;
+            abState.limiter.threshold.value = -1 - limAmt * 9;
+
+            const dryVal = abState.isProcessed ? 0 : 1;
+            const wetVal = abState.isProcessed ? 1 : 0;
+            abState.dryGain.gain.setTargetAtTime(dryVal, abState.ctx.currentTime, 0.02);
+            abState.wetGain.gain.setTargetAtTime(wetVal, abState.ctx.currentTime, 0.02);
+        }
+
+        function toggleABMode() {
+            abState.isProcessed = !abState.isProcessed;
+            const btn = document.getElementById('ab-mode-btn');
+            if (btn) {
+                if (abState.isProcessed) {
+                    btn.textContent = 'Modo: PROCESADO (B)';
+                    btn.className = 'px-3.5 py-1.5 rounded-lg bg-fl-orange text-black font-bold text-xs hover:brightness-110 transition';
+                } else {
+                    btn.textContent = 'Modo: ORIGINAL (A)';
+                    btn.className = 'px-3.5 py-1.5 rounded-lg bg-slate-600 text-white font-bold text-xs hover:brightness-110 transition';
+                }
+            }
+            updateFXChainParams();
+        }
+
+        async function toggleABPlayback() {
+            const audioEl = document.getElementById('vocal-audio-player');
+            const playBtn = document.getElementById('ab-play-btn');
+            if (!audioEl || !audioEl.src) return;
+            ensureABGraph(audioEl);
+            if (abState.ctx.state === 'suspended') await abState.ctx.resume();
+
+            if (audioEl.paused) {
+                try {
+                    await audioEl.play();
+                    if (playBtn) playBtn.textContent = '⏸ Pausar';
+                } catch (e) {}
+            } else {
+                audioEl.pause();
+                if (playBtn) playBtn.textContent = '▶ Reproducir';
+            }
+        }
+
         function getSetupFromStorage() {
             try {
-                const raw = localStorage.getItem('fl_mixing_logic_setup_v1');
+                const raw = localStorage.getItem(SETUP_STORAGE_KEY);
                 return raw ? JSON.parse(raw) : null;
             } catch (e) {
                 return null;
@@ -134,6 +334,18 @@
         async function runVocalDiagnosis(event) {
             const file = event.target.files && event.target.files[0];
             if (!file) return;
+
+            // Crear/actualizar reproductor local para escuchar el archivo subido
+            const playerWrap = document.getElementById('player-wrap');
+            const playerEl = document.getElementById('vocal-audio-player');
+            const playerFilename = document.getElementById('player-filename');
+            if (activeObjectUrl) {
+                URL.revokeObjectURL(activeObjectUrl);
+            }
+            activeObjectUrl = URL.createObjectURL(file);
+            playerEl.src = activeObjectUrl;
+            playerFilename.textContent = file.name;
+            playerWrap.classList.remove('hidden');
 
             const statusBar = document.getElementById('status-bar');
             statusBar.className = 'mt-4 text-xs font-mono text-fl-cyan bg-fl-bg border border-fl-cyan/40 rounded-xl px-4 py-3';
@@ -233,6 +445,11 @@
                 const sibRatio = sibE / Math.max(1e-6, midE);
                 const sibCut = sibRatio > 0.55 ? -3.5 : -1.5;
                 const airBoost = airE < midE * 0.2 ? '+2.5 dB' : '+1.0 dB';
+                const airBoostDb = airE < midE * 0.2 ? 2.5 : 1.0;
+
+                abState.recipe = { hpfHz, boxHz, boxCut, sibCut, airBoostDb };
+                document.getElementById('ab-preview-box').classList.remove('hidden');
+                updateFXChainParams();
 
                 // Dibujar espectro
                 const wrap = document.getElementById('spectrum-wrap');
@@ -285,7 +502,7 @@
                 statusBar.className = 'mt-4 text-xs font-mono text-fl-green bg-fl-bg border border-fl-green/40 rounded-xl px-4 py-3';
                 statusBar.textContent = `✓ Diagnóstico completado para "${file.name}".`;
 
-                if (ctx.state !== 'closed') ctx.close();
+                if (ctx.state !== 'closed') await ctx.close();
             } catch (e) {
                 statusBar.className = 'mt-4 text-xs font-mono text-fl-red bg-fl-bg border border-fl-red/40 rounded-xl px-4 py-3';
                 statusBar.textContent = 'No se pudo leer el archivo de audio. Intenta con WAV o MP3 estándar.';
