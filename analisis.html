@@ -91,14 +91,18 @@
             </div>
 
             <!-- Navegación por pestañas en móvil/desktop -->
-            <nav class="flex items-center gap-1.5 bg-fl-bg p-1 rounded-xl border border-fl-border">
-                <button onclick="switchTab('logic')" id="tab-logic" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-fl-orange text-black shadow">
+            <nav class="flex items-center gap-1.5 bg-fl-bg p-1 rounded-xl border border-fl-border overflow-x-auto">
+                <button onclick="switchTab('logic')" id="tab-logic" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-fl-orange text-black shadow whitespace-nowrap">
                     Motor de Lógica
                 </button>
-                <button onclick="switchTab('bpm')" id="tab-bpm" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-300 hover:text-white">
+                <button onclick="switchTab('setup')" id="tab-setup" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-300 hover:text-white whitespace-nowrap flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-fl-green"></span>
+                    Mi Setup & Acústica
+                </button>
+                <button onclick="switchTab('bpm')" id="tab-bpm" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-300 hover:text-white whitespace-nowrap">
                     Calculadora BPM
                 </button>
-                <button onclick="switchTab('ai')" id="tab-ai" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-300 hover:text-white flex items-center gap-1.5">
+                <button onclick="switchTab('ai')" id="tab-ai" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-300 hover:text-white whitespace-nowrap flex items-center gap-1.5">
                     <span class="w-2 h-2 rounded-full bg-fl-cyan animate-pulse"></span>
                     Asistente IA
                 </button>
@@ -131,6 +135,22 @@
 
             <!-- Panel Central/Derecho: Detalle Técnico & EQ -->
             <section class="lg:col-span-9 space-y-5">
+
+                <!-- Aviso Inteligente Adaptado a "Mi Setup" -->
+                <div id="setup-smart-banner" class="bg-fl-panel border border-fl-green/40 rounded-2xl p-4 flex flex-wrap items-start gap-3">
+                    <div class="p-2 rounded-lg bg-fl-green/15 text-fl-green shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    </div>
+                    <div class="flex-1 min-w-[200px]">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h4 class="text-xs font-mono font-bold uppercase tracking-wider text-fl-green">Adaptación a tu Setup y Acústica</h4>
+                            <button onclick="switchTab('setup')" class="text-[11px] font-mono text-fl-cyan hover:underline">Editar Mi Setup →</button>
+                        </div>
+                        <p id="setup-banner-text" class="text-xs text-slate-300 mt-1 leading-relaxed"></p>
+                    </div>
+                </div>
 
                 <!-- Tarjeta de Título del Instrumento -->
                 <div class="bg-fl-panel border border-fl-border rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
@@ -253,40 +273,202 @@
         </div>
 
         <!-- ========================================== -->
-        <!-- VISTA 2: CALCULADORA RÁPIDA POR BPM        -->
+        <!-- VISTA 1.5: MI SETUP & ACÚSTICA             -->
         <!-- ========================================== -->
-        <div id="view-bpm" class="hidden max-w-4xl mx-auto space-y-5">
-            <div class="bg-fl-panel border border-fl-border rounded-2xl p-6 text-center">
-                <h2 class="text-xl font-extrabold text-white">Calculadora de Tiempos por BPM</h2>
-                <p class="text-sm text-slate-400 mt-1">Configura <span class="text-fl-orange font-mono">Fruity Reeverb 2</span>, <span class="text-fl-orange font-mono">Fruity Delay 3</span> y el <span class="text-fl-cyan font-mono">Release</span> del compresor al tempo exacto de tu pista.</p>
-
-                <div class="mt-5 flex flex-wrap items-center justify-center gap-3">
-                    <label for="bpm-input" class="text-xs font-mono uppercase text-slate-400">BPM de tu pista:</label>
-                    <input id="bpm-input" type="number" min="50" max="220" value="95" oninput="calculateBPM()"
-                           class="w-28 text-center text-2xl font-mono font-bold bg-fl-bg border-2 border-fl-orange rounded-xl py-2 text-white focus:outline-none">
+        <div id="view-setup" class="hidden space-y-5">
+            <div class="bg-fl-panel border border-fl-border rounded-2xl p-6">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                    <div>
+                        <h2 class="text-xl font-extrabold text-white">Perfil de Estudio y Acústica <span class="text-fl-green">(Mi Setup)</span></h2>
+                        <p class="text-sm text-slate-400 mt-1">Configura tu equipo real. Se guarda automáticamente en tu navegador y adapta todo el Motor de Lógica y el Asistente IA.</p>
+                    </div>
+                    <span id="setup-saved-badge" class="hidden px-3 py-1 rounded-full text-xs font-mono font-bold bg-fl-green/15 text-fl-green border border-fl-green/30">
+                        ✓ Guardado en localStorage
+                    </span>
                 </div>
 
-                <!-- Presets rápidos de género -->
-                <div class="mt-4 flex flex-wrap items-center justify-center gap-2">
-                    <button onclick="setBPM(88)" class="px-3 py-1 rounded-lg bg-fl-card hover:bg-fl-orange hover:text-black text-xs font-mono transition">Reggaeton (88)</button>
-                    <button onclick="setBPM(95)" class="px-3 py-1 rounded-lg bg-fl-card hover:bg-fl-orange hover:text-black text-xs font-mono transition">Boom Bap / RD (95)</button>
-                    <button onclick="setBPM(105)" class="px-3 py-1 rounded-lg bg-fl-card hover:bg-fl-orange hover:text-black text-xs font-mono transition">Afro (105)</button>
-                    <button onclick="setBPM(118)" class="px-3 py-1 rounded-lg bg-fl-card hover:bg-fl-orange hover:text-black text-xs font-mono transition">Dembow (118)</button>
-                    <button onclick="setBPM(140)" class="px-3 py-1 rounded-lg bg-fl-card hover:bg-fl-orange hover:text-black text-xs font-mono transition">Trap (140)</button>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <!-- Micrófono -->
+                    <div class="bg-fl-card border border-fl-border rounded-xl p-4 space-y-2">
+                        <label class="text-xs font-mono font-bold uppercase text-fl-orange">Micrófono</label>
+                        <select id="setup-mic" onchange="saveAndApplySetup()" class="w-full bg-fl-bg border border-fl-border rounded-lg px-3 py-2 text-sm text-white focus:border-fl-orange focus:outline-none">
+                            <option value="bm800">BM-800 Condensador</option>
+                            <option value="dynamic">Micrófono Dinámico Básico</option>
+                            <option value="phone">Micrófono de Teléfono</option>
+                            <option value="condenser_pro">Condensador de Estudio (Gama Media/Alta)</option>
+                            <option value="custom">Otro (Personalizado)</option>
+                        </select>
+                        <input id="setup-mic-custom" type="text" placeholder="Ej: Behringer C-1, Shure SM58..." oninput="saveAndApplySetup()"
+                               class="hidden w-full bg-fl-bg border border-fl-border rounded-lg px-3 py-1.5 text-xs text-white focus:border-fl-orange focus:outline-none">
+                    </div>
+
+                    <!-- Monitoreo -->
+                    <div class="bg-fl-card border border-fl-border rounded-xl p-4 space-y-2">
+                        <label class="text-xs font-mono font-bold uppercase text-fl-orange">Cornetas / Audífonos</label>
+                        <select id="setup-monitor" onchange="saveAndApplySetup()" class="w-full bg-fl-bg border border-fl-border rounded-lg px-3 py-2 text-sm text-white focus:border-fl-orange focus:outline-none">
+                            <option value="corn_eb40">Audífonos In-Ear / CORN EB40</option>
+                            <option value="pc_speakers">Cornetas de PC / Estándar</option>
+                            <option value="studio_monitors">Monitores de Estudio</option>
+                            <option value="headphones_closed">Audífonos Cerrados de Estudio</option>
+                            <option value="custom">Otro (Personalizado)</option>
+                        </select>
+                        <input id="setup-monitor-custom" type="text" placeholder="Ej: KRK Rokit 5, Sony MDR..." oninput="saveAndApplySetup()"
+                               class="hidden w-full bg-fl-bg border border-fl-border rounded-lg px-3 py-1.5 text-xs text-white focus:border-fl-orange focus:outline-none">
+                    </div>
+
+                    <!-- Interfaz / Conexión -->
+                    <div class="bg-fl-card border border-fl-border rounded-xl p-4 space-y-2">
+                        <label class="text-xs font-mono font-bold uppercase text-fl-orange">Interfaz / Conexión</label>
+                        <select id="setup-interface" onchange="saveAndApplySetup()" class="w-full bg-fl-bg border border-fl-border rounded-lg px-3 py-2 text-sm text-white focus:border-fl-orange focus:outline-none">
+                            <option value="adapter">Conector / Adaptador directo (Sin interfaz)</option>
+                            <option value="usb_basic">Interfaz USB Básica (Phantom 48V)</option>
+                            <option value="pro_interface">Interfaz Profesional</option>
+                        </select>
+                    </div>
+
+                    <!-- Acústica del cuarto -->
+                    <div class="bg-fl-card border border-fl-border rounded-xl p-4 space-y-2 md:col-span-2">
+                        <label class="text-xs font-mono font-bold uppercase text-fl-cyan">Acústica de tu Cuarto</label>
+                        <select id="setup-room" onchange="saveAndApplySetup()" class="w-full bg-fl-bg border border-fl-border rounded-lg px-3 py-2 text-sm text-white focus:border-fl-cyan focus:outline-none">
+                            <option value="untreated">Cuarto pequeño sin tratar (eco / paredes desnudas)</option>
+                            <option value="soft_room">Cuarto con cama / ropa / cortinas</option>
+                            <option value="corner_bass">Esquina con exceso de bajos</option>
+                            <option value="noisy">Ruido de calle / ventilador constante</option>
+                        </select>
+                    </div>
+
+                    <!-- Potencia PC -->
+                    <div class="bg-fl-card border border-fl-border rounded-xl p-4 space-y-2">
+                        <label class="text-xs font-mono font-bold uppercase text-fl-green">Potencia de PC</label>
+                        <select id="setup-pc" onchange="saveAndApplySetup()" class="w-full bg-fl-bg border border-fl-border rounded-lg px-3 py-2 text-sm text-white focus:border-fl-green focus:outline-none">
+                            <option value="low_4gb">Básico / 4GB RAM (Optimizar CPU)</option>
+                            <option value="mid">Media (8GB-16GB RAM)</option>
+                            <option value="high">Alta (16GB+ RAM)</option>
+                        </select>
+                    </div>
                 </div>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-                <!-- Reverb -->
-                <div class="bg-fl-panel border border-fl-border rounded-2xl p-5">
-                    <h3 class="text-sm font-bold text-fl-orange font-mono mb-3 uppercase">Fruity Reeverb 2</h3>
-                    <div id="bpm-reverb" class="space-y-2.5 text-sm"></div>
+            <!-- Hoja de Ruta de Compensación Lógica -->
+            <div class="bg-fl-panel border border-fl-border rounded-2xl p-6">
+                <h3 class="text-sm font-bold uppercase tracking-wider text-white mb-4 flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-fl-orange"></span>
+                    Hoja de Ruta de Compensación Lógica (100% Local)
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="bg-fl-card border border-fl-border rounded-xl p-4">
+                        <h4 class="text-xs font-mono font-bold uppercase text-fl-red mb-2">1. Defecto Físico del Equipo</h4>
+                        <div id="comp-defect" class="text-xs text-slate-200 leading-relaxed space-y-1.5"></div>
+                    </div>
+                    <div class="bg-fl-card border border-fl-border rounded-xl p-4">
+                        <h4 class="text-xs font-mono font-bold uppercase text-fl-amber mb-2">2. Qué te Miente tu Cuarto/Monitoreo</h4>
+                        <div id="comp-lie" class="text-xs text-slate-200 leading-relaxed space-y-1.5"></div>
+                    </div>
+                    <div class="bg-fl-card border border-fl-border rounded-xl p-4">
+                        <h4 class="text-xs font-mono font-bold uppercase text-fl-green mb-2">3. Ajustes Exactos en FL Studio</h4>
+                        <div id="comp-fl-fix" class="text-xs text-slate-200 leading-relaxed space-y-1.5"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Medidor Acústico Real del Cuarto (Web Audio API) -->
+            <div class="bg-fl-panel border border-fl-cyan/40 rounded-2xl p-6 glow-cyan">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-fl-cyan animate-pulse"></span>
+                            <h3 class="text-sm font-bold uppercase tracking-wider text-white">Medidor Acústico Real de Cuarto (5 seg)</h3>
+                        </div>
+                        <p class="text-xs text-slate-400 mt-1">
+                            Usa tu micrófono (100% local en el navegador). <strong class="text-slate-200">Paso 1:</strong> quédate en silencio 2s. <strong class="text-slate-200">Paso 2:</strong> da <span class="text-fl-orange font-semibold">1 aplauso fuerte</span> frente al mic.
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button id="room-scan-btn" onclick="startRoomAcousticScan()"
+                            class="px-4 py-2 rounded-xl bg-fl-cyan text-black font-bold text-xs hover:brightness-110 transition flex items-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 10v2a7 7 0 01-14 0v-2M12 19v4M8 23h8"/>
+                            </svg>
+                            Iniciar Prueba (5s)
+                        </button>
+                        <button id="room-clear-btn" onclick="clearRoomMeasurement()" class="hidden px-3 py-2 rounded-xl bg-fl-card border border-fl-border text-xs text-slate-300 hover:text-white transition">
+                            Borrar
+                        </button>
+                    </div>
                 </div>
 
-                <!-- Delay -->
-                <div class="bg-fl-panel border border-fl-border rounded-2xl p-5">
-                    <h3 class="text-sm font-bold text-fl-cyan font-mono mb-3 uppercase">Fruity Delay 3 / Release Comp</h3>
-                    <div id="bpm-delay" class="space-y-2.5 text-sm"></div>
+                <!-- Barra de progreso y estado -->
+                <div id="room-scan-status-box" class="hidden mb-4">
+                    <div class="flex items-center justify-between text-xs font-mono mb-1.5">
+                        <span id="room-scan-instruction" class="text-fl-cyan font-bold">Preparando micrófono...</span>
+                        <span id="room-scan-timer" class="text-white">5.0s</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-fl-bg rounded-full overflow-hidden border border-fl-border">
+                        <div id="room-scan-progress" class="h-full bg-gradient-to-r from-fl-cyan to-fl-orange transition-all duration-100" style="width: 0%"></div>
+                    </div>
+                    <canvas id="room-scan-meter" class="w-full h-14 mt-3 bg-fl-bg rounded-xl border border-fl-border block"></canvas>
+                </div>
+
+                <!-- Resultados de la medición -->
+                <div id="room-scan-results" class="hidden grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="bg-fl-card border border-fl-border rounded-xl p-4">
+                        <div class="text-[11px] font-mono uppercase text-slate-400">Piso de Ruido (Silencio)</div>
+                        <div id="res-noise-db" class="text-xl font-extrabold font-mono text-fl-orange mt-1">-- dB</div>
+                        <div id="res-noise-tip" class="text-[11px] text-slate-300 mt-1.5 leading-relaxed"></div>
+                    </div>
+                    <div class="bg-fl-card border border-fl-border rounded-xl p-4">
+                        <div class="text-[11px] font-mono uppercase text-slate-400">Eco / Cola de Rebote</div>
+                        <div id="res-reverb-ms" class="text-xl font-extrabold font-mono text-fl-cyan mt-1">-- ms</div>
+                        <div id="res-reverb-tip" class="text-[11px] text-slate-300 mt-1.5 leading-relaxed"></div>
+                    </div>
+                    <div class="bg-fl-card border border-fl-border rounded-xl p-4">
+                        <div class="text-[11px] font-mono uppercase text-slate-400">Resonancia Dominante</div>
+                        <div id="res-res-freq" class="text-xl font-extrabold font-mono text-fl-green mt-1">-- Hz</div>
+                        <div id="res-res-tip" class="text-[11px] text-slate-300 mt-1.5 leading-relaxed"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- VISTA 2: CALCULADORA DE TIEMPOS POR BPM    -->
+        <!-- ========================================== -->
+        <div id="view-bpm" class="hidden max-w-4xl mx-auto space-y-5">
+            <div class="bg-fl-panel border border-fl-border rounded-2xl p-6">
+                <div class="flex flex-wrap items-center justify-between gap-4 mb-5">
+                    <div>
+                        <h2 class="text-xl font-extrabold text-white">Calculadora de Tiempos por BPM</h2>
+                        <p class="text-sm text-slate-400 mt-1">
+                            Milisegundos exactos para <span class="text-fl-orange font-mono">Fruity Reeverb 2</span>, <span class="text-fl-cyan font-mono">Fruity Delay 3</span> y el Release de tu compresor.
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-2 bg-fl-bg border border-fl-border rounded-xl px-3 py-2">
+                        <span class="text-xs font-mono font-bold text-slate-400">BPM:</span>
+                        <input id="bpm-input" type="number" min="40" max="240" value="95" oninput="calculateBPM()"
+                               class="w-20 bg-transparent text-lg font-mono font-extrabold text-fl-orange focus:outline-none text-center">
+                    </div>
+                </div>
+
+                <!-- Presets rápidos de géneros urbanos -->
+                <div class="flex flex-wrap gap-2 mb-6">
+                    <button onclick="setBPM(90)" class="px-3 py-1.5 rounded-lg bg-fl-card hover:border-fl-orange border border-fl-border text-xs font-mono text-slate-300 transition">Reggaeton (90)</button>
+                    <button onclick="setBPM(100)" class="px-3 py-1.5 rounded-lg bg-fl-card hover:border-fl-orange border border-fl-border text-xs font-mono text-slate-300 transition">Afro (100)</button>
+                    <button onclick="setBPM(118)" class="px-3 py-1.5 rounded-lg bg-fl-card hover:border-fl-orange border border-fl-border text-xs font-mono text-slate-300 transition">Dembow (118)</button>
+                    <button onclick="setBPM(130)" class="px-3 py-1.5 rounded-lg bg-fl-card hover:border-fl-orange border border-fl-border text-xs font-mono text-slate-300 transition">Rap RD (130)</button>
+                    <button onclick="setBPM(140)" class="px-3 py-1.5 rounded-lg bg-fl-card hover:border-fl-orange border border-fl-border text-xs font-mono text-slate-300 transition">Trap / Drill (140)</button>
+                </div>
+
+                <!-- Resultados -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="bg-fl-card border border-fl-border rounded-2xl p-4">
+                        <h3 class="text-xs font-mono font-bold uppercase text-fl-orange mb-3">Reverb (Pre-delay y Decay)</h3>
+                        <div id="bpm-reverb" class="space-y-2"></div>
+                    </div>
+                    <div class="bg-fl-card border border-fl-border rounded-2xl p-4">
+                        <h3 class="text-xs font-mono font-bold uppercase text-fl-cyan mb-3">Delay y Release del Compresor</h3>
+                        <div id="bpm-delay" class="space-y-2"></div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -296,12 +478,17 @@
         <!-- ========================================== -->
         <div id="view-ai" class="hidden max-w-4xl mx-auto space-y-5">
             <div class="bg-fl-panel border border-fl-border rounded-2xl p-6 glow-cyan">
-                <div class="flex items-center gap-3 mb-2">
-                    <span class="w-3 h-3 rounded-full bg-fl-cyan animate-pulse"></span>
-                    <h2 class="text-xl font-extrabold text-white">Consultar Lógica Específica (IA)</h2>
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <div class="flex items-center gap-3">
+                        <span class="w-3 h-3 rounded-full bg-fl-cyan animate-pulse"></span>
+                        <h2 class="text-xl font-extrabold text-white">Consultar Lógica Específica (IA)</h2>
+                    </div>
+                    <span id="ai-setup-indicator" class="text-[11px] font-mono bg-fl-green/15 text-fl-green border border-fl-green/30 px-2.5 py-1 rounded-full">
+                        Setup conectado
+                    </span>
                 </div>
                 <p class="text-sm text-slate-400">
-                    Describe tu problema exacto. La IA te responderá con valores directos en <span class="font-mono text-white">Hz, dB y ms</span> usando <span class="text-fl-orange font-semibold">exclusivamente plugins nativos de FL Studio</span>.
+                    Describe tu problema exacto. La IA leerá automáticamente tu <span class="text-fl-green font-semibold">Mi Setup & Acústica</span> y te responderá con valores directos en <span class="font-mono text-white">Hz, dB y ms</span> usando <span class="text-fl-orange font-semibold">exclusivamente plugins nativos de FL Studio</span>.
                 </p>
 
                 <!-- Ejemplos rápidos -->
@@ -929,92 +1116,497 @@
             document.getElementById('clash-solution').textContent = inst.clashSolution;
 
             drawEQGraph(inst.eqPoints);
+            updateSetupSmartBanner(inst);
         }
 
         // ============================================================
-        // DIBUJAR GRÁFICO SVG DE EQ (20 Hz - 20 kHz, Escala Log)
+        // DIBUJAR GRÁFICA VISUAL DE EQ (ESTILO PARAMETRIC EQ 2)
         // ============================================================
-        function freqToX(freq) {
+        function drawEQGraph(points = []) {
+            const svg = document.getElementById('eq-svg');
+            if (!svg) return;
+
+            const width = 800;
+            const height = 240;
+            const padLeft = 42;
+            const padRight = 20;
+            const padTop = 24;
+            const padBottom = 30;
+            const plotW = width - padLeft - padRight;
+            const plotH = height - padTop - padBottom;
+            const midY = padTop + plotH / 2;
+
+            // Escala logarítmica de frecuencias (20 Hz a 20 kHz)
             const minLog = Math.log10(20);
             const maxLog = Math.log10(20000);
-            const x = ((Math.log10(freq) - minLog) / (maxLog - minLog)) * 740 + 40;
-            return Math.max(40, Math.min(780, x));
-        }
+            const freqToX = (f) => {
+                const clamped = Math.max(20, Math.min(20000, f));
+                return padLeft + ((Math.log10(clamped) - minLog) / (maxLog - minLog)) * plotW;
+            };
 
-        function dbToY(db) {
-            // Rango -9 dB a +9 dB mapeado en Y (20 a 200)
-            const clamped = Math.max(-9, Math.min(9, db));
-            return 115 - (clamped / 9) * 80;
-        }
+            // Escala vertical de ganancia (-8 dB a +8 dB)
+            const dbToY = (db) => {
+                const clamped = Math.max(-8, Math.min(8, db));
+                return midY - (clamped / 8) * (plotH / 2 - 8);
+            };
 
-        function drawEQGraph(points) {
-            const svg = document.getElementById('eq-svg');
-            const gridFreqs = [30, 60, 120, 250, 500, 1000, 2000, 4000, 8000, 16000];
-            const labels = ['30', '60', '120', '250', '500', '1k', '2k', '4k', '8k', '16k'];
+            let markup = '';
 
-            let html = '';
-
-            // Líneas horizontales (0dB centro)
+            // Fondo sutil de rejilla y líneas horizontales de dB
             [-6, -3, 0, 3, 6].forEach(db => {
                 const y = dbToY(db);
-                const stroke = db === 0 ? '#475569' : '#23272f';
-                const width = db === 0 ? '1.5' : '1';
-                html += `<line x1="40" y1="${y}" x2="780" y2="${y}" stroke="${stroke}" stroke-width="${width}" />`;
-                html += `<text x="32" y="${y + 4}" text-anchor="end" fill="#64748b" font-size="10" font-family="JetBrains Mono">${db > 0 ? '+' + db : db}</text>`;
+                const isZero = db === 0;
+                markup += `<line x1="${padLeft}" y1="${y}" x2="${width - padRight}" y2="${y}"
+                    stroke="${isZero ? '#475569' : '#242933'}" stroke-width="${isZero ? '1.5' : '1'}"
+                    ${isZero ? '' : 'stroke-dasharray="3,3"'} />`;
+                markup += `<text x="${padLeft - 8}" y="${y + 4}" text-anchor="end"
+                    fill="#64748b" font-size="10" font-family="JetBrains Mono, monospace">${db > 0 ? '+' + db : db}dB</text>`;
             });
 
-            // Líneas verticales de frecuencia
-            gridFreqs.forEach((f, idx) => {
+            // Líneas verticales de referencia de frecuencia
+            const gridFreqs = [
+                { f: 30, l: '30' }, { f: 60, l: '60' }, { f: 120, l: '120' },
+                { f: 250, l: '250' }, { f: 500, l: '500' }, { f: 1000, l: '1k' },
+                { f: 2000, l: '2k' }, { f: 4000, l: '4k' }, { f: 8000, l: '8k' },
+                { f: 16000, l: '16k' }
+            ];
+            gridFreqs.forEach(({ f, l }) => {
                 const x = freqToX(f);
-                html += `<line x1="${x}" y1="25" x2="${x}" y2="205" class="eq-grid-line" />`;
-                html += `<text x="${x}" y="222" text-anchor="middle" fill="#64748b" font-size="10" font-family="JetBrains Mono">${labels[idx]}</text>`;
+                markup += `<line x1="${x}" y1="${padTop}" x2="${x}" y2="${height - padBottom}" class="eq-grid-line" />`;
+                markup += `<text x="${x}" y="${height - 10}" text-anchor="middle"
+                    fill="#64748b" font-size="10" font-family="JetBrains Mono, monospace">${l}</text>`;
             });
 
-            // Construir curva suave aproximada
-            const sorted = [...points].sort((a, b) => a.freq - b.freq);
-            let pathPoints = [];
-            pathPoints.push({ x: 40, y: dbToY(sorted[0].type === 'cut' && sorted[0].freq < 1000 ? -8 : 0) });
+            // Construir la curva EQ conectando los puntos
+            if (points.length > 0) {
+                const sorted = [...points].sort((a, b) => a.freq - b.freq);
+                const coords = sorted.map(p => ({ ...p, x: freqToX(p.freq), y: dbToY(p.db) }));
 
-            sorted.forEach(pt => {
-                pathPoints.push({ x: freqToX(pt.freq), y: dbToY(pt.db) });
-            });
+                let pathD = `M ${padLeft} ${midY}`;
+                coords.forEach(c => {
+                    pathD += ` L ${c.x.toFixed(1)} ${c.y.toFixed(1)}`;
+                });
+                pathD += ` L ${width - padRight} ${midY}`;
 
-            const lastPt = sorted[sorted.length - 1];
-            pathPoints.push({ x: 780, y: dbToY(lastPt.type === 'cut' && lastPt.freq > 1000 ? -8 : 0) });
+                // Relleno suave bajo la curva
+                const areaD = `${pathD} L ${width - padRight} ${height - padBottom} L ${padLeft} ${height - padBottom} Z`;
+                markup += `<path d="${areaD}" fill="rgba(255, 123, 0, 0.08)" />`;
+                markup += `<path d="${pathD}" fill="none" stroke="#ff7b00" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />`;
 
-            let d = `M ${pathPoints[0].x} ${pathPoints[0].y}`;
-            for (let i = 1; i < pathPoints.length; i++) {
-                const prev = pathPoints[i - 1];
-                const curr = pathPoints[i];
-                const cx = (prev.x + curr.x) / 2;
-                d += ` C ${cx} ${prev.y}, ${cx} ${curr.y}, ${curr.x} ${curr.y}`;
+                // Puntos y etiquetas de cada banda
+                const colorMap = {
+                    cut: '#ff4757',
+                    sub: '#ffb300',
+                    add: '#00e676'
+                };
+                coords.forEach(c => {
+                    const color = colorMap[c.type] || '#00e5ff';
+                    const labelY = c.db >= 0 ? Math.max(padTop + 12, c.y - 12) : Math.min(height - padBottom - 8, c.y + 18);
+                    markup += `<circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="6" fill="${color}" stroke="#0d0f12" stroke-width="2" />`;
+                    markup += `<text x="${c.x.toFixed(1)}" y="${labelY.toFixed(1)}" text-anchor="middle"
+                        fill="${color}" font-size="10" font-weight="700" font-family="JetBrains Mono, monospace">${c.label}</text>`;
+                });
             }
 
-            // Relleno bajo la curva
-            html += `<path d="${d} L 780 205 L 40 205 Z" fill="rgba(255, 123, 0, 0.08)" />`;
-            // Línea de EQ
-            html += `<path d="${d}" fill="none" stroke="#ff7b00" stroke-width="2.5" />`;
+            svg.innerHTML = markup;
+        }
 
-            // Puntos interactivos / etiquetas
-            sorted.forEach((pt, i) => {
-                const x = freqToX(pt.freq);
-                const y = dbToY(pt.db);
-                const color = pt.type === 'cut' ? '#ff4757' : (pt.type === 'sub' ? '#ffb300' : '#00e676');
-                const labelY = pt.db >= 0 ? y - 14 : y + 20;
+        // ============================================================
+        // PERFIL DE ESTUDIO Y ACÚSTICA (localStorage)
+        // ============================================================
+        const SETUP_STORAGE_KEY = 'fl_mixing_logic_setup_v1';
+        let userSetup = {
+            mic: 'bm800',
+            micCustom: '',
+            monitor: 'corn_eb40',
+            monitorCustom: '',
+            interface: 'adapter',
+            room: 'untreated',
+            pc: 'low_4gb',
+            roomScan: null
+        };
 
-                html += `<circle cx="${x}" cy="${y}" r="6" fill="${color}" stroke="#0d0f12" stroke-width="2" />`;
-                html += `<rect x="${x - 42}" y="${labelY - 10}" width="84" height="15" rx="4" fill="#1a1c20" stroke="${color}" stroke-width="0.8" />`;
-                html += `<text x="${x}" y="${labelY + 1}" text-anchor="middle" fill="#ffffff" font-size="9.5" font-weight="600" font-family="JetBrains Mono">${pt.label}</text>`;
-            });
+        const micLabels = {
+            bm800: 'BM-800 Condensador',
+            dynamic: 'Micrófono Dinámico Básico',
+            phone: 'Micrófono de Teléfono',
+            condenser_pro: 'Condensador de Estudio',
+            custom: 'Personalizado'
+        };
+        const monitorLabels = {
+            corn_eb40: 'Audífonos In-Ear / CORN EB40',
+            pc_speakers: 'Cornetas de PC / Estándar',
+            studio_monitors: 'Monitores de Estudio',
+            headphones_closed: 'Audífonos Cerrados de Estudio',
+            custom: 'Personalizado'
+        };
+        const interfaceLabels = {
+            adapter: 'Conector / Adaptador directo (Sin interfaz)',
+            usb_basic: 'Interfaz USB Básica',
+            pro_interface: 'Interfaz Profesional'
+        };
+        const roomLabels = {
+            untreated: 'Cuarto pequeño sin tratar (eco / paredes desnudas)',
+            soft_room: 'Cuarto con cama / ropa / cortinas',
+            corner_bass: 'Esquina con exceso de bajos',
+            noisy: 'Ruido de calle / ventilador constante'
+        };
+        const pcLabels = {
+            low_4gb: 'Básico / 4GB RAM (Optimizar CPU)',
+            mid: 'Media (8GB-16GB RAM)',
+            high: 'Alta (16GB+ RAM)'
+        };
 
-            svg.innerHTML = html;
+        function loadSetup() {
+            try {
+                const raw = localStorage.getItem(SETUP_STORAGE_KEY);
+                if (raw) {
+                    userSetup = { ...userSetup, ...JSON.parse(raw) };
+                }
+            } catch (e) {}
+
+            document.getElementById('setup-mic').value = userSetup.mic;
+            document.getElementById('setup-mic-custom').value = userSetup.micCustom || '';
+            document.getElementById('setup-monitor').value = userSetup.monitor;
+            document.getElementById('setup-monitor-custom').value = userSetup.monitorCustom || '';
+            document.getElementById('setup-interface').value = userSetup.interface;
+            document.getElementById('setup-room').value = userSetup.room;
+            document.getElementById('setup-pc').value = userSetup.pc;
+
+            toggleCustomInputs();
+            renderCompensationRoadmap();
+            renderRoomScanResults();
+        }
+
+        function toggleCustomInputs() {
+            const micCustom = document.getElementById('setup-mic-custom');
+            const monCustom = document.getElementById('setup-monitor-custom');
+            micCustom.classList.toggle('hidden', document.getElementById('setup-mic').value !== 'custom');
+            monCustom.classList.toggle('hidden', document.getElementById('setup-monitor').value !== 'custom');
+        }
+
+        function saveAndApplySetup() {
+            toggleCustomInputs();
+            userSetup = {
+                mic: document.getElementById('setup-mic').value,
+                micCustom: document.getElementById('setup-mic-custom').value.trim(),
+                monitor: document.getElementById('setup-monitor').value,
+                monitorCustom: document.getElementById('setup-monitor-custom').value.trim(),
+                interface: document.getElementById('setup-interface').value,
+                room: document.getElementById('setup-room').value,
+                pc: document.getElementById('setup-pc').value,
+                roomScan: userSetup.roomScan || null
+            };
+            try {
+                localStorage.setItem(SETUP_STORAGE_KEY, JSON.stringify(userSetup));
+            } catch (e) {}
+
+            const badge = document.getElementById('setup-saved-badge');
+            badge.classList.remove('hidden');
+            setTimeout(() => badge.classList.add('hidden'), 1800);
+
+            renderCompensationRoadmap();
+            const inst = mixingData.find(i => i.id === currentInstrumentId);
+            if (inst) updateSetupSmartBanner(inst);
+        }
+
+        function getActiveSetupSummary() {
+            const micName = userSetup.mic === 'custom' && userSetup.micCustom ? userSetup.micCustom : micLabels[userSetup.mic];
+            const monName = userSetup.monitor === 'custom' && userSetup.monitorCustom ? userSetup.monitorCustom : monitorLabels[userSetup.monitor];
+            return {
+                micName,
+                monName,
+                intName: interfaceLabels[userSetup.interface],
+                roomName: roomLabels[userSetup.room],
+                pcName: pcLabels[userSetup.pc]
+            };
+        }
+
+        function renderCompensationRoadmap() {
+            const defects = [];
+            const lies = [];
+            const fixes = [];
+
+            // Micrófono
+            if (userSetup.mic === 'bm800') {
+                defects.push('• <b>BM-800:</b> Pico áspero/sibilante en <b>6–10 kHz</b> y resonancia delgada/cajosa en <b>250–400 Hz</b>.');
+                fixes.push('• <b>Fruity Parametric EQ 2:</b> HPF en 100 Hz, atenúa <b>-3 dB en 320 Hz</b> y haz De-esser dinámico o corte suave <b>-2.5 a -4 dB en 7.5 kHz</b>.');
+            } else if (userSetup.mic === 'dynamic') {
+                defects.push('• <b>Dinámico Básico:</b> Menos brillo natural arriba de 10 kHz y efecto proximidad en 150–250 Hz.');
+                fixes.push('• <b>Fruity Parametric EQ 2:</b> HPF en 110 Hz, baja -2 dB en 220 Hz y realza +2 dB en 10–12 kHz (High Shelf).');
+            } else if (userSetup.mic === 'phone') {
+                defects.push('• <b>Teléfono:</b> Rango limitado (sin aire ni sub), medios nasales entre 800 Hz y 2.5 kHz.');
+                fixes.push('• <b>EQ 2 + Limiter:</b> Limpia 120 Hz abajo, baja -3 dB en 1.2 kHz y usa compresión suave + saturación leve en Fruity WaveShaper.');
+            } else {
+                defects.push('• <b>Condensador / Custom:</b> Captura mucho detalle del cuarto; vigila picos de sibilancia según la distancia.');
+                fixes.push('• <b>EQ 2:</b> Limpieza estándar con HPF 80–100 Hz y control quirúrgico de resonancias.');
+            }
+
+            // Interfaz
+            if (userSetup.interface === 'adapter') {
+                defects.push('• <b>Adaptador directo:</b> Genera piso de ruido (hiss) y pérdida de ganancia limpia.');
+                fixes.push('• <b>Fruity Limiter (Noise Gate):</b> Primer insert en la voz. Threshold -42 a -35 dB, Release 120 ms.');
+            }
+
+            // Monitoreo
+            if (userSetup.monitor === 'corn_eb40') {
+                lies.push('• <b>In-Ear / CORN EB40:</b> Suelen engañar con los sub-graves y dar una imagen estéreo muy cerrada en la cabeza.');
+                fixes.push('• <b>Seguridad de graves:</b> No subas el 808 "hasta que retumbe"; compáralo con un tema comercial y revisa el espectro en EQ 2.');
+            } else if (userSetup.monitor === 'pc_speakers') {
+                lies.push('• <b>Cornetas de PC:</b> No reproducen bien abajo de 80 Hz; te tentarán a subir demasiado el Kick y el 808.');
+                fixes.push('• <b>Referencia visual:</b> Usa el mapa de frecuencias de FL y referencia en audífonos antes de exportar.');
+            } else if (userSetup.monitor === 'studio_monitors') {
+                lies.push('• <b>Monitores de estudio:</b> Reflejan la acústica real de tu cuarto; cuida el volumen moderado.');
+            } else {
+                lies.push('• <b>Audífonos cerrados:</b> Tendencia a mezclar con menos reverb de la necesaria o exceso de brillo.');
+            }
+
+            // Cuarto
+            if (userSetup.room === 'untreated') {
+                lies.push('• <b>Cuarto sin tratar:</b> Eco/rebote natural que ya ensucia la grabación en 300–600 Hz.');
+                fixes.push('• <b>Fruity Reeverb 2:</b> Low Cut agresivo en <b>350–450 Hz</b>, Wet bajo (10–18%) y Pre-delay de 40 ms.');
+            } else if (userSetup.room === 'corner_bass') {
+                lies.push('• <b>Esquina con exceso de bajos:</b> Acumulación en 60–180 Hz que hace que mezcles flaco si recortas de más.');
+            } else if (userSetup.room === 'noisy') {
+                lies.push('• <b>Ruido de calle/ventilador:</b> Se cuela energía constante debajo de 120 Hz y siseo agudo.');
+                fixes.push('• <b>Limpieza inicial:</b> Aplica Noise Gate en Fruity Limiter y HPF en 110–130 Hz en las voces.');
+            } else {
+                lies.push('• <b>Cuarto amortiguado:</b> Menos rebote, más seguro para juzgar medios y agudos.');
+            }
+
+            // PC
+            if (userSetup.pc === 'low_4gb') {
+                fixes.push('• <b>Optimización 4GB RAM:</b> Usa envíos (Sends) para Reeverb 2 y Delay 3 en vez de poner uno por canal. Evita plugins pesados.');
+            }
+
+            document.getElementById('comp-defect').innerHTML = defects.map(d => `<p>${d}</p>`).join('');
+            document.getElementById('comp-lie').innerHTML = lies.map(l => `<p>${l}</p>`).join('');
+            document.getElementById('comp-fl-fix').innerHTML = fixes.map(f => `<p>${f}</p>`).join('');
+
+            const s = getActiveSetupSummary();
+            const aiInd = document.getElementById('ai-setup-indicator');
+            if (aiInd) aiInd.textContent = `Setup: ${s.micName} • ${s.monName}${userSetup.roomScan ? ' • Acústica Medida' : ''}`;
+        }
+
+        // ============================================================
+        // MEDIDOR ACÚSTICO REAL DEL CUARTO (WEB AUDIO API)
+        // ============================================================
+        let isScanningRoom = false;
+
+        async function startRoomAcousticScan() {
+            if (isScanningRoom) return;
+            const btn = document.getElementById('room-scan-btn');
+            const statusBox = document.getElementById('room-scan-status-box');
+            const instruction = document.getElementById('room-scan-instruction');
+            const timerEl = document.getElementById('room-scan-timer');
+            const progressEl = document.getElementById('room-scan-progress');
+            const canvas = document.getElementById('room-scan-meter');
+            const ctx2d = canvas.getContext('2d');
+
+            let stream;
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+            } catch (err) {
+                statusBox.classList.remove('hidden');
+                instruction.textContent = 'Permiso de micrófono denegado o no disponible.';
+                instruction.className = 'text-fl-red font-bold';
+                return;
+            }
+
+            isScanningRoom = true;
+            btn.disabled = true;
+            btn.classList.add('opacity-60');
+            statusBox.classList.remove('hidden');
+            instruction.className = 'text-fl-cyan font-bold';
+            instruction.textContent = 'Fase 1: SILENCIO ABSOLUTO (midiendo ruido...)';
+
+            const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const source = audioCtx.createMediaStreamSource(stream);
+            const analyser = audioCtx.createAnalyser();
+            analyser.fftSize = 2048;
+            source.connect(analyser);
+
+            const timeData = new Float32Array(analyser.fftSize);
+            const freqData = new Uint8Array(analyser.frequencyBinCount);
+
+            const durationMs = 5000;
+            const startTime = performance.now();
+            const noiseSamples = [];
+            let peakDb = -100;
+            let peakTime = null;
+            let decayEndTime = null;
+            const freqAccum = new Float32Array(analyser.frequencyBinCount);
+            let freqFrames = 0;
+
+            canvas.width = canvas.clientWidth || 600;
+            canvas.height = canvas.clientHeight || 56;
+
+            function sampleLoop() {
+                const elapsed = performance.now() - startTime;
+                const pct = Math.min(100, (elapsed / durationMs) * 100);
+                const rem = Math.max(0, (durationMs - elapsed) / 1000);
+
+                progressEl.style.width = `${pct}%`;
+                timerEl.textContent = `${rem.toFixed(1)}s`;
+
+                analyser.getFloatTimeDomainData(timeData);
+                analyser.getByteFrequencyData(freqData);
+
+                let sumSq = 0;
+                for (let i = 0; i < timeData.length; i++) {
+                    sumSq += timeData[i] * timeData[i];
+                }
+                const rms = Math.sqrt(sumSq / timeData.length);
+                const db = rms > 0.00001 ? 20 * Math.log10(rms) : -100;
+
+                if (elapsed < 2000) {
+                    noiseSamples.push(db);
+                } else {
+                    instruction.className = 'text-fl-orange font-bold';
+                    instruction.textContent = 'Fase 2: ¡DA 1 APLAUSO FUERTE ahora!';
+                    if (db > peakDb) {
+                        peakDb = db;
+                        peakTime = elapsed;
+                        decayEndTime = null;
+                    } else if (peakTime !== null && decayEndTime === null && db < peakDb - 18) {
+                        decayEndTime = elapsed;
+                    }
+                    // Acumular espectro después del aplauso (resonancias del cuarto)
+                    if (peakTime !== null && elapsed >= peakTime && elapsed <= peakTime + 700) {
+                        for (let i = 0; i < freqData.length; i++) {
+                            freqAccum[i] += freqData[i];
+                        }
+                        freqFrames++;
+                    }
+                }
+
+                // Dibujar vúmetro simple en tiempo real
+                ctx2d.clearRect(0, 0, canvas.width, canvas.height);
+                const norm = Math.max(0, Math.min(1, (db + 70) / 70));
+                ctx2d.fillStyle = elapsed < 2000 ? '#00e5ff' : '#ff7b00';
+                ctx2d.fillRect(0, 0, canvas.width * norm, canvas.height);
+
+                if (elapsed < durationMs) {
+                    requestAnimationFrame(sampleLoop);
+                } else {
+                    // Finalizar y calcular resultados
+                    stream.getTracks().forEach(t => t.stop());
+                    audioCtx.close();
+
+                    const avgNoise = noiseSamples.length
+                        ? noiseSamples.reduce((a, b) => a + b, 0) / noiseSamples.length
+                        : -55;
+                    const gateRec = Math.min(-25, Math.max(-55, Math.round(avgNoise + 6)));
+
+                    let tailMs = 280;
+                    if (peakTime !== null && decayEndTime !== null) {
+                        tailMs = Math.max(80, Math.min(1800, Math.round(decayEndTime - peakTime)));
+                    }
+
+                    let dominantFreq = 320;
+                    if (freqFrames > 0) {
+                        let maxVal = -1;
+                        let maxBin = 0;
+                        const nyquist = audioCtx.sampleRate / 2;
+                        const minBin = Math.floor((120 / nyquist) * analyser.frequencyBinCount);
+                        const maxSearchBin = Math.floor((2500 / nyquist) * analyser.frequencyBinCount);
+                        for (let i = minBin; i < maxSearchBin; i++) {
+                            if (freqAccum[i] > maxVal) {
+                                maxVal = freqAccum[i];
+                                maxBin = i;
+                            }
+                        }
+                        dominantFreq = Math.round((maxBin * nyquist) / analyser.frequencyBinCount);
+                    }
+
+                    userSetup.roomScan = {
+                        noiseDb: Number(avgNoise.toFixed(1)),
+                        gateRecDb: gateRec,
+                        reverbTailMs: tailMs,
+                        dominantHz: dominantFreq,
+                        date: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                    };
+                    saveAndApplySetup();
+                    renderRoomScanResults();
+
+                    instruction.className = 'text-fl-green font-bold';
+                    instruction.textContent = '✓ Medición completada y guardada en tu perfil.';
+                    btn.disabled = false;
+                    btn.classList.remove('opacity-60');
+                    isScanningRoom = false;
+                }
+            }
+
+            requestAnimationFrame(sampleLoop);
+        }
+
+        function renderRoomScanResults() {
+            const box = document.getElementById('room-scan-results');
+            const clearBtn = document.getElementById('room-clear-btn');
+            if (!box) return;
+
+            const scan = userSetup.roomScan;
+            if (!scan) {
+                box.classList.add('hidden');
+                if (clearBtn) clearBtn.classList.add('hidden');
+                return;
+            }
+
+            box.classList.remove('hidden');
+            if (clearBtn) clearBtn.classList.remove('hidden');
+
+            document.getElementById('res-noise-db').textContent = `${scan.noiseDb} dB`;
+            document.getElementById('res-noise-tip').textContent =
+                `Ajusta el Noise Gate en Fruity Limiter alrededor de ${scan.gateRecDb} dB para limpiar el silencio.`;
+
+            document.getElementById('res-reverb-ms').textContent = `${scan.reverbTailMs} ms`;
+            document.getElementById('res-reverb-tip').textContent =
+                scan.reverbTailMs > 450
+                    ? 'Tu cuarto tiene bastante eco. Usa Low Cut en 400 Hz y Wet baja (10-15%) en Fruity Reeverb 2.'
+                    : 'Eco controlado. Puedes usar Fruity Reeverb 2 normal (Wet 15-22%, Low Cut 300 Hz).';
+
+            document.getElementById('res-res-freq').textContent = `${scan.dominantHz} Hz`;
+            document.getElementById('res-res-tip').textContent =
+                `Frecuencia donde más rebota tu cuarto. Prueba atenuar -2 a -3 dB en ${scan.dominantHz} Hz en EQ 2 antes de comprimir.`;
+        }
+
+        function clearRoomMeasurement() {
+            userSetup.roomScan = null;
+            saveAndApplySetup();
+            renderRoomScanResults();
+            document.getElementById('room-scan-status-box').classList.add('hidden');
+        }
+
+        function updateSetupSmartBanner(inst) {
+            const s = getActiveSetupSummary();
+            const tips = [];
+
+            if (inst.category === 'Voces') {
+                if (userSetup.mic === 'bm800') tips.push('Con BM-800: atenúa -3 dB en 320 Hz y controla sibilancia en 7.5 kHz.');
+                if (userSetup.interface === 'adapter') tips.push('Adaptador directo: pon Noise Gate en Fruity Limiter (-42 a -35 dB).');
+                if (userSetup.room === 'untreated') tips.push('Cuarto sin tratar: usa Low Cut en 350-450 Hz y poca Wet en Fruity Reeverb 2.');
+                if (userSetup.roomScan) {
+                    tips.push(`Medición real: Noise Gate ${userSetup.roomScan.gateRecDb} dB y atenúa -2 dB en ${userSetup.roomScan.dominantHz} Hz.`);
+                }
+            } else if (inst.category === 'Bajos' || inst.id === 'kick') {
+                if (userSetup.monitor === 'corn_eb40' || userSetup.monitor === 'pc_speakers') {
+                    tips.push('Tu monitoreo puede engañar en sub-graves: apoya tus decisiones viendo el espectro en EQ 2.');
+                }
+            } else {
+                if (userSetup.room === 'untreated') tips.push('Al no tener tratamiento acústico, mantén las melodías limpias abajo de 150 Hz para no saturar tu cuarto.');
+            }
+            if (userSetup.pc === 'low_4gb') tips.push('PC 4GB RAM: prioriza plugins nativos y envíos (Sends).');
+
+            document.getElementById('setup-banner-text').innerHTML =
+                `<b>[${s.micName} | ${s.monName} | ${s.roomName}]</b> — ` +
+                (tips.length ? tips.join(' ') : 'Aplica la curva base y verifica en volumen moderado.');
         }
 
         // ============================================================
         // NAVEGACIÓN POR PESTAÑAS
         // ============================================================
         function switchTab(tab) {
-            ['logic', 'bpm', 'ai'].forEach(t => {
+            ['logic', 'setup', 'bpm', 'ai'].forEach(t => {
                 document.getElementById(`view-${t}`).classList.add('hidden');
                 const btn = document.getElementById(`tab-${t}`);
                 btn.classList.remove('bg-fl-orange', 'text-black', 'shadow');
@@ -1084,13 +1676,21 @@
             const btn = document.getElementById('ai-submit-btn');
             const box = document.getElementById('ai-response-box');
             const content = document.getElementById('ai-response-content');
-
-            btn.disabled = true;
-            btn.innerHTML = 'Analizando...';
             box.classList.remove('hidden');
-            content.textContent = 'Consultando lógica de mezcla para FL Studio...';
-
+            content.textContent = 'Analizando tu mezcla con la lógica de FL Studio...';
+            btn.disabled = true;
+            const s = getActiveSetupSummary();
+            const scanInfo = userSetup.roomScan
+                ? `\n- Medición acústica real del cuarto: Piso de ruido ${userSetup.roomScan.noiseDb} dB (Noise Gate sugerido ${userSetup.roomScan.gateRecDb} dB), Cola de eco ${userSetup.roomScan.reverbTailMs} ms, Resonancia dominante ${userSetup.roomScan.dominantHz} Hz.`
+                : '';
             const systemPrompt = `Eres un ingeniero de mezcla urbano experto en FL Studio (Trap, Reggaeton, Dembow, Rap Dominicano, Afro).
+El usuario tiene el siguiente SETUP FÍSICO REAL (debes adaptar OBLIGATORIAMENTE tus consejos y valores en Hz/dB/ms a esta realidad):
+- Micrófono: ${s.micName}
+- Monitoreo (Cornetas/Audífonos): ${s.monName}
+- Interfaz/Conexión: ${s.intName}
+- Acústica del cuarto: ${s.roomName}
+- Potencia de PC: ${s.pcName}${scanInfo}
+
 Responde siempre en español de forma DIRECTA, LÓGICA y TÉCNICA.
 Usa EXCLUSIVAMENTE plugins nativos de FL Studio: Fruity Parametric EQ 2, Fruity Limiter, Fruity Compressor, Fruity Reeverb 2, Fruity Delay 3, Fruity Stereo Enhancer, Fruity WaveShaper, Fruity Soft Clipper. NUNCA menciones plugins de pago como FabFilter, Waves o Valhalla.
 Entrega valores exactos en Hz, dB y ms en pasos numerados.`;
@@ -1124,6 +1724,7 @@ Entrega valores exactos en Hz, dB y ms en pasos numerados.`;
 
         // Inicialización
         window.onload = function () {
+            loadSetup();
             selectInstrument('piano');
             calculateBPM();
         };
