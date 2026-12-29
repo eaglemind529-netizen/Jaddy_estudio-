@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FL Vocal Clean Lab — Antes y Después</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace']
+                    },
+                    colors: {
+                        fl: {
+                            bg: '#101215',
+                            panel: '#181b20',
+                            card: '#22262e',
+                            border: '#2f3540',
+                            orange: '#ff7b00',
+                            cyan: '#00e5ff',
+                            green: '#00e676',
+                            red: '#ff4757',
+                            amber: '#ffb300'
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+</head>
+<body class="bg-fl-bg text-slate-100 font-sans min-h-screen antialiased">
+    <!-- Encabezado principal -->
+    <header class="bg-fl-panel border-b border-fl-border sticky top-0 z-20">
+        <div class="max-w-6xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div>
+                <h1 class="text-lg font-extrabold tracking-tight text-white">
+                    FL <span class="text-fl-orange">Vocal Clean Lab</span>
+                </h1>
+                <p class="text-xs text-slate-400 font-mono">Sube WAV/MP3 • Mira el antes y después • Escucha y exporta WAV limpio</p>
+            </div>
+            <label class="px-4 py-2.5 rounded-xl bg-fl-orange text-black font-bold text-xs cursor-pointer hover:brightness-110 transition">
+                Subir Voz (WAV / MP3)
+                <input id="file-input" type="file" accept=".wav,.mp3,.ogg,audio/*" class="hidden">
+            </label>
+            <button id="btn-record" type="button" class="px-4 py-2.5 rounded-xl bg-fl-red text-white font-bold text-xs hover:brightness-110 transition">
+                ● Grabar Voz
+            </button>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 py-6 space-y-5">
+        <!-- Barra de estado -->
+        <div id="status-box" class="bg-fl-panel border border-fl-border rounded-2xl px-4 py-3 text-xs font-mono text-slate-300">
+            Graba una toma con tu micrófono o sube un archivo (WAV o MP3) para generar el análisis, la limpieza real y la comparación visual.
+        </div>
+
+        <!-- Controles de limpieza + Reproductor A/B -->
+        <section id="controls-section" class="hidden bg-fl-panel border border-fl-border rounded-2xl p-5 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <div class="text-[11px] font-mono uppercase text-fl-cyan">Archivo cargado</div>
+                    <div id="file-name" class="text-base font-bold text-white">--</div>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button id="btn-play" type="button" class="px-4 py-2 rounded-xl bg-fl-green text-black font-bold text-xs hover:brightness-110 transition">
+                        ▶ Reproducir
+                    </button>
+                    <button id="btn-mode-before" type="button" class="px-4 py-2 rounded-xl bg-fl-red/20 border border-fl-red text-fl-red font-bold text-xs transition">
+                        Antes (Sucio)
+                    </button>
+                    <button id="btn-mode-after" type="button" class="px-4 py-2 rounded-xl bg-fl-cyan text-black font-bold text-xs transition">
+                        Después (Limpio)
+                    </button>
+                    <button id="btn-export" type="button" class="px-4 py-2 rounded-xl bg-fl-orange text-black font-bold text-xs hover:brightness-110 transition">
+                        ⬇ Exportar WAV
+                    </button>
+                </div>
+            </div>
+
+            <!-- Sliders de limpieza real -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs font-mono">
+                <label class="bg-fl-card border border-fl-border rounded-xl p-3 space-y-1.5">
+                    <div class="flex justify-between">
+                        <span class="text-slate-300">Corte Grave (HPF)</span>
+                        <span id="val-hpf" class="text-fl-red">110 Hz</span>
+                    </div>
+                    <input id="slider-hpf" type="range" min="40" max="220" value="110" class="w-full accent-fl-red">
+                </label>
+
+                <label class="bg-fl-card border border-fl-border rounded-xl p-3 space-y-1.5">
+                    <div class="flex justify-between">
+                        <span class="text-slate-300">Quitar Caja / Eco</span>
+                        <span id="val-box" class="text-fl-amber">-4.0 dB</span>
+                    </div>
+                    <input id="slider-box" type="range" min="0" max="10" value="4" step="0.5" class="w-full accent-fl-amber">
+                </label>
+
+                <label class="bg-fl-card border border-fl-border rounded-xl p-3 space-y-1.5">
+                    <div class="flex justify-between">
+                        <span class="text-slate-300">Gate / Ruido Piso</span>
+                        <span id="val-gate" class="text-fl-cyan">45%</span>
+                    </div>
+                    <input id="slider-gate" type="range" min="0" max="100" value="45" class="w-full accent-fl-cyan">
+                </label>
+
+                <label class="bg-fl-card border border-fl-border rounded-xl p-3 space-y-1.5">
+                    <div class="flex justify-between">
+                        <span class="text-slate-300">Brillo / Aire Final</span>
+                        <span id="val-air" class="text-fl-green">+2.0 dB</span>
+                    </div>
+                    <input id="slider-air" type="range" min="0" max="6" value="2" step="0.5" class="w-full accent-fl-green">
+                </label>
+            </div>
+        </section>
+
+        <!-- Gráfica 1: Onda Antes vs Después -->
+        <section id="wave-section" class="hidden bg-fl-panel border border-fl-border rounded-2xl p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 class="text-sm font-bold text-white">Forma de Onda: Antes (Rojo) vs Después (Verde)</h2>
+                <div id="metrics-summary" class="text-xs font-mono text-slate-400"></div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="bg-[#0c0e11] border border-fl-red/40 rounded-xl p-3">
+                    <div class="text-[11px] font-mono text-fl-red mb-1.5">ANTES — Voz Original / Sucio</div>
+                    <canvas id="canvas-wave-before" class="w-full h-36 block"></canvas>
+                </div>
+                <div class="bg-[#0c0e11] border border-fl-green/40 rounded-xl p-3">
+                    <div class="text-[11px] font-mono text-fl-green mb-1.5">DESPUÉS — Voz Limpia Procesada</div>
+                    <canvas id="canvas-wave-after" class="w-full h-36 block"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- Gráfica 2: Espectro Comparativo -->
+        <section id="spec-section" class="hidden bg-fl-panel border border-fl-border rounded-2xl p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 class="text-sm font-bold text-white">Espectro Promedio (20 Hz – 16 kHz)</h2>
+                <div class="flex items-center gap-4 text-[11px] font-mono">
+                    <span class="text-fl-red">■ Sucio (Antes)</span>
+                    <span class="text-fl-cyan">■ Limpio (Después)</span>
+                </div>
+            </div>
+            <canvas id="canvas-spectrum" class="w-full h-52 bg-[#0c0e11] border border-fl-border rounded-xl block"></canvas>
+        </section>
+    </main>
+
+    <script>
+        // Estado global de audio y buffers
+        const state = {
+            audioCtx: null,
+            rawBuffer: null,
+            cleanBuffer: null,
+            fileName: 'voz',
+            sourceNode: null,
+            isPlaying: false,
+            mode: 'after', // 'before' | 'after'
+            startTime: 0,
+            pauseOffset: 0,
+            rafId: null,
+            mediaRecorder: null,
+            recordStream: null,
+            recordChunks: [],
+            isRecording: false
+        };
+
+        const el = {
+            fileInput: document.getElementById('file-input'),
+            btnRecord: document.getElementById('btn-record'),
+            statusBox: document.getElementById('status-box'),
+            controlsSection: document.getElementById('controls-section'),
+            waveSection: document.getElementById('wave-section'),
+            specSection: document.getElementById('spec-section'),
+            fileName: document.getElementById('file-name'),
+            metricsSummary: document.getElementById('metrics-summary'),
+            btnPlay: document.getElementById('btn-play'),
+            btnBefore: document.getElementById('btn-mode-before'),
+            btnAfter: document.getElementById('btn-mode-after'),
+            btnExport: document.getElementById('btn-export'),
+            sliderHpf: document.getElementById('slider-hpf'),
+            sliderBox: document.getElementById('slider-box'),
+            sliderGate: document.getElementById('slider-gate'),
+            sliderAir: document.getElementById('slider-air'),
+            valHpf: document.getElementById('val-hpf'),
+            valBox: document.getElementById('val-box'),
+            valGate: document.getElementById('val-gate'),
+            valAir: document.getElementById('val-air'),
+            waveBefore: document.getElementById('canvas-wave-before'),
+            waveAfter: document.getElementById('canvas-wave-after'),
+            spectrum: document.getElementById('canvas-spectrum')
+        };
+
+        function setStatus(msg, colorClass = 'text-slate-300 border-fl-border') {
+            el.statusBox.className = `bg-fl-panel border rounded-2xl px-4 py-3 text-xs font-mono ${colorClass}`;
+            el.statusBox.textContent = msg;
+        }
+
+        function getParams() {
+            return {
+                hpfHz: Number(el.sliderHpf.value),
+                boxCutDb: -Number(el.sliderBox.value),
+                gateAmt: Number(el.sliderGate.value) / 100,
+                airBoostDb: Number(el.sliderAir.value)
+            };
+        }
+
+        function syncSliderLabels() {
+            const p = getParams();
+            el.valHpf.textContent = `${p.hpfHz} Hz`;
+            el.valBox.textContent = `${p.boxCutDb.toFixed(1)} dB`;
+            el.valGate.textContent = `${Math.round(p.gateAmt * 100)}%`;
+            el.valAir.textContent = `+${p.airBoostDb.toFixed(1)} dB`;
+        }
+
+        // Calcula RMS y Pico en dBFS
+        function computeLevels(buffer) {
+            const ch = buffer.getChannelData(0);
+            let sumSq = 0;
+            let peak = 0;
+            for (let i = 0; i < ch.length; i++) {
+                const v = ch[i];
+                const abs = Math.abs(v);
+                sumSq += v * v;
+                if (abs > peak) peak = abs;
+            }
+            const rms = Math.sqrt(sumSq / Math.max(1, ch.length));
+            return {
+                rmsDb: rms > 1e-6 ? 20 * Math.log10(rms) : -80,
+                peakDb: peak > 1e-6 ? 20 * Math.log10(peak) : -80
+            };
+        }
+
+        // Procesa el buffer offline: Gate suave + EQ (HPF, Caja, Sibilancia, Aire) + Compresor + Limitador
+        async function buildCleanBuffer(rawBuffer) {
+            const p = getParams();
+            const sr = rawBuffer.sampleRate;
+            const numCh = rawBuffer.numberOfChannels;
+            const OfflineCtx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+            const off = new OfflineCtx(numCh, rawBuffer.length, sr);
+
+            // 1. Gate dinámico suave por ventanas para reducir ruido de piso sin cortar sílabas
+            const gatedBuffer = off.createBuffer(numCh, rawBuffer.length, sr);
+            const win = 512;
+            for (let c = 0; c < numCh; c++) {
+                const inp = rawBuffer.getChannelData(c);
+                const out = gatedBuffer.getChannelData(c);
+                let env = 0;
+                for (let i = 0; i < inp.length; i += win) {
+                    let sq = 0;
+                    const end = Math.min(inp.length, i + win);
+                    for (let j = i; j < end; j++) sq += inp[j] * inp[j];
+                    const rms = Math.sqrt(sq / Math.max(1, end - i));
+                    const targetGain = (p.gateAmt > 0 && rms < 0.012)
+                        ? Math.max(0.08, 1 - p.gateAmt * 0.85)
+                        : 1;
+                    env = env * 0.75 + targetGain * 0.25;
+                    for (let j = i; j < end; j++) out[j] = inp[j] * env;
+                }
+            }
+
+            // 2. Cadena EQ + Dinámica
+            const src = off.createBufferSource();
+            src.buffer = gatedBuffer;
+
+            const hpf = off.createBiquadFilter();
+            hpf.type = 'highpass';
+            hpf.frequency.value = p.hpfHz;
+            hpf.Q.value = 0.7;
+
+            const boxDip = off.createBiquadFilter();
+            boxDip.type = 'peaking';
+            boxDip.frequency.value = 330;
+            boxDip.Q.value = 1.5;
+            boxDip.gain.value = p.boxCutDb;
+
+            const sibDip = off.createBiquadFilter();
+            sibDip.type = 'peaking';
+            sibDip.frequency.value = 7200;
+            sibDip.Q.value = 2.2;
+            sibDip.gain.value = -2.5;
+
+            const airShelf = off.createBiquadFilter();
+            airShelf.type = 'highshelf';
+            airShelf.frequency.value = 11000;
+            airShelf.gain.value = p.airBoostDb;
+
+            const comp = off.createDynamicsCompressor();
+            comp.threshold.value = -20;
+            comp.knee.value = 12;
+            comp.ratio.value = 3.5;
+            comp.attack.value = 0.01;
+            comp.release.value = 0.09;
+
+            const lim = off.createDynamicsCompressor();
+            lim.threshold.value = -1.5;
+            lim.knee.value = 0;
+            lim.ratio.value = 20;
+            lim.attack.value = 0.002;
+            lim.release.value = 0.05;
+
+            src.connect(hpf);
+            hpf.connect(boxDip);
+            boxDip.connect(sibDip);
+            sibDip.connect(airShelf);
+            airShelf.connect(comp);
+            comp.connect(lim);
+            lim.connect(off.destination);
+            src.start(0);
+
+            return await off.startRendering();
+        }
+
+        // Estima espectro promedio en 96 bandas logarítmicas (20 Hz - 16 kHz)
+        function computeSpectrum(buffer) {
+            const ch = buffer.getChannelData(0);
+            const sr = buffer.sampleRate;
+            const fftSize = 1024;
+            const bands = 96;
+            const freqs = Array.from({ length: bands }, (_, i) => 20 * Math.pow(16000 / 20, i / (bands - 1)));
+            const mag = new Float32Array(bands);
+            const stride = Math.max(fftSize, Math.floor(ch.length / 24));
+            let count = 0;
+
+            for (let start = 0; start + fftSize < ch.length; start += stride) {
+                for (let b = 0; b < bands; b++) {
+                    const w = (2 * Math.PI * freqs[b]) / sr;
+                    let re = 0, im = 0;
+                    for (let n = 0; n < fftSize; n += 8) {
+                        const v = ch[start + n];
+                        const ang = w * n;
+                        re += v * Math.cos(ang);
+                        im -= v * Math.sin(ang);
+                    }
+                    mag[b] += Math.sqrt(re * re + im * im);
+                }
+                count++;
+            }
+            if (count > 0) for (let b = 0; b < bands; b++) mag[b] /= count;
+            const maxVal = Math.max(...mag, 1e-6);
+            return mag.map(v => v / maxVal);
+        }
+
+        function drawWaveform(canvas, buffer, color, progressRatio = 0) {
+            const dpr = window.devicePixelRatio || 1;
+            const w = canvas.clientWidth || 500;
+            const h = canvas.clientHeight || 140;
+            canvas.width = w * dpr;
+            canvas.height = h * dpr;
+            const ctx = canvas.getContext('2d');
+            ctx.scale(dpr, dpr);
+            ctx.clearRect(0, 0, w, h);
+
+            const data = buffer.getChannelData(0);
+            const step = Math.max(1, Math.floor(data.length / w));
+            const mid = h / 2;
+
+            ctx.strokeStyle = '#252a34';
+            ctx.beginPath();
+            ctx.moveTo(0, mid);
+            ctx.lineTo(w, mid);
+            ctx.stroke();
+
+            ctx.fillStyle = color;
+            for (let x = 0; x < w; x++) {
+                const start = x * step;
+                let min = 1, max = -1;
+                for (let i = 0; i < step && start + i < data.length; i++) {
+                    const v = data[start + i];
+                    if (v < min) min = v;
+                    if (v > max) max = v;
+                }
+                const top = mid + min * (mid - 6);
+                const barH = Math.max(2, (max - min) * (mid - 6));
+                ctx.fillRect(x, top, 1.4, barH);
+            }
+
+            if (progressRatio > 0 && progressRatio <= 1) {
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(w * progressRatio, 0);
+                ctx.lineTo(w * progressRatio, h);
+                ctx.stroke();
+            }
+        }
+
+        function drawSpectrumCompare(beforeSpec, afterSpec) {
+            const canvas = el.spectrum;
+            const dpr = window.devicePixelRatio || 1;
+            const w = canvas.clientWidth || 800;
+            const h = canvas.clientHeight || 200;
+            canvas.width = w * dpr;
+            canvas.height = h * dpr;
+            const ctx = canvas.getContext('2d');
+            ctx.scale(dpr, dpr);
+            ctx.clearRect(0, 0, w, h);
+
+            const drawCurve = (spec, stroke, fill) => {
+                ctx.beginPath();
+                for (let i = 0; i < spec.length; i++) {
+                    const x = (i / (spec.length - 1)) * w;
+                    const y = h - 12 - spec[i] * (h - 24);
+                    if (i === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                }
+                ctx.strokeStyle = stroke;
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                ctx.lineTo(w, h);
+                ctx.lineTo(0, h);
+                ctx.closePath();
+                ctx.fillStyle = fill;
+                ctx.fill();
+            };
+
+            drawCurve(beforeSpec, '#ff4757', 'rgba(255, 71, 87, 0.16)');
+            drawCurve(afterSpec, '#00e5ff', 'rgba(0, 229, 255, 0.18)');
+        }
+
+        function stopPlayback(resetOffset = false) {
+            if (state.sourceNode) {
+                try { state.sourceNode.stop(); } catch (_) {}
+                state.sourceNode.disconnect();
+                state.sourceNode = null;
+            }
+            if (state.rafId) cancelAnimationFrame(state.rafId);
+            state.isPlaying = false;
+            el.btnPlay.textContent = '▶ Reproducir';
+            if (resetOffset) state.pauseOffset = 0;
+        }
+
+        function startPlayback() {
+            if (!state.rawBuffer || !state.cleanBuffer) return;
+            stopPlayback(false);
+
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!state.audioCtx) state.audioCtx = new AudioCtx();
+            if (state.audioCtx.state === 'suspended') state.audioCtx.resume();
+
+            const buf = state.mode === 'before' ? state.rawBuffer : state.cleanBuffer;
+            const src = state.audioCtx.createBufferSource();
+            src.buffer = buf;
+            src.connect(state.audioCtx.destination);
+
+            const offset = Math.min(state.pauseOffset, Math.max(0, buf.duration - 0.05));
+            src.start(0, offset);
+            state.startTime = state.audioCtx.currentTime - offset;
+            state.sourceNode = src;
+            state.isPlaying = true;
+            el.btnPlay.textContent = '⏸ Pausar';
+
+            src.onended = () => {
+                if (state.isPlaying) {
+                    stopPlayback(true);
+                    renderVisuals(0);
+                }
+            };
+
+            const tick = () => {
+                if (!state.isPlaying) return;
+                const elapsed = state.audioCtx.currentTime - state.startTime;
+                const ratio = Math.min(1, elapsed / buf.duration);
+                renderVisuals(ratio);
+                state.rafId = requestAnimationFrame(tick);
+            };
+            state.rafId = requestAnimationFrame(tick);
+        }
+
+        function setMode(newMode) {
+            const wasPlaying = state.isPlaying;
+            let currentPos = state.pauseOffset;
+            if (wasPlaying && state.audioCtx) {
+                currentPos = state.audioCtx.currentTime - state.startTime;
+            }
+            state.mode = newMode;
+            state.pauseOffset = currentPos;
+
+            if (newMode === 'before') {
+                el.btnBefore.className = 'px-4 py-2 rounded-xl bg-fl-red text-white font-bold text-xs transition';
+                el.btnAfter.className = 'px-4 py-2 rounded-xl bg-fl-cyan/15 border border-fl-cyan text-fl-cyan font-bold text-xs transition';
+            } else {
+                el.btnAfter.className = 'px-4 py-2 rounded-xl bg-fl-cyan text-black font-bold text-xs transition';
+                el.btnBefore.className = 'px-4 py-2 rounded-xl bg-fl-red/20 border border-fl-red text-fl-red font-bold text-xs transition';
+            }
+
+            if (wasPlaying) startPlayback();
+        }
+
+        let beforeSpecCache = null;
+        function renderVisuals(progress = 0) {
+            if (!state.rawBuffer || !state.cleanBuffer) return;
+            drawWaveform(el.waveBefore, state.rawBuffer, '#ff4757', state.mode === 'before' ? progress : 0);
+            drawWaveform(el.waveAfter, state.cleanBuffer, '#00e676', state.mode === 'after' ? progress : 0);
+            if (beforeSpecCache) {
+                const afterSpec = computeSpectrum(state.cleanBuffer);
+                drawSpectrumCompare(beforeSpecCache, afterSpec);
+            }
+        }
+
+        async function reprocessClean() {
+            if (!state.rawBuffer) return;
+            syncSliderLabels();
+            const wasPlaying = state.isPlaying;
+            if (wasPlaying && state.audioCtx) {
+                state.pauseOffset = state.audioCtx.currentTime - state.startTime;
+            }
+            stopPlayback(false);
+
+            state.cleanBuffer = await buildCleanBuffer(state.rawBuffer);
+            const rawLvl = computeLevels(state.rawBuffer);
+            const cleanLvl = computeLevels(state.cleanBuffer);
+            el.metricsSummary.textContent =
+                `Antes: ${rawLvl.rmsDb.toFixed(1)} RMS / ${rawLvl.peakDb.toFixed(1)} Pico  |  Después: ${cleanLvl.rmsDb.toFixed(1)} RMS / ${cleanLvl.peakDb.toFixed(1)} Pico`;
+
+            renderVisuals(0);
+            if (wasPlaying) startPlayback();
+        }
+
+        async function loadAudioBlob(blob, labelName) {
+            stopPlayback(true);
+            setStatus(`Decodificando "${labelName}"...`, 'text-fl-cyan border-fl-cyan/50');
+
+            try {
+                const arr = await blob.arrayBuffer();
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                const tempCtx = new AudioCtx();
+                const decoded = await tempCtx.decodeAudioData(arr);
+                await tempCtx.close();
+
+                state.rawBuffer = decoded;
+                state.fileName = labelName.replace(/\.[^.]+$/, '');
+                beforeSpecCache = computeSpectrum(decoded);
+
+                el.fileName.textContent = labelName;
+                el.controlsSection.classList.remove('hidden');
+                el.waveSection.classList.remove('hidden');
+                el.specSection.classList.remove('hidden');
+
+                await reprocessClean();
+                setStatus(`✓ Listo: alterna entre Antes (Sucio) y Después (Limpio) o descarga el WAV.`, 'text-fl-green border-fl-green/50');
+            } catch (err) {
+                setStatus('No se pudo leer el audio. Usa un WAV o MP3 válido o intenta grabar de nuevo.', 'text-fl-red border-fl-red/50');
+            }
+        }
+
+        function stopRecording() {
+            if (state.mediaRecorder && state.isRecording) {
+                state.mediaRecorder.stop();
+            }
+            state.isRecording = false;
+            el.btnRecord.textContent = '● Grabar Voz';
+            el.btnRecord.className = 'px-4 py-2.5 rounded-xl bg-fl-red text-white font-bold text-xs hover:brightness-110 transition';
+        }
+
+        async function toggleRecording() {
+            if (state.isRecording) {
+                stopRecording();
+                return;
+            }
+
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
+                setStatus('Tu navegador no soporta grabación de micrófono aquí. Sube un WAV o MP3.', 'text-fl-red border-fl-red/50');
+                return;
+            }
+
+            stopPlayback(true);
+
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    audio: {
+                        echoCancellation: false,
+                        noiseSuppression: false,
+                        autoGainControl: false
+                    }
+                });
+
+                const preferredMime = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg']
+                    .find(type => MediaRecorder.isTypeSupported(type)) || '';
+
+                const recorder = preferredMime
+                    ? new MediaRecorder(stream, { mimeType: preferredMime })
+                    : new MediaRecorder(stream);
+
+                state.recordStream = stream;
+                state.recordChunks = [];
+                state.mediaRecorder = recorder;
+                state.isRecording = true;
+
+                recorder.ondataavailable = (ev) => {
+                    if (ev.data && ev.data.size > 0) state.recordChunks.push(ev.data);
+                };
+
+                recorder.onstop = async () => {
+                    if (state.recordStream) {
+                        state.recordStream.getTracks().forEach(track => track.stop());
+                        state.recordStream = null;
+                    }
+                    const mimeType = recorder.mimeType || 'audio/webm';
+                    const recordedBlob = new Blob(state.recordChunks, { type: mimeType });
+                    state.recordChunks = [];
+                    state.mediaRecorder = null;
+
+                    if (recordedBlob.size === 0) {
+                        setStatus('No se capturó audio en la grabación.', 'text-fl-amber border-fl-amber/50');
+                        return;
+                    }
+
+                    const ext = mimeType.includes('mp4') ? 'm4a' : (mimeType.includes('ogg') ? 'ogg' : 'webm');
+                    await loadAudioBlob(recordedBlob, `grabacion_voz.${ext}`);
+                };
+
+                recorder.start();
+                el.btnRecord.textContent = '■ Detener Grabación';
+                el.btnRecord.className = 'px-4 py-2.5 rounded-xl bg-fl-amber text-black font-bold text-xs animate-pulse transition';
+                setStatus('● Grabando voz desde el micrófono... habla o canta y pulsa "Detener Grabación".', 'text-fl-red border-fl-red/50');
+            } catch (err) {
+                stopRecording();
+                setStatus('No se pudo acceder al micrófono. Revisa los permisos del navegador.', 'text-fl-red border-fl-red/50');
+            }
+        }
+
+        function encodeWAV(buffer) {
+            const numCh = buffer.numberOfChannels;
+            const sr = buffer.sampleRate;
+            const samples = buffer.length;
+            const bytesPerSample = 2;
+            const dataSize = samples * numCh * bytesPerSample;
+            const out = new ArrayBuffer(44 + dataSize);
+            const view = new DataView(out);
+
+            const writeStr = (off, str) => {
+                for (let i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i));
+            };
+            writeStr(0, 'RIFF');
+            view.setUint32(4, 36 + dataSize, true);
+            writeStr(8, 'WAVE');
+            writeStr(12, 'fmt ');
+            view.setUint32(16, 16, true);
+            view.setUint16(20, 1, true);
+            view.setUint16(22, numCh, true);
+            view.setUint32(24, sr, true);
+            view.setUint32(28, sr * numCh * bytesPerSample, true);
+            view.setUint16(32, numCh * bytesPerSample, true);
+            view.setUint16(34, 16, true);
+            writeStr(36, 'data');
+            view.setUint32(40, dataSize, true);
+
+            let pos = 44;
+            for (let i = 0; i < samples; i++) {
+                for (let c = 0; c < numCh; c++) {
+                    const s = Math.max(-1, Math.min(1, buffer.getChannelData(c)[i]));
+                    view.setInt16(pos, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+                    pos += 2;
+                }
+            }
+            return new Blob([out], { type: 'audio/wav' });
+        }
+
+        el.fileInput.addEventListener('change', async (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            if (state.isRecording) stopRecording();
+            await loadAudioBlob(file, file.name);
+        });
+
+        el.btnRecord.addEventListener('click', toggleRecording);
+
+        el.btnPlay.addEventListener('click', () => {
+            if (state.isPlaying) {
+                if (state.audioCtx) state.pauseOffset = state.audioCtx.currentTime - state.startTime;
+                stopPlayback(false);
+            } else {
+                startPlayback();
+            }
+        });
+
+        el.btnBefore.addEventListener('click', () => setMode('before'));
+        el.btnAfter.addEventListener('click', () => setMode('after'));
+
+        el.btnExport.addEventListener('click', () => {
+            if (!state.cleanBuffer) return;
+            const blob = encodeWAV(state.cleanBuffer);
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${state.fileName}_limpia.wav`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 3000);
+            setStatus(`✓ Descargado "${state.fileName}_limpia.wav".`, 'text-fl-green border-fl-green/50');
+        });
+
+        [el.sliderHpf, el.sliderBox, el.sliderGate, el.sliderAir].forEach(slider => {
+            slider.addEventListener('input', syncSliderLabels);
+            slider.addEventListener('change', reprocessClean);
+        });
+
+        window.addEventListener('resize', () => renderVisuals(0));
+        syncSliderLabels();
+    </script>
+</body>
+</html>
