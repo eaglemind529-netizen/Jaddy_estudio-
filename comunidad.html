@@ -41,34 +41,34 @@
     </style>
 </head>
 <body class="bg-[#050505] text-[#D4AF37] min-h-screen flex flex-col">
-    <header class="w-full bg-[#090805]/95 backdrop-blur border-b border-[#D4AF37]/25 px-6 py-4 sticky top-0 z-30">
-        <div class="max-w-7xl mx-auto flex items-center justify-between gap-4">
-            <a id="homeNavLink" href="index.html" aria-hidden="true" class="hidden text-sm font-bold text-[#D4AF37] hover:text-[#f3d674] transition-colors shrink-0">
+    <header class="w-full bg-[#090805]/95 backdrop-blur border-b border-[#D4AF37]/25 px-4 sm:px-6 py-3 sm:py-4 sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto flex items-center justify-between gap-2 sm:gap-4">
+            <a id="homeNavLink" href="index.html" aria-hidden="true" class="hidden text-sm font-bold text-[#D4AF37] hover:text-[#f3d674] transition-colors shrink-0 min-h-[40px] flex items-center">
                 &larr; Home
             </a>
-            <h1 class="text-lg font-extrabold tracking-tight text-[#D4AF37]">
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-[#D4AF37]">
                 Comunidad
             </h1>
-            <div class="flex items-center gap-3 shrink-0">
+            <div class="flex items-center gap-2 sm:gap-3 shrink-0">
                 <span id="memberBadge" class="hidden sm:inline-flex items-center px-3 py-1 rounded-full border border-[#D4AF37]/35 bg-[#D4AF37]/10 text-[11px] font-bold text-[#fff2c6]"></span>
-                <button id="signOutBtn" type="button" onclick="signOutCommunity()" class="hidden text-xs font-bold uppercase tracking-wider px-3 py-1.5 rounded-full border border-[#D4AF37]/35 text-[#f3d674] hover:bg-[#D4AF37]/15 transition-colors cursor-pointer">
+                <button id="signOutBtn" type="button" onclick="signOutCommunity()" class="hidden text-xs font-bold uppercase tracking-wider px-3 py-2 sm:py-1.5 min-h-[40px] sm:min-h-0 rounded-full border border-[#D4AF37]/35 text-[#f3d674] hover:bg-[#D4AF37]/15 transition-colors cursor-pointer flex items-center justify-center">
                     Salir
                 </button>
-                <a href="#catalogo-comunidad" class="text-xs font-bold uppercase tracking-wider px-3 py-1.5 rounded-full border border-[#D4AF37]/35 text-[#f3d674] hover:bg-[#D4AF37]/15 transition-colors">
+                <a href="#catalogo-comunidad" class="text-xs font-bold uppercase tracking-wider px-3 py-2 sm:py-1.5 min-h-[40px] sm:min-h-0 rounded-full border border-[#D4AF37]/35 text-[#f3d674] hover:bg-[#D4AF37]/15 transition-colors flex items-center justify-center">
                     Pistas
                 </a>
             </div>
         </div>
     </header>
 
-    <main class="flex-1 max-w-7xl w-full mx-auto px-6 py-10 space-y-10">
-        <section class="gold-panel rounded-3xl p-7 md:p-10 relative overflow-hidden">
-            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8">
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-6 sm:space-y-10">
+        <section class="gold-panel rounded-3xl p-5 sm:p-7 md:p-10 relative overflow-hidden">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 sm:gap-8">
                 <div class="space-y-4 max-w-2xl">
                     <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#D4AF37]/15 border border-[#D4AF37]/40 text-[#f3d674] text-[11px] font-extrabold uppercase tracking-[0.2em]">
                         Jaddy Music Records &bull; Selección Oficial
                     </div>
-                    <h2 class="text-3xl md:text-5xl font-black tracking-tight text-[#fff2c6] leading-tight">
+                    <h2 class="text-2xl sm:text-3xl md:text-5xl font-black tracking-tight text-[#fff2c6] leading-tight">
                         Obtén instrumentales gratis o a bajo costo
                     </h2>
                     <p class="text-sm md:text-base text-[#D4AF37]/80 leading-relaxed">
@@ -76,14 +76,14 @@
                     </p>
                 </div>
 
-                <div class="flex flex-col sm:flex-row lg:flex-col gap-3 shrink-0">
-                    <a href="#catalogo-comunidad" class="inline-flex items-center justify-center px-6 py-3.5 rounded-2xl bg-[#D4AF37] text-[#050505] font-black text-xs uppercase tracking-widest hover:bg-[#f3d674] transition-colors shadow-lg">
+                <div class="flex flex-col sm:flex-row lg:flex-col gap-3 shrink-0 w-full sm:w-auto">
+                    <a href="#catalogo-comunidad" class="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center px-6 py-3.5 rounded-2xl bg-[#D4AF37] text-[#050505] font-black text-xs uppercase tracking-widest hover:bg-[#f3d674] transition-colors shadow-lg">
                         Explorar catálogo ahora
                     </a>
-                    <button type="button" onclick="shareCommunityInvite()" class="inline-flex items-center justify-center px-6 py-3.5 rounded-2xl border border-[#D4AF37]/55 bg-[#D4AF37]/15 text-[#fff2c6] font-extrabold text-xs uppercase tracking-widest hover:bg-[#D4AF37]/25 transition-colors cursor-pointer">
+                    <button type="button" onclick="shareCommunityInvite()" class="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center px-6 py-3.5 rounded-2xl border border-[#D4AF37]/55 bg-[#D4AF37]/15 text-[#fff2c6] font-extrabold text-xs uppercase tracking-widest hover:bg-[#D4AF37]/25 transition-colors cursor-pointer">
                         Compartir comunidad
                     </button>
-                    <button type="button" onclick="openCommunityInfoModal()" class="inline-flex items-center justify-center px-6 py-3.5 rounded-2xl border border-[#D4AF37]/45 bg-black/50 text-[#f3d674] font-bold text-xs uppercase tracking-widest hover:bg-[#D4AF37]/15 transition-colors cursor-pointer">
+                    <button type="button" onclick="openCommunityInfoModal()" class="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center px-6 py-3.5 rounded-2xl border border-[#D4AF37]/45 bg-black/50 text-[#f3d674] font-bold text-xs uppercase tracking-widest hover:bg-[#D4AF37]/15 transition-colors cursor-pointer">
                         Reglas de uso y licencias
                     </button>
                 </div>
@@ -92,7 +92,7 @@
         </section>
 
         <!-- Registro / Acceso obligatorio -->
-        <section id="authGateSection" class="hidden gold-panel rounded-3xl p-8 space-y-6">
+        <section id="authGateSection" class="hidden gold-panel rounded-3xl p-5 sm:p-8 space-y-6">
             <div class="text-center space-y-2 max-w-xl mx-auto">
                 <p class="text-[11px] font-extrabold uppercase tracking-[0.25em] text-[#D4AF37]/75">
                     Acceso Reservado a Miembros
@@ -107,29 +107,29 @@
 
             <form id="communityAuthForm" class="max-w-md mx-auto space-y-4">
                 <div class="flex rounded-xl bg-black/70 border border-[#D4AF37]/30 p-1">
-                    <button id="tabRegister" type="button" onclick="switchAuthMode('register')" class="flex-1 py-2 rounded-lg text-xs font-black uppercase tracking-wider bg-[#D4AF37] text-[#050505] cursor-pointer">
+                    <button id="tabRegister" type="button" onclick="switchAuthMode('register')" class="flex-1 min-h-[44px] sm:min-h-0 py-2 rounded-lg text-xs font-black uppercase tracking-wider bg-[#D4AF37] text-[#050505] cursor-pointer">
                         Registrarse
                     </button>
-                    <button id="tabLogin" type="button" onclick="switchAuthMode('login')" class="flex-1 py-2 rounded-lg text-xs font-bold uppercase tracking-wider text-[#f3d674] cursor-pointer">
+                    <button id="tabLogin" type="button" onclick="switchAuthMode('login')" class="flex-1 min-h-[44px] sm:min-h-0 py-2 rounded-lg text-xs font-bold uppercase tracking-wider text-[#f3d674] cursor-pointer">
                         Iniciar sesión
                     </button>
                 </div>
 
                 <div id="artistNameField" class="space-y-1.5">
                     <label for="authArtistName" class="block text-xs font-bold uppercase tracking-wider text-[#f3d674]">Nombre artístico <span class="text-red-400">*</span></label>
-                    <input id="authArtistName" type="text" required placeholder="Ej: Jking / Tu nombre artístico" class="w-full rounded-xl bg-black border border-[#D4AF37]/40 px-3.5 py-2.5 text-sm text-[#fff2c6] outline-none focus:border-[#D4AF37]">
+                    <input id="authArtistName" type="text" required placeholder="Ej: Jking / Tu nombre artístico" class="w-full min-h-[44px] rounded-xl bg-black border border-[#D4AF37]/40 px-3.5 py-2.5 text-base sm:text-sm text-[#fff2c6] outline-none focus:border-[#D4AF37]">
                 </div>
 
                 <div class="space-y-1.5">
                     <label for="authEmail" class="block text-xs font-bold uppercase tracking-wider text-[#f3d674]">Correo electrónico</label>
-                    <input id="authEmail" type="email" required autocomplete="email" placeholder="artista@correo.com" class="w-full rounded-xl bg-black border border-[#D4AF37]/40 px-3.5 py-2.5 text-sm text-[#fff2c6] outline-none focus:border-[#D4AF37]">
+                    <input id="authEmail" type="email" required autocomplete="email" placeholder="artista@correo.com" class="w-full min-h-[44px] rounded-xl bg-black border border-[#D4AF37]/40 px-3.5 py-2.5 text-base sm:text-sm text-[#fff2c6] outline-none focus:border-[#D4AF37]">
                 </div>
 
                 <div class="space-y-1.5">
                     <label for="authPassword" class="block text-xs font-bold uppercase tracking-wider text-[#f3d674]">Contraseña</label>
                     <div class="relative">
-                        <input id="authPassword" type="password" required minlength="6" autocomplete="current-password" placeholder="Mínimo 6 caracteres" class="w-full rounded-xl bg-black border border-[#D4AF37]/40 pl-3.5 pr-11 py-2.5 text-sm text-[#fff2c6] outline-none focus:border-[#D4AF37]">
-                        <button id="togglePasswordBtn" type="button" onclick="togglePasswordVisibility()" aria-label="Mostrar contraseña" aria-pressed="false" class="absolute inset-y-0 right-0 flex items-center px-3.5 text-[#D4AF37]/75 hover:text-[#fff2c6] transition-colors cursor-pointer">
+                        <input id="authPassword" type="password" required minlength="6" autocomplete="current-password" placeholder="Mínimo 6 caracteres" class="w-full min-h-[44px] rounded-xl bg-black border border-[#D4AF37]/40 pl-3.5 pr-11 py-2.5 text-base sm:text-sm text-[#fff2c6] outline-none focus:border-[#D4AF37]">
+                        <button id="togglePasswordBtn" type="button" onclick="togglePasswordVisibility()" aria-label="Mostrar contraseña" aria-pressed="false" class="absolute inset-y-0 right-0 flex items-center px-3.5 min-w-[44px] justify-center text-[#D4AF37]/75 hover:text-[#fff2c6] transition-colors cursor-pointer">
                             <!-- Icono ojo abierto (mostrar) -->
                             <svg id="eyeIconShow" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.477 0 8.268 2.943 9.542 7-1.274 4.057-5.065 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
@@ -147,14 +147,14 @@
 
                 <p id="authErrorMsg" class="hidden text-xs font-semibold text-red-400 text-center"></p>
 
-                <button id="authSubmitBtn" type="submit" class="w-full py-3.5 rounded-2xl bg-[#D4AF37] text-[#050505] font-black text-xs uppercase tracking-widest hover:bg-[#f3d674] transition-colors cursor-pointer">
+                <button id="authSubmitBtn" type="submit" class="w-full min-h-[44px] py-3.5 rounded-2xl bg-[#D4AF37] text-[#050505] font-black text-xs uppercase tracking-widest hover:bg-[#f3d674] transition-colors cursor-pointer">
                     Crear cuenta y entrar
                 </button>
             </form>
         </section>
 
         <!-- Aviso obligatorio para usuarios antiguos sin nombre artístico -->
-        <section id="missingArtistNameModal" class="hidden gold-panel rounded-3xl p-8 space-y-6">
+        <section id="missingArtistNameModal" class="hidden gold-panel rounded-3xl p-5 sm:p-6 md:p-8 max-h-[90vh] overflow-y-auto space-y-6">
             <div class="text-center space-y-2 max-w-xl mx-auto">
                 <p class="text-[11px] font-extrabold uppercase tracking-[0.25em] text-[#D4AF37]/75">
                     Actualización Obligatoria de Perfil
@@ -170,19 +170,19 @@
             <form id="missingArtistNameForm" class="max-w-md mx-auto space-y-4">
                 <div class="space-y-1.5">
                     <label for="missingArtistNameInput" class="block text-xs font-bold uppercase tracking-wider text-[#f3d674]">Nombre artístico <span class="text-red-400">*</span></label>
-                    <input id="missingArtistNameInput" type="text" required placeholder="Ej: Jking / Tu nombre artístico" class="w-full rounded-xl bg-black border border-[#D4AF37]/40 px-3.5 py-2.5 text-sm text-[#fff2c6] outline-none focus:border-[#D4AF37]">
+                    <input id="missingArtistNameInput" type="text" required placeholder="Ej: Jking / Tu nombre artístico" class="w-full min-h-[44px] rounded-xl bg-black border border-[#D4AF37]/40 px-3.5 py-2.5 text-base sm:text-sm text-[#fff2c6] outline-none focus:border-[#D4AF37]">
                 </div>
 
                 <p id="missingArtistNameError" class="hidden text-xs font-semibold text-red-400 text-center"></p>
 
-                <button id="missingArtistNameSubmitBtn" type="submit" class="w-full py-3.5 rounded-2xl bg-[#D4AF37] text-[#050505] font-black text-xs uppercase tracking-widest hover:bg-[#f3d674] transition-colors cursor-pointer">
+                <button id="missingArtistNameSubmitBtn" type="submit" class="w-full sm:w-auto min-h-[44px] sm:w-full py-3.5 rounded-2xl bg-[#D4AF37] text-[#050505] font-black text-xs uppercase tracking-widest hover:bg-[#f3d674] transition-colors cursor-pointer">
                     Guardar nombre artístico y entrar
                 </button>
             </form>
         </section>
 
         <!-- Bloqueo en vivo -->
-        <section id="blockedGateSection" class="hidden gold-panel rounded-3xl p-8 text-center space-y-5 border-red-500/50">
+        <section id="blockedGateSection" class="hidden gold-panel rounded-3xl p-5 sm:p-8 text-center space-y-5 border-red-500/50">
             <p class="text-[11px] font-extrabold uppercase tracking-[0.25em] text-red-400">
                 Acceso Suspendido &bull; Panel de Control
             </p>
@@ -209,35 +209,35 @@
                     </p>
                 </div>
 
-                <div class="flex flex-wrap gap-2" role="group" aria-label="Filtrar instrumentales">
-                    <button type="button" data-filter="all" aria-pressed="true" onclick="setBeatFilter('all')" class="filter-btn px-4 py-2 rounded-xl border border-[#D4AF37]/35 text-xs font-extrabold uppercase tracking-wider transition-colors cursor-pointer">
+                <div class="flex flex-wrap gap-2 w-full md:w-auto" role="group" aria-label="Filtrar instrumentales">
+                    <button type="button" data-filter="all" aria-pressed="true" onclick="setBeatFilter('all')" class="filter-btn flex-1 sm:flex-none text-center min-h-[42px] px-3 sm:px-4 py-2 rounded-xl border border-[#D4AF37]/35 text-xs font-extrabold uppercase tracking-wider transition-colors cursor-pointer">
                         Todas
                     </button>
-                    <button type="button" data-filter="free" aria-pressed="false" onclick="setBeatFilter('free')" class="filter-btn px-4 py-2 rounded-xl border border-[#D4AF37]/35 text-xs font-extrabold uppercase tracking-wider transition-colors cursor-pointer">
+                    <button type="button" data-filter="free" aria-pressed="false" onclick="setBeatFilter('free')" class="filter-btn flex-1 sm:flex-none text-center min-h-[42px] px-3 sm:px-4 py-2 rounded-xl border border-[#D4AF37]/35 text-xs font-extrabold uppercase tracking-wider transition-colors cursor-pointer">
                         Gratis
                     </button>
-                    <button type="button" data-filter="low" aria-pressed="false" onclick="setBeatFilter('low')" class="filter-btn px-4 py-2 rounded-xl border border-[#D4AF37]/35 text-xs font-extrabold uppercase tracking-wider transition-colors cursor-pointer">
+                    <button type="button" data-filter="low" aria-pressed="false" onclick="setBeatFilter('low')" class="filter-btn flex-1 sm:flex-none text-center min-h-[42px] px-3 sm:px-4 py-2 rounded-xl border border-[#D4AF37]/35 text-xs font-extrabold uppercase tracking-wider transition-colors cursor-pointer">
                         Bajo Costo
                     </button>
                 </div>
             </div>
 
-            <div id="beatsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+            <div id="beatsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6"></div>
         </section>
     </main>
 
     <div id="communityModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-4">
-        <div class="w-full max-w-lg rounded-3xl bg-[#0b0a07] border border-[#D4AF37]/45 p-6 md:p-8 space-y-5 shadow-2xl">
+        <div class="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-3xl bg-[#0b0a07] border border-[#D4AF37]/45 p-5 sm:p-6 md:p-8 space-y-5 shadow-2xl">
             <div class="flex items-start justify-between gap-4">
                 <div>
                     <p id="modalKicker" class="text-[10px] font-extrabold uppercase tracking-[0.22em] text-[#D4AF37]/70">Comunidad</p>
                     <h4 id="modalTitle" class="text-xl font-black text-[#fff2c6] mt-1">Detalles</h4>
                 </div>
-                <button type="button" onclick="closeCommunityModal()" class="text-[#D4AF37]/70 hover:text-[#fff2c6] text-2xl leading-none cursor-pointer">&times;</button>
+                <button type="button" onclick="closeCommunityModal()" class="text-[#D4AF37]/70 hover:text-[#fff2c6] text-2xl leading-none cursor-pointer min-w-[40px] min-h-[40px] flex items-center justify-center">&times;</button>
             </div>
             <div id="modalBody" class="text-sm text-[#D4AF37]/85 space-y-3 leading-relaxed"></div>
-            <div id="modalActions" class="flex flex-wrap justify-end gap-3 pt-2">
-                <button type="button" onclick="closeCommunityModal()" class="px-5 py-2.5 rounded-xl border border-[#D4AF37]/35 text-xs font-bold uppercase tracking-wider text-[#f3d674] hover:bg-[#D4AF37]/10 cursor-pointer">
+            <div id="modalActions" class="flex flex-col sm:flex-row sm:flex-wrap justify-end gap-2.5 sm:gap-3 pt-2">
+                <button type="button" onclick="closeCommunityModal()" class="w-full sm:w-auto min-h-[44px] px-5 py-2.5 rounded-xl border border-[#D4AF37]/35 text-xs font-bold uppercase tracking-wider text-[#f3d674] hover:bg-[#D4AF37]/10 cursor-pointer">
                     Cerrar
                 </button>
             </div>
@@ -369,14 +369,14 @@
             if (errEl) errEl.classList.add("hidden");
             setPasswordVisibility(false);
             if (authMode === "register") {
-                tabRegister.className = "flex-1 py-2 rounded-lg text-xs font-black uppercase tracking-wider bg-[#D4AF37] text-[#050505] cursor-pointer";
-                tabLogin.className = "flex-1 py-2 rounded-lg text-xs font-bold uppercase tracking-wider text-[#f3d674] cursor-pointer";
+                tabRegister.className = "flex-1 min-h-[44px] sm:min-h-0 py-2 rounded-lg text-xs font-black uppercase tracking-wider bg-[#D4AF37] text-[#050505] cursor-pointer";
+                tabLogin.className = "flex-1 min-h-[44px] sm:min-h-0 py-2 rounded-lg text-xs font-bold uppercase tracking-wider text-[#f3d674] cursor-pointer";
                 nameField.classList.remove("hidden");
                 if (nameInput) nameInput.setAttribute("required", "required");
                 submitBtn.textContent = "Crear cuenta y entrar";
             } else {
-                tabLogin.className = "flex-1 py-2 rounded-lg text-xs font-black uppercase tracking-wider bg-[#D4AF37] text-[#050505] cursor-pointer";
-                tabRegister.className = "flex-1 py-2 rounded-lg text-xs font-bold uppercase tracking-wider text-[#f3d674] cursor-pointer";
+                tabLogin.className = "flex-1 min-h-[44px] sm:min-h-0 py-2 rounded-lg text-xs font-black uppercase tracking-wider bg-[#D4AF37] text-[#050505] cursor-pointer";
+                tabRegister.className = "flex-1 min-h-[44px] sm:min-h-0 py-2 rounded-lg text-xs font-bold uppercase tracking-wider text-[#f3d674] cursor-pointer";
                 nameField.classList.add("hidden");
                 if (nameInput) nameInput.removeAttribute("required");
                 submitBtn.textContent = "Iniciar sesión";
@@ -631,7 +631,7 @@
                     : `<p class="text-[11px] text-[#D4AF37]/70 mt-1">Catálogo: $${beat.catalogPrice.toFixed(2)} &bull; Comunidad: ${isFree ? "GRATIS" : `$${beat.price.toFixed(2)}`}</p>`;
 
                 return `
-                    <article class="beat-card rounded-2xl p-5 flex flex-col justify-between gap-5">
+                    <article class="beat-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-4 sm:gap-5">
                         <div class="space-y-3">
                             <div class="flex items-center justify-between gap-2">
                                 <span class="text-[10px] font-black uppercase tracking-widest px-2.5 py-1 rounded-full border ${badgeClasses}">${escapeHtml(priceLabel)}</span>
@@ -647,9 +647,9 @@
                                 <span class="px-2.5 py-1 rounded-lg bg-black/70 border border-[#D4AF37]/20">Tono: ${escapeHtml(beat.musicalKey)}</span>
                             </div>
                         </div>
-                        <div class="flex items-center gap-2.5 pt-2 border-t border-[#D4AF37]/15">
-                            <button type="button" onclick="toggleBeatPreview('${escapeHtml(beat.id)}')" class="flex-1 py-2.5 px-3 rounded-xl border border-[#D4AF37]/40 bg-black/60 text-xs font-extrabold uppercase tracking-wider text-[#f3d674] hover:bg-[#D4AF37]/15 transition-colors cursor-pointer">${isPlaying ? "Pausar audio" : "Vista previa"}</button>
-                            <button type="button" onclick="openClaimModal('${escapeHtml(beat.id)}')" class="flex-1 py-2.5 px-3 rounded-xl bg-[#D4AF37] text-[#050505] text-xs font-black uppercase tracking-wider hover:bg-[#f3d674] transition-colors cursor-pointer">${isFree ? "Solicitar pista" : "Obtener licencia"}</button>
+                        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 pt-2 border-t border-[#D4AF37]/15">
+                            <button type="button" onclick="toggleBeatPreview('${escapeHtml(beat.id)}')" class="w-full sm:flex-1 min-h-[44px] py-2.5 px-3 rounded-xl border border-[#D4AF37]/40 bg-black/60 text-xs font-extrabold uppercase tracking-wider text-[#f3d674] hover:bg-[#D4AF37]/15 transition-colors cursor-pointer">${isPlaying ? "Pausar audio" : "Vista previa"}</button>
+                            <button type="button" onclick="openClaimModal('${escapeHtml(beat.id)}')" class="w-full sm:flex-1 min-h-[44px] py-2.5 px-3 rounded-xl bg-[#D4AF37] text-[#050505] text-xs font-black uppercase tracking-wider hover:bg-[#f3d674] transition-colors cursor-pointer">${isFree ? "Solicitar pista" : "Obtener licencia"}</button>
                         </div>
                     </article>
                 `;
@@ -701,7 +701,7 @@
             document.getElementById("modalKicker").textContent = kicker;
             document.getElementById("modalTitle").textContent = title;
             document.getElementById("modalBody").innerHTML = bodyHtml;
-            document.getElementById("modalActions").innerHTML = actionsHtml || `<button type="button" onclick="closeCommunityModal()" class="px-5 py-2.5 rounded-xl bg-[#D4AF37] text-[#050505] text-xs font-black uppercase tracking-wider cursor-pointer">Entendido</button>`;
+            document.getElementById("modalActions").innerHTML = actionsHtml || `<button type="button" onclick="closeCommunityModal()" class="w-full sm:w-auto min-h-[44px] px-5 py-2.5 rounded-xl bg-[#D4AF37] text-[#050505] text-xs font-black uppercase tracking-wider cursor-pointer">Entendido</button>`;
             const modal = document.getElementById("communityModal");
             modal.classList.remove("hidden");
             modal.classList.add("flex");
@@ -770,13 +770,13 @@
                     <p><strong>Especificaciones:</strong> ${escapeHtml(beat.bpm)} BPM &bull; Tono ${escapeHtml(beat.musicalKey)} &bull; ${escapeHtml(beat.producer)}</p>
                     <div class="space-y-2 pt-2">
                         <label class="block text-xs font-bold uppercase tracking-wider text-[#f3d674]">Tu nombre artístico o correo</label>
-                        <input id="claimArtistInput" type="text" value="${escapeHtml(currentArtistName || currentUser.displayName || currentUser.email || "")}" class="w-full rounded-xl bg-black border border-[#D4AF37]/40 px-3.5 py-2.5 text-sm text-[#fff2c6] outline-none focus:border-[#D4AF37]">
+                        <input id="claimArtistInput" type="text" value="${escapeHtml(currentArtistName || currentUser.displayName || currentUser.email || "")}" class="w-full min-h-[44px] rounded-xl bg-black border border-[#D4AF37]/40 px-3.5 py-2.5 text-base sm:text-sm text-[#fff2c6] outline-none focus:border-[#D4AF37]">
                     </div>
                     <p id="claimStatusMsg" class="text-xs text-[#f3d674]"></p>
                 `,
                 actionsHtml: `
-                    <button type="button" onclick="closeCommunityModal()" class="px-4 py-2.5 rounded-xl border border-[#D4AF37]/35 text-xs font-bold uppercase tracking-wider text-[#f3d674] cursor-pointer">Cancelar</button>
-                    <button type="button" onclick="submitBeatClaim('${escapeHtml(beat.id)}')" class="px-5 py-2.5 rounded-xl bg-[#D4AF37] text-[#050505] text-xs font-black uppercase tracking-wider cursor-pointer">Confirmar solicitud</button>
+                    <button type="button" onclick="closeCommunityModal()" class="w-full sm:w-auto min-h-[44px] px-4 py-2.5 rounded-xl border border-[#D4AF37]/35 text-xs font-bold uppercase tracking-wider text-[#f3d674] cursor-pointer">Cancelar</button>
+                    <button type="button" onclick="submitBeatClaim('${escapeHtml(beat.id)}')" class="w-full sm:w-auto min-h-[44px] px-5 py-2.5 rounded-xl bg-[#D4AF37] text-[#050505] text-xs font-black uppercase tracking-wider cursor-pointer">Confirmar solicitud</button>
                 `
             });
         };
