@@ -62,6 +62,9 @@
     </header>
 
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-6 sm:space-y-10">
+        <!-- Aviso en vivo sincronizado con config/comunidad -->
+        <div id="trialNoticeBanner" aria-hidden="true" class="hidden rounded-2xl border border-[#D4AF37]/45 bg-[#D4AF37]/12 px-4 sm:px-6 py-3.5 text-xs sm:text-sm font-semibold text-[#fff2c6] text-center"></div>
+
         <section class="gold-panel rounded-3xl p-5 sm:p-7 md:p-10 relative overflow-hidden">
             <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 sm:gap-8">
                 <div class="space-y-4 max-w-2xl">
@@ -130,12 +133,10 @@
                     <div class="relative">
                         <input id="authPassword" type="password" required minlength="6" autocomplete="current-password" placeholder="Mínimo 6 caracteres" class="w-full min-h-[44px] rounded-xl bg-black border border-[#D4AF37]/40 pl-3.5 pr-11 py-2.5 text-base sm:text-sm text-[#fff2c6] outline-none focus:border-[#D4AF37]">
                         <button id="togglePasswordBtn" type="button" onclick="togglePasswordVisibility()" aria-label="Mostrar contraseña" aria-pressed="false" class="absolute inset-y-0 right-0 flex items-center px-3.5 min-w-[44px] justify-center text-[#D4AF37]/75 hover:text-[#fff2c6] transition-colors cursor-pointer">
-                            <!-- Icono ojo abierto (mostrar) -->
                             <svg id="eyeIconShow" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.477 0 8.268 2.943 9.542 7-1.274 4.057-5.065 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                             </svg>
-                            <!-- Icono ojo tachado (ocultar) -->
                             <svg id="eyeIconHide" xmlns="http://www.w3.org/2000/svg" class="hidden h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M3 3l18 18" />
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M10.584 10.587a2 2 0 102.828 2.83" />
@@ -175,7 +176,7 @@
 
                 <p id="missingArtistNameError" class="hidden text-xs font-semibold text-red-400 text-center"></p>
 
-                <button id="missingArtistNameSubmitBtn" type="submit" class="w-full sm:w-auto min-h-[44px] sm:w-full py-3.5 rounded-2xl bg-[#D4AF37] text-[#050505] font-black text-xs uppercase tracking-widest hover:bg-[#f3d674] transition-colors cursor-pointer">
+                <button id="missingArtistNameSubmitBtn" type="submit" class="w-full min-h-[44px] py-3.5 rounded-2xl bg-[#D4AF37] text-[#050505] font-black text-xs uppercase tracking-widest hover:bg-[#f3d674] transition-colors cursor-pointer">
                     Guardar nombre artístico y entrar
                 </button>
             </form>
@@ -282,6 +283,65 @@
         const db = getFirestore(app);
         setPersistence(auth, browserLocalPersistence).catch(() => {});
 
+        const DEFAULT_TRIAL_NOTICE_MESSAGE =
+            "Estamos en el periodo de prueba. Pronto por una mensualidad podrás obtener tantas licencias instrumentales para usarlas para tus canciones.";
+        let unsubCommunityTrialNotice = null;
+        let unsubCommunityComments = null;
+
+        function renderTrialNoticeBanner(enabled, message) {
+            const banner = document.getElementById("trialNoticeBanner");
+            if (!banner) return;
+
+            if (!enabled) {
+                banner.classList.add("hidden");
+                banner.setAttribute("aria-hidden", "true");
+                banner.textContent = "";
+                return;
+            }
+
+            const cleanText =
+                typeof message === "string" && message.trim().length > 0
+                    ? message.trim()
+                    : DEFAULT_TRIAL_NOTICE_MESSAGE;
+
+            banner.textContent = cleanText;
+            banner.classList.remove("hidden");
+            banner.setAttribute("aria-hidden", "false");
+        }
+
+        function startCommunityTrialNoticeListener() {
+            if (unsubCommunityTrialNotice) {
+                unsubCommunityTrialNotice();
+                unsubCommunityTrialNotice = null;
+            }
+
+            try {
+                const configRef = doc(db, "config", "comunidad");
+                unsubCommunityTrialNotice = onSnapshot(
+                    configRef,
+                    { includeMetadataChanges: true },
+                    (snap) => {
+                        if (!snap.exists()) {
+                            renderTrialNoticeBanner(false, DEFAULT_TRIAL_NOTICE_MESSAGE);
+                            return;
+                        }
+                        const data = snap.data() || {};
+                        renderTrialNoticeBanner(
+                            Boolean(data.trialNoticeEnabled),
+                            data.trialNoticeMessage
+                        );
+                    },
+                    (err) => {
+                        console.warn("config/comunidad listener:", err?.code || err);
+                    }
+                );
+            } catch (err) {
+                console.warn("config/comunidad init:", err?.code || err);
+            }
+        }
+
+        startCommunityTrialNoticeListener();
+
         const SOLO_COMUNIDAD_KEY = "jaddy_solo_comunidad";
         const ADMIN_EMAIL = "eaglemind529@gmail.com";
 
@@ -301,9 +361,9 @@
         const isSoloCommunity = detectSoloCommunityMode();
 
         const FALLBACK_BEATS = [
-            { id: "sample-barlovento", title: "Brisa de Higuerote", producer: "Jaddy Music Records", bpm: 96, musicalKey: "Fm", license: "Promo / Demo", catalogPrice: 29.99, price: 0, previewUrl: "" },
-            { id: "sample-oro-negro", title: "Oro Negro Afrobeat", producer: "Jhoel fj", bpm: 104, musicalKey: "Cm", license: "MP3 Comunidad", catalogPrice: 35, price: 9, previewUrl: "" },
-            { id: "sample-noche-studio", title: "Noche en el Estudio", producer: "Jaddy INC", bpm: 92, musicalKey: "Gm", license: "WAV Básico", catalogPrice: 45, price: 15, previewUrl: "" }
+            { id: "sample-barlovento", title: "Brisa de Higuerote", producer: "Jaddy Music Records", bpm: 96, musicalKey: "Fm", license: "Promo / Demo", catalogPrice: 29.99, price: 0, previewUrl: "", lyricsSnippet: "[Intro] Brisa suave en la costa...\n[Coro] Hoy se escribe la historia." },
+            { id: "sample-oro-negro", title: "Oro Negro Afrobeat", producer: "Jhoel fj", bpm: 104, musicalKey: "Cm", license: "MP3 Comunidad", catalogPrice: 35, price: 9, previewUrl: "", lyricsSnippet: "[Verso 1] Ritmo firme, mente clara...\n[Hook] Brilla el estudio." },
+            { id: "sample-noche-studio", title: "Noche en el Estudio", producer: "Jaddy INC", bpm: 92, musicalKey: "Gm", license: "WAV Básico", catalogPrice: 45, price: 15, previewUrl: "", lyricsSnippet: "[Verso] Luces bajas, cabina encendida...\n[Outro] Jaddy Music Records." }
         ];
 
         let currentUser = null;
@@ -574,7 +634,8 @@
                 license: data?.license || data?.tier || (safeCommunity <= 0 ? "Gratis Comunidad" : "Precio Comunidad"),
                 catalogPrice: safeCatalog,
                 price: safeCommunity,
-                previewUrl: data?.previewUrl || data?.audioUrl || data?.url || ""
+                previewUrl: data?.previewUrl || data?.audioUrl || data?.url || "",
+                lyricsSnippet: data?.lyrics || data?.lyricsSnippet || ""
             };
         }
 
@@ -591,6 +652,128 @@
                 .replace(/>/g, "&gt;")
                 .replace(/"/g, "&quot;");
         }
+
+        function getLocalLikeCount(beatId) {
+            try {
+                const raw = localStorage.getItem(`jaddy_like_${beatId}`);
+                return raw ? Number(raw) || 0 : 0;
+            } catch (_) {
+                return 0;
+            }
+        }
+
+        window.toggleCommunityLike = async (beatId) => {
+            if (!currentUser || isBlocked() || needsArtistName()) return;
+            const current = getLocalLikeCount(beatId);
+            const next = current > 0 ? 0 : 1;
+            try {
+                localStorage.setItem(`jaddy_like_${beatId}`, String(next));
+                await setDoc(doc(db, "comunidad_posts", beatId, "likes", currentUser.uid), {
+                    uid: currentUser.uid,
+                    liked: next > 0,
+                    updatedAt: serverTimestamp()
+                }, { merge: true });
+            } catch (_) {}
+            renderBeats();
+        };
+
+        window.openCommunityCommentsModal = (beatId) => {
+            if (!currentUser || isBlocked() || needsArtistName()) return;
+            const beat = allBeats.find((item) => item.id === beatId);
+            if (!beat) return;
+            if (unsubCommunityComments) { unsubCommunityComments(); unsubCommunityComments = null; }
+
+            openModal({
+                kicker: "Comentarios de Comunidad",
+                title: beat.title,
+                bodyHtml: `
+                    <div id="communityCommentsList" class="space-y-2 max-h-56 overflow-y-auto pr-1 text-xs text-[#fff2c6]">
+                        <p class="text-[#D4AF37]/70">Cargando comentarios...</p>
+                    </div>
+                    <form id="communityCommentForm" class="space-y-2 pt-2">
+                        <textarea id="communityCommentInput" rows="2" maxlength="400" required placeholder="Escribe tu comentario..." class="w-full rounded-xl bg-black border border-[#D4AF37]/40 p-3 text-sm text-[#fff2c6] outline-none focus:border-[#D4AF37]"></textarea>
+                        <button type="submit" class="w-full min-h-[42px] rounded-xl bg-[#D4AF37] text-[#050505] text-xs font-black uppercase tracking-wider cursor-pointer">Publicar comentario</button>
+                    </form>
+                `
+            });
+
+            const listEl = document.getElementById("communityCommentsList");
+            try {
+                unsubCommunityComments = onSnapshot(collection(db, "comunidad_posts", beatId, "comentarios"), (snap) => {
+                    if (!listEl) return;
+                    const items = snap.docs.map((d) => d.data());
+                    if (items.length === 0) {
+                        listEl.innerHTML = `<p class="text-[#D4AF37]/70">Aún no hay comentarios. ¡Sé el primero!</p>`;
+                        return;
+                    }
+                    listEl.innerHTML = items.map((c) => `
+                        <div class="rounded-xl bg-black/70 border border-[#D4AF37]/20 p-2.5">
+                            <p class="font-bold text-[#f3d674]">${escapeHtml(c.author || "Artista")}</p>
+                            <p class="text-[#fff2c6] mt-0.5">${escapeHtml(c.text || "")}</p>
+                        </div>
+                    `).join("");
+                });
+            } catch (_) {}
+
+            const formEl = document.getElementById("communityCommentForm");
+            formEl?.addEventListener("submit", async (e) => {
+                e.preventDefault();
+                const input = document.getElementById("communityCommentInput");
+                const text = (input?.value || "").trim();
+                if (!text) return;
+                const author = currentArtistName || currentUser.displayName || currentUser.email || "Miembro";
+                try {
+                    await addDoc(collection(db, "comunidad_posts", beatId, "comentarios"), {
+                        uid: currentUser.uid,
+                        author,
+                        text,
+                        createdAt: serverTimestamp()
+                    });
+                    if (input) input.value = "";
+                } catch (_) {
+                    if (listEl) listEl.innerHTML += `<div class="rounded-xl bg-black/70 border border-[#D4AF37]/20 p-2.5"><p class="font-bold text-[#f3d674]">${escapeHtml(author)}</p><p class="text-[#fff2c6] mt-0.5">${escapeHtml(text)}</p></div>`;
+                    if (input) input.value = "";
+                }
+            });
+        };
+
+        window.openCommunityLyricsModal = (beatId) => {
+            if (!currentUser || isBlocked() || needsArtistName()) return;
+            const beat = allBeats.find((item) => item.id === beatId);
+            if (!beat) return;
+            const storageKey = `jaddy_lyrics_${beatId}`;
+            let savedLyrics = "";
+            try { savedLyrics = localStorage.getItem(storageKey) || ""; } catch (_) {}
+            const initialText = savedLyrics || beat.lyricsSnippet || "";
+
+            openModal({
+                kicker: "Letra de la Pista",
+                title: beat.title,
+                bodyHtml: `
+                    <textarea id="communityLyricsInput" rows="7" placeholder="Escribe o pega aquí la letra / ideas para esta pista..." class="w-full rounded-xl bg-black border border-[#D4AF37]/40 p-3 text-sm text-[#fff2c6] outline-none focus:border-[#D4AF37]">${escapeHtml(initialText)}</textarea>
+                    <p id="communityLyricsStatus" class="text-xs text-[#f3d674]"></p>
+                `,
+                actionsHtml: `
+                    <button type="button" onclick="closeCommunityModal()" class="w-full sm:w-auto min-h-[44px] px-4 py-2.5 rounded-xl border border-[#D4AF37]/35 text-xs font-bold uppercase tracking-wider text-[#f3d674] cursor-pointer">Cerrar</button>
+                    <button type="button" onclick="saveCommunityLyrics('${escapeHtml(beatId)}')" class="w-full sm:w-auto min-h-[44px] px-5 py-2.5 rounded-xl bg-[#D4AF37] text-[#050505] text-xs font-black uppercase tracking-wider cursor-pointer">Guardar letra</button>
+                `
+            });
+        };
+
+        window.saveCommunityLyrics = async (beatId) => {
+            if (!currentUser) return;
+            const lyrics = (document.getElementById("communityLyricsInput")?.value || "").trim();
+            const statusEl = document.getElementById("communityLyricsStatus");
+            try { localStorage.setItem(`jaddy_lyrics_${beatId}`, lyrics); } catch (_) {}
+            try {
+                await setDoc(doc(db, "comunidad_posts", beatId), {
+                    lyrics,
+                    updatedBy: currentUser.uid,
+                    updatedAt: serverTimestamp()
+                }, { merge: true });
+            } catch (_) {}
+            if (statusEl) statusEl.textContent = "Letra guardada.";
+        };
 
         window.setBeatFilter = (filter) => {
             activeFilter = filter;
@@ -645,6 +828,17 @@
                             <div class="flex items-center gap-2 text-[11px] font-semibold text-[#D4AF37]/85">
                                 <span class="px-2.5 py-1 rounded-lg bg-black/70 border border-[#D4AF37]/20">${escapeHtml(beat.bpm)} BPM</span>
                                 <span class="px-2.5 py-1 rounded-lg bg-black/70 border border-[#D4AF37]/20">Tono: ${escapeHtml(beat.musicalKey)}</span>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2 pt-1">
+                                <button type="button" onclick="toggleCommunityLike('${escapeHtml(beat.id)}')" class="min-h-[36px] px-3 py-1.5 rounded-xl border border-[#D4AF37]/35 bg-black/60 text-[11px] font-extrabold text-[#f3d674] hover:bg-[#D4AF37]/15 transition-colors cursor-pointer">
+                                    Me gusta (${getLocalLikeCount(beat.id)})
+                                </button>
+                                <button type="button" onclick="openCommunityCommentsModal('${escapeHtml(beat.id)}')" class="min-h-[36px] px-3 py-1.5 rounded-xl border border-[#D4AF37]/35 bg-black/60 text-[11px] font-extrabold text-[#f3d674] hover:bg-[#D4AF37]/15 transition-colors cursor-pointer">
+                                    Comentar
+                                </button>
+                                <button type="button" onclick="openCommunityLyricsModal('${escapeHtml(beat.id)}')" class="min-h-[36px] px-3 py-1.5 rounded-xl border border-[#D4AF37]/35 bg-black/60 text-[11px] font-extrabold text-[#fff2c6] hover:bg-[#D4AF37]/15 transition-colors cursor-pointer">
+                                    Letra
+                                </button>
                             </div>
                         </div>
                         <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 pt-2 border-t border-[#D4AF37]/15">
@@ -737,6 +931,7 @@
         };
 
         window.closeCommunityModal = () => {
+            if (unsubCommunityComments) { unsubCommunityComments(); unsubCommunityComments = null; }
             const modal = document.getElementById("communityModal");
             modal.classList.add("hidden");
             modal.classList.remove("flex");
