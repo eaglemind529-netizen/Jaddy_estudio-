@@ -116,8 +116,8 @@
                 </div>
 
                 <div id="artistNameField" class="space-y-1.5">
-                    <label for="authArtistName" class="block text-xs font-bold uppercase tracking-wider text-[#f3d674]">Nombre artístico</label>
-                    <input id="authArtistName" type="text" placeholder="Ej: Jking / Tu nombre artístico" class="w-full rounded-xl bg-black border border-[#D4AF37]/40 px-3.5 py-2.5 text-sm text-[#fff2c6] outline-none focus:border-[#D4AF37]">
+                    <label for="authArtistName" class="block text-xs font-bold uppercase tracking-wider text-[#f3d674]">Nombre artístico <span class="text-red-400">*</span></label>
+                    <input id="authArtistName" type="text" required placeholder="Ej: Jking / Tu nombre artístico" class="w-full rounded-xl bg-black border border-[#D4AF37]/40 px-3.5 py-2.5 text-sm text-[#fff2c6] outline-none focus:border-[#D4AF37]">
                 </div>
 
                 <div class="space-y-1.5">
@@ -149,6 +149,34 @@
 
                 <button id="authSubmitBtn" type="submit" class="w-full py-3.5 rounded-2xl bg-[#D4AF37] text-[#050505] font-black text-xs uppercase tracking-widest hover:bg-[#f3d674] transition-colors cursor-pointer">
                     Crear cuenta y entrar
+                </button>
+            </form>
+        </section>
+
+        <!-- Aviso obligatorio para usuarios antiguos sin nombre artístico -->
+        <section id="missingArtistNameModal" class="hidden gold-panel rounded-3xl p-8 space-y-6">
+            <div class="text-center space-y-2 max-w-xl mx-auto">
+                <p class="text-[11px] font-extrabold uppercase tracking-[0.25em] text-[#D4AF37]/75">
+                    Actualización Obligatoria de Perfil
+                </p>
+                <h3 class="text-2xl md:text-3xl font-black text-[#fff2c6]">
+                    Agrega tu nombre artístico para continuar
+                </h3>
+                <p class="text-sm text-[#D4AF37]/80 leading-relaxed">
+                    Para seguir usando la Comunidad de Jaddy Studio, escuchar pistas y solicitar licencias, es obligatorio registrar tu nombre artístico.
+                </p>
+            </div>
+
+            <form id="missingArtistNameForm" class="max-w-md mx-auto space-y-4">
+                <div class="space-y-1.5">
+                    <label for="missingArtistNameInput" class="block text-xs font-bold uppercase tracking-wider text-[#f3d674]">Nombre artístico <span class="text-red-400">*</span></label>
+                    <input id="missingArtistNameInput" type="text" required placeholder="Ej: Jking / Tu nombre artístico" class="w-full rounded-xl bg-black border border-[#D4AF37]/40 px-3.5 py-2.5 text-sm text-[#fff2c6] outline-none focus:border-[#D4AF37]">
+                </div>
+
+                <p id="missingArtistNameError" class="hidden text-xs font-semibold text-red-400 text-center"></p>
+
+                <button id="missingArtistNameSubmitBtn" type="submit" class="w-full py-3.5 rounded-2xl bg-[#D4AF37] text-[#050505] font-black text-xs uppercase tracking-widest hover:bg-[#f3d674] transition-colors cursor-pointer">
+                    Guardar nombre artístico y entrar
                 </button>
             </form>
         </section>
@@ -280,6 +308,8 @@
 
         let currentUser = null;
         let currentArtistStatus = "active";
+        let currentArtistName = "";
+        let artistProfileLoaded = false;
         let authMode = "register";
         let unsubArtistProfile = null;
         let unsubBeats = [];
@@ -332,6 +362,7 @@
             const tabRegister = document.getElementById("tabRegister");
             const tabLogin = document.getElementById("tabLogin");
             const nameField = document.getElementById("artistNameField");
+            const nameInput = document.getElementById("authArtistName");
             const submitBtn = document.getElementById("authSubmitBtn");
             const errEl = document.getElementById("authErrorMsg");
 
@@ -341,11 +372,13 @@
                 tabRegister.className = "flex-1 py-2 rounded-lg text-xs font-black uppercase tracking-wider bg-[#D4AF37] text-[#050505] cursor-pointer";
                 tabLogin.className = "flex-1 py-2 rounded-lg text-xs font-bold uppercase tracking-wider text-[#f3d674] cursor-pointer";
                 nameField.classList.remove("hidden");
+                if (nameInput) nameInput.setAttribute("required", "required");
                 submitBtn.textContent = "Crear cuenta y entrar";
             } else {
                 tabLogin.className = "flex-1 py-2 rounded-lg text-xs font-black uppercase tracking-wider bg-[#D4AF37] text-[#050505] cursor-pointer";
                 tabRegister.className = "flex-1 py-2 rounded-lg text-xs font-bold uppercase tracking-wider text-[#f3d674] cursor-pointer";
                 nameField.classList.add("hidden");
+                if (nameInput) nameInput.removeAttribute("required");
                 submitBtn.textContent = "Iniciar sesión";
             }
         };
@@ -359,17 +392,23 @@
             const submitBtn = document.getElementById("authSubmitBtn");
 
             errEl.classList.add("hidden");
+
+            if (authMode === "register" && !artistName) {
+                errEl.textContent = "El nombre artístico es obligatorio para registrarte.";
+                errEl.classList.remove("hidden");
+                document.getElementById("authArtistName").focus();
+                return;
+            }
+
             submitBtn.disabled = true;
 
             try {
                 if (authMode === "register") {
                     const cred = await createUserWithEmailAndPassword(auth, email, password);
-                    if (artistName) {
-                        await updateProfile(cred.user, { displayName: artistName }).catch(() => {});
-                    }
+                    await updateProfile(cred.user, { displayName: artistName }).catch(() => {});
                     await setDoc(doc(db, "artists", cred.user.uid), {
                         email,
-                        artistName: artistName || email.split("@")[0],
+                        artistName,
                         status: "active",
                         source: "comunidad_aislada",
                         createdAt: serverTimestamp()
@@ -386,12 +425,50 @@
             }
         });
 
+        document.getElementById("missingArtistNameForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            if (!currentUser) return;
+            const inputEl = document.getElementById("missingArtistNameInput");
+            const errEl = document.getElementById("missingArtistNameError");
+            const submitBtn = document.getElementById("missingArtistNameSubmitBtn");
+            const newArtistName = (inputEl?.value || "").trim();
+
+            errEl.classList.add("hidden");
+            if (!newArtistName) {
+                errEl.textContent = "El nombre artístico es obligatorio para continuar.";
+                errEl.classList.remove("hidden");
+                inputEl?.focus();
+                return;
+            }
+
+            submitBtn.disabled = true;
+            try {
+                await updateProfile(currentUser, { displayName: newArtistName }).catch(() => {});
+                await setDoc(doc(db, "artists", currentUser.uid), {
+                    artistName: newArtistName,
+                    updatedAt: serverTimestamp()
+                }, { merge: true });
+                currentArtistName = newArtistName;
+                artistProfileLoaded = true;
+                syncAccessGate();
+            } catch (err) {
+                errEl.textContent = err?.message || "No se pudo guardar tu nombre artístico.";
+                errEl.classList.remove("hidden");
+            } finally {
+                submitBtn.disabled = false;
+            }
+        });
+
         window.signOutCommunity = async () => {
             try { await signOut(auth); } catch (_) {}
         };
 
         function isBlocked() {
             return Boolean(currentUser) && currentArtistStatus === "blocked";
+        }
+
+        function needsArtistName() {
+            return Boolean(currentUser) && !isBlocked() && artistProfileLoaded && !currentArtistName.trim();
         }
 
         function getCommunityInviteUrl() {
@@ -405,6 +482,7 @@
         function syncAccessGate() {
             applyIsolatedChrome();
             const authGate = document.getElementById("authGateSection");
+            const missingNameModal = document.getElementById("missingArtistNameModal");
             const blockedGate = document.getElementById("blockedGateSection");
             const catalogSection = document.getElementById("catalogo-comunidad");
             const memberBadge = document.getElementById("memberBadge");
@@ -415,6 +493,7 @@
                 audioPlayer.pause();
                 playingBeatId = null;
                 authGate.classList.remove("hidden");
+                missingNameModal.classList.add("hidden");
                 blockedGate.classList.add("hidden");
                 catalogSection.classList.add("hidden");
                 memberBadge.classList.add("hidden");
@@ -430,19 +509,35 @@
             if (isBlocked()) {
                 audioPlayer.pause();
                 playingBeatId = null;
+                missingNameModal.classList.add("hidden");
                 blockedGate.classList.remove("hidden");
                 catalogSection.classList.add("hidden");
                 window.closeCommunityModal();
-                memberBadge.textContent = `${currentUser.displayName || currentUser.email || "Miembro"} • BLOQUEADO`;
+                memberBadge.textContent = `${currentArtistName || currentUser.displayName || currentUser.email || "Miembro"} • BLOQUEADO`;
                 memberBadge.classList.remove("hidden");
                 if (statusEl) statusEl.textContent = "Acceso bloqueado desde el panel de control.";
                 renderBeats();
                 return;
             }
 
+            if (needsArtistName()) {
+                audioPlayer.pause();
+                playingBeatId = null;
+                blockedGate.classList.add("hidden");
+                missingNameModal.classList.remove("hidden");
+                catalogSection.classList.add("hidden");
+                window.closeCommunityModal();
+                memberBadge.textContent = `${currentUser.email || "Miembro"} • PENDIENTE`;
+                memberBadge.classList.remove("hidden");
+                if (statusEl) statusEl.textContent = "Completa tu nombre artístico para acceder al catálogo.";
+                renderBeats();
+                return;
+            }
+
+            missingNameModal.classList.add("hidden");
             blockedGate.classList.add("hidden");
             catalogSection.classList.remove("hidden");
-            memberBadge.textContent = currentUser.displayName || currentUser.email || "Miembro";
+            memberBadge.textContent = currentArtistName || currentUser.displayName || currentUser.email || "Miembro";
             memberBadge.classList.remove("hidden");
             renderBeats();
         }
@@ -507,7 +602,7 @@
 
         function renderBeats() {
             const grid = document.getElementById("beatsGrid");
-            if (!currentUser || isBlocked()) {
+            if (!currentUser || isBlocked() || needsArtistName()) {
                 grid.innerHTML = "";
                 return;
             }
@@ -580,7 +675,7 @@
         }
 
         window.toggleBeatPreview = (beatId) => {
-            if (!currentUser || isBlocked()) return;
+            if (!currentUser || isBlocked() || needsArtistName()) return;
             const beat = allBeats.find((item) => item.id === beatId);
             if (!beat) return;
             if (playingBeatId === beatId) {
@@ -663,7 +758,7 @@
         };
 
         window.openClaimModal = (beatId) => {
-            if (!currentUser || isBlocked()) return;
+            if (!currentUser || isBlocked() || needsArtistName()) return;
             const beat = allBeats.find((item) => item.id === beatId);
             if (!beat) return;
             const priceText = beat.price <= 0 ? "Gratis ($0)" : `$${beat.price.toFixed(2)} USD (Comunidad)`;
@@ -675,7 +770,7 @@
                     <p><strong>Especificaciones:</strong> ${escapeHtml(beat.bpm)} BPM &bull; Tono ${escapeHtml(beat.musicalKey)} &bull; ${escapeHtml(beat.producer)}</p>
                     <div class="space-y-2 pt-2">
                         <label class="block text-xs font-bold uppercase tracking-wider text-[#f3d674]">Tu nombre artístico o correo</label>
-                        <input id="claimArtistInput" type="text" value="${escapeHtml(currentUser.displayName || currentUser.email || "")}" class="w-full rounded-xl bg-black border border-[#D4AF37]/40 px-3.5 py-2.5 text-sm text-[#fff2c6] outline-none focus:border-[#D4AF37]">
+                        <input id="claimArtistInput" type="text" value="${escapeHtml(currentArtistName || currentUser.displayName || currentUser.email || "")}" class="w-full rounded-xl bg-black border border-[#D4AF37]/40 px-3.5 py-2.5 text-sm text-[#fff2c6] outline-none focus:border-[#D4AF37]">
                     </div>
                     <p id="claimStatusMsg" class="text-xs text-[#f3d674]"></p>
                 `,
@@ -687,9 +782,9 @@
         };
 
         window.submitBeatClaim = async (beatId) => {
-            if (!currentUser || isBlocked()) return;
+            if (!currentUser || isBlocked() || needsArtistName()) return;
             const beat = allBeats.find((item) => item.id === beatId);
-            const requester = document.getElementById("claimArtistInput")?.value.trim() || currentUser.email || "Miembro Comunidad";
+            const requester = document.getElementById("claimArtistInput")?.value.trim() || currentArtistName || currentUser.email || "Miembro Comunidad";
             const statusEl = document.getElementById("claimStatusMsg");
             const isFree = (beat?.price ?? 0) <= 0;
             const priceSummary = isFree ? "GRATIS ($0)" : `$${Number(beat?.price ?? 0).toFixed(2)} USD (Catálogo normal: $${Number(beat?.catalogPrice ?? 0).toFixed(2)} USD)`;
@@ -734,14 +829,14 @@
                         }
                     });
                     rebuildBeatsList();
-                    if (statusEl && currentUser && !isBlocked()) {
+                    if (statusEl && currentUser && !isBlocked() && !needsArtistName()) {
                         statusEl.textContent = beatsMap.size > 0
                             ? `Sincronizado (${beatsMap.size} pista(s) enviadas desde Marketplace Admin).`
                             : "Mostrando selección de muestra (sin pistas marcadas para Comunidad aún).";
                     }
                 },
                 () => {
-                    if (statusEl && currentUser && !isBlocked() && beatsMap.size === 0) {
+                    if (statusEl && currentUser && !isBlocked() && !needsArtistName() && beatsMap.size === 0) {
                         statusEl.textContent = "Modo sin conexión: mostrando selección de muestra de Comunidad.";
                     }
                 }
@@ -751,6 +846,8 @@
         onAuthStateChanged(auth, (user) => {
             currentUser = user;
             currentArtistStatus = "active";
+            currentArtistName = "";
+            artistProfileLoaded = false;
 
             if (unsubArtistProfile) { unsubArtistProfile(); unsubArtistProfile = null; }
             unsubBeats.forEach((fn) => fn());
@@ -765,11 +862,16 @@
             unsubArtistProfile = onSnapshot(
                 doc(db, "artists", user.uid),
                 (snap) => {
-                    currentArtistStatus = snap.exists() ? (snap.data()?.status || "active") : "active";
+                    const data = snap.exists() ? (snap.data() || {}) : {};
+                    currentArtistStatus = data.status || "active";
+                    currentArtistName = typeof data.artistName === "string" ? data.artistName.trim() : "";
+                    artistProfileLoaded = true;
                     syncAccessGate();
                 },
                 () => {
                     currentArtistStatus = "active";
+                    currentArtistName = "";
+                    artistProfileLoaded = true;
                     syncAccessGate();
                 }
             );
