@@ -12,9 +12,7 @@
             --gold-metallic: #D4AF37;
             --gold-dim: rgba(212, 175, 55, 0.25);
         }
-        html {
-            scroll-behavior: smooth;
-        }
+        html { scroll-behavior: smooth; }
         body {
             font-family: 'Inter', sans-serif;
             background-color: var(--bg-obsidian);
@@ -45,7 +43,7 @@
 <body class="bg-[#050505] text-[#D4AF37] min-h-screen flex flex-col">
     <header class="w-full bg-[#090805]/95 backdrop-blur border-b border-[#D4AF37]/25 px-6 py-4 sticky top-0 z-30">
         <div class="max-w-7xl mx-auto flex items-center justify-between gap-4">
-            <a href="index.html" class="text-sm font-bold text-[#D4AF37] hover:text-[#f3d674] transition-colors shrink-0">
+            <a id="homeNavLink" href="index.html" aria-hidden="true" class="hidden text-sm font-bold text-[#D4AF37] hover:text-[#f3d674] transition-colors shrink-0">
                 &larr; Home
             </a>
             <h1 class="text-lg font-extrabold tracking-tight text-[#D4AF37]">
@@ -53,6 +51,9 @@
             </h1>
             <div class="flex items-center gap-3 shrink-0">
                 <span id="memberBadge" class="hidden sm:inline-flex items-center px-3 py-1 rounded-full border border-[#D4AF37]/35 bg-[#D4AF37]/10 text-[11px] font-bold text-[#fff2c6]"></span>
+                <button id="signOutBtn" type="button" onclick="signOutCommunity()" class="hidden text-xs font-bold uppercase tracking-wider px-3 py-1.5 rounded-full border border-[#D4AF37]/35 text-[#f3d674] hover:bg-[#D4AF37]/15 transition-colors cursor-pointer">
+                    Salir
+                </button>
                 <a href="#catalogo-comunidad" class="text-xs font-bold uppercase tracking-wider px-3 py-1.5 rounded-full border border-[#D4AF37]/35 text-[#f3d674] hover:bg-[#D4AF37]/15 transition-colors">
                     Pistas
                 </a>
@@ -61,7 +62,6 @@
     </header>
 
     <main class="flex-1 max-w-7xl w-full mx-auto px-6 py-10 space-y-10">
-        <!-- Acceso destacado: Instrumentales gratis o a bajo costo -->
         <section class="gold-panel rounded-3xl p-7 md:p-10 relative overflow-hidden">
             <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8">
                 <div class="space-y-4 max-w-2xl">
@@ -91,28 +91,69 @@
             <p id="shareStatusMsg" class="hidden mt-4 text-xs font-semibold text-[#fff2c6]"></p>
         </section>
 
-        <!-- Aviso de registro obligatorio para miembros no autenticados -->
-        <section id="authGateSection" class="hidden gold-panel rounded-3xl p-8 text-center space-y-5">
-            <p class="text-[11px] font-extrabold uppercase tracking-[0.25em] text-[#D4AF37]/75">
-                Acceso Reservado a Miembros
-            </p>
-            <h3 class="text-2xl md:text-3xl font-black text-[#fff2c6]">
-                Regístrate en Jaddy Studio para acceder a la Comunidad
-            </h3>
-            <p class="text-sm text-[#D4AF37]/80 max-w-xl mx-auto leading-relaxed">
-                Para escuchar las pistas, comparar precios de comunidad y solicitar licencias, debes crear tu cuenta o iniciar sesión desde el inicio.
-            </p>
-            <div class="flex flex-wrap items-center justify-center gap-3 pt-1">
-                <a href="index.html?redirect=comunidad.html#register" class="px-6 py-3.5 rounded-2xl bg-[#D4AF37] text-[#050505] font-black text-xs uppercase tracking-widest hover:bg-[#f3d674] transition-colors">
-                    Registrarse en Home
-                </a>
-                <a href="index.html?redirect=comunidad.html" class="px-6 py-3.5 rounded-2xl border border-[#D4AF37]/45 bg-black/50 text-[#f3d674] font-bold text-xs uppercase tracking-widest hover:bg-[#D4AF37]/15 transition-colors">
-                    Iniciar sesión
-                </a>
+        <!-- Registro / Acceso obligatorio -->
+        <section id="authGateSection" class="hidden gold-panel rounded-3xl p-8 space-y-6">
+            <div class="text-center space-y-2 max-w-xl mx-auto">
+                <p class="text-[11px] font-extrabold uppercase tracking-[0.25em] text-[#D4AF37]/75">
+                    Acceso Reservado a Miembros
+                </p>
+                <h3 class="text-2xl md:text-3xl font-black text-[#fff2c6]">
+                    Regístrate o inicia sesión en Comunidad
+                </h3>
+                <p class="text-sm text-[#D4AF37]/80 leading-relaxed">
+                    Para escuchar las pistas, comparar precios de comunidad y solicitar licencias, completa tu cuenta aquí mismo.
+                </p>
             </div>
+
+            <form id="communityAuthForm" class="max-w-md mx-auto space-y-4">
+                <div class="flex rounded-xl bg-black/70 border border-[#D4AF37]/30 p-1">
+                    <button id="tabRegister" type="button" onclick="switchAuthMode('register')" class="flex-1 py-2 rounded-lg text-xs font-black uppercase tracking-wider bg-[#D4AF37] text-[#050505] cursor-pointer">
+                        Registrarse
+                    </button>
+                    <button id="tabLogin" type="button" onclick="switchAuthMode('login')" class="flex-1 py-2 rounded-lg text-xs font-bold uppercase tracking-wider text-[#f3d674] cursor-pointer">
+                        Iniciar sesión
+                    </button>
+                </div>
+
+                <div id="artistNameField" class="space-y-1.5">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-[#f3d674]">Nombre artístico</label>
+                    <input id="authArtistName" type="text" placeholder="Ej: Jking / Tu nombre artístico" class="w-full rounded-xl bg-black border border-[#D4AF37]/40 px-3.5 py-2.5 text-sm text-[#fff2c6] outline-none focus:border-[#D4AF37]">
+                </div>
+
+                <div class="space-y-1.5">
+                    <label for="authEmail" class="block text-xs font-bold uppercase tracking-wider text-[#f3d674]">Correo electrónico</label>
+                    <input id="authEmail" type="email" required autocomplete="email" placeholder="artista@correo.com" class="w-full rounded-xl bg-black border border-[#D4AF37]/40 px-3.5 py-2.5 text-sm text-[#fff2c6] outline-none focus:border-[#D4AF37]">
+                </div>
+
+                <div class="space-y-1.5">
+                    <label for="authPassword" class="block text-xs font-bold uppercase tracking-wider text-[#f3d674]">Contraseña</label>
+                    <div class="relative">
+                        <input id="authPassword" type="password" required minlength="6" autocomplete="current-password" placeholder="Mínimo 6 caracteres" class="w-full rounded-xl bg-black border border-[#D4AF37]/40 pl-3.5 pr-11 py-2.5 text-sm text-[#fff2c6] outline-none focus:border-[#D4AF37]">
+                        <button id="togglePasswordBtn" type="button" onclick="togglePasswordVisibility()" aria-label="Mostrar contraseña" aria-pressed="false" class="absolute inset-y-0 right-0 flex items-center px-3.5 text-[#D4AF37]/75 hover:text-[#fff2c6] transition-colors cursor-pointer">
+                            <!-- Icono ojo abierto (mostrar) -->
+                            <svg id="eyeIconShow" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.477 0 8.268 2.943 9.542 7-1.274 4.057-5.065 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                            </svg>
+                            <!-- Icono ojo tachado (ocultar) -->
+                            <svg id="eyeIconHide" xmlns="http://www.w3.org/2000/svg" class="hidden h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 3l18 18" />
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M10.584 10.587a2 2 0 102.828 2.83" />
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9.88 5.09A9.953 9.953 0 0112 5c4.477 0 8.268 2.943 9.542 7a9.97 9.97 0 01-4.132 5.411M6.228 6.228A9.969 9.969 0 002.458 12c1.274 4.057 5.065 7 9.542 7a9.956 9.956 0 005.772-1.829" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <p id="authErrorMsg" class="hidden text-xs font-semibold text-red-400 text-center"></p>
+
+                <button id="authSubmitBtn" type="submit" class="w-full py-3.5 rounded-2xl bg-[#D4AF37] text-[#050505] font-black text-xs uppercase tracking-widest hover:bg-[#f3d674] transition-colors cursor-pointer">
+                    Crear cuenta y entrar
+                </button>
+            </form>
         </section>
 
-        <!-- Bloqueo en vivo controlado desde el panel de control (status === "blocked") -->
+        <!-- Bloqueo en vivo -->
         <section id="blockedGateSection" class="hidden gold-panel rounded-3xl p-8 text-center space-y-5 border-red-500/50">
             <p class="text-[11px] font-extrabold uppercase tracking-[0.25em] text-red-400">
                 Acceso Suspendido &bull; Panel de Control
@@ -125,7 +166,7 @@
             </p>
         </section>
 
-        <!-- Catálogo direccionado desde el marketplace -->
+        <!-- Catálogo -->
         <section id="catalogo-comunidad" class="space-y-6">
             <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#D4AF37]/20 pb-5">
                 <div>
@@ -140,7 +181,6 @@
                     </p>
                 </div>
 
-                <!-- Filtros -->
                 <div class="flex flex-wrap gap-2" role="group" aria-label="Filtrar instrumentales">
                     <button type="button" data-filter="all" aria-pressed="true" onclick="setBeatFilter('all')" class="filter-btn px-4 py-2 rounded-xl border border-[#D4AF37]/35 text-xs font-extrabold uppercase tracking-wider transition-colors cursor-pointer">
                         Todas
@@ -158,7 +198,6 @@
         </section>
     </main>
 
-    <!-- Modal de reclamo / licencia / reglas -->
     <div id="communityModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-4">
         <div class="w-full max-w-lg rounded-3xl bg-[#0b0a07] border border-[#D4AF37]/45 p-6 md:p-8 space-y-5 shadow-2xl">
             <div class="flex items-start justify-between gap-4">
@@ -181,8 +220,25 @@
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
-        import { getAuth, onAuthStateChanged, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
-        import { getFirestore, collection, doc, onSnapshot, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+        import {
+            getAuth,
+            onAuthStateChanged,
+            setPersistence,
+            browserLocalPersistence,
+            createUserWithEmailAndPassword,
+            signInWithEmailAndPassword,
+            signOut,
+            updateProfile
+        } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+        import {
+            getFirestore,
+            collection,
+            doc,
+            setDoc,
+            onSnapshot,
+            addDoc,
+            serverTimestamp
+        } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyDIaAvpJZrJjQUKsh6KGD7gALJNskto8A8",
@@ -196,67 +252,164 @@
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
         const db = getFirestore(app);
-
         setPersistence(auth, browserLocalPersistence).catch(() => {});
 
-        const FALLBACK_BEATS = [
-            {
-                id: "sample-barlovento",
-                title: "Brisa de Higuerote",
-                producer: "Jaddy Music Records",
-                bpm: 96,
-                musicalKey: "Fm",
-                license: "Promo / Demo",
-                catalogPrice: 29.99,
-                price: 0,
-                previewUrl: ""
-            },
-            {
-                id: "sample-oro-negro",
-                title: "Oro Negro Afrobeat",
-                producer: "Jhoel fj",
-                bpm: 104,
-                musicalKey: "Cm",
-                license: "MP3 Comunidad",
-                catalogPrice: 35,
-                price: 9,
-                previewUrl: ""
-            },
-            {
-                id: "sample-noche-studio",
-                title: "Noche en el Estudio",
-                producer: "Jaddy INC",
-                bpm: 92,
-                musicalKey: "Gm",
-                license: "WAV Básico",
-                catalogPrice: 45,
-                price: 15,
-                previewUrl: ""
+        const SOLO_COMUNIDAD_KEY = "jaddy_solo_comunidad";
+        const ADMIN_EMAIL = "eaglemind529@gmail.com";
+
+        function detectSoloCommunityMode() {
+            const params = new URLSearchParams(window.location.search);
+            const flag = params.get("vista") === "comunidad" || params.get("solo") === "comunidad" || window.location.hash === "#comunidad";
+            if (flag) {
+                try { sessionStorage.setItem(SOLO_COMUNIDAD_KEY, "1"); } catch (_) {}
+                return true;
             }
+            try {
+                if (sessionStorage.getItem(SOLO_COMUNIDAD_KEY) === "1") return true;
+            } catch (_) {}
+            return false;
+        }
+
+        const isSoloCommunity = detectSoloCommunityMode();
+
+        const FALLBACK_BEATS = [
+            { id: "sample-barlovento", title: "Brisa de Higuerote", producer: "Jaddy Music Records", bpm: 96, musicalKey: "Fm", license: "Promo / Demo", catalogPrice: 29.99, price: 0, previewUrl: "" },
+            { id: "sample-oro-negro", title: "Oro Negro Afrobeat", producer: "Jhoel fj", bpm: 104, musicalKey: "Cm", license: "MP3 Comunidad", catalogPrice: 35, price: 9, previewUrl: "" },
+            { id: "sample-noche-studio", title: "Noche en el Estudio", producer: "Jaddy INC", bpm: 92, musicalKey: "Gm", license: "WAV Básico", catalogPrice: 45, price: 15, previewUrl: "" }
         ];
 
         let currentUser = null;
         let currentArtistStatus = "active";
+        let authMode = "register";
         let unsubArtistProfile = null;
+        let unsubBeats = [];
         let allBeats = [...FALLBACK_BEATS];
         let activeFilter = "all";
         let playingBeatId = null;
-        let listenersAttached = false;
 
         const audioPlayer = document.getElementById("communityAudioPlayer");
         const beatsMap = new Map();
+
+        function isAdminUser() {
+            return Boolean(currentUser?.email) && currentUser.email.toLowerCase() === ADMIN_EMAIL;
+        }
+
+        function applyIsolatedChrome() {
+            const homeLink = document.getElementById("homeNavLink");
+            if (!homeLink) return;
+            const canShowHome = isAdminUser() && !isSoloCommunity;
+            if (canShowHome) {
+                homeLink.classList.remove("hidden");
+                homeLink.removeAttribute("aria-hidden");
+            } else {
+                homeLink.classList.add("hidden");
+                homeLink.setAttribute("aria-hidden", "true");
+            }
+        }
+
+        function setPasswordVisibility(show) {
+            const passwordInput = document.getElementById("authPassword");
+            const toggleBtn = document.getElementById("togglePasswordBtn");
+            const showIcon = document.getElementById("eyeIconShow");
+            const hideIcon = document.getElementById("eyeIconHide");
+            if (!passwordInput || !toggleBtn || !showIcon || !hideIcon) return;
+
+            passwordInput.type = show ? "text" : "password";
+            toggleBtn.setAttribute("aria-pressed", String(show));
+            toggleBtn.setAttribute("aria-label", show ? "Ocultar contraseña" : "Mostrar contraseña");
+            showIcon.classList.toggle("hidden", show);
+            hideIcon.classList.toggle("hidden", !show);
+        }
+
+        window.togglePasswordVisibility = () => {
+            const passwordInput = document.getElementById("authPassword");
+            if (!passwordInput) return;
+            setPasswordVisibility(passwordInput.type === "password");
+        };
+
+        window.switchAuthMode = (mode) => {
+            authMode = mode === "login" ? "login" : "register";
+            const tabRegister = document.getElementById("tabRegister");
+            const tabLogin = document.getElementById("tabLogin");
+            const nameField = document.getElementById("artistNameField");
+            const submitBtn = document.getElementById("authSubmitBtn");
+            const errEl = document.getElementById("authErrorMsg");
+
+            if (errEl) errEl.classList.add("hidden");
+            setPasswordVisibility(false);
+            if (authMode === "register") {
+                tabRegister.className = "flex-1 py-2 rounded-lg text-xs font-black uppercase tracking-wider bg-[#D4AF37] text-[#050505] cursor-pointer";
+                tabLogin.className = "flex-1 py-2 rounded-lg text-xs font-bold uppercase tracking-wider text-[#f3d674] cursor-pointer";
+                nameField.classList.remove("hidden");
+                submitBtn.textContent = "Crear cuenta y entrar";
+            } else {
+                tabLogin.className = "flex-1 py-2 rounded-lg text-xs font-black uppercase tracking-wider bg-[#D4AF37] text-[#050505] cursor-pointer";
+                tabRegister.className = "flex-1 py-2 rounded-lg text-xs font-bold uppercase tracking-wider text-[#f3d674] cursor-pointer";
+                nameField.classList.add("hidden");
+                submitBtn.textContent = "Iniciar sesión";
+            }
+        };
+
+        document.getElementById("communityAuthForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const email = document.getElementById("authEmail").value.trim();
+            const password = document.getElementById("authPassword").value;
+            const artistName = document.getElementById("authArtistName").value.trim();
+            const errEl = document.getElementById("authErrorMsg");
+            const submitBtn = document.getElementById("authSubmitBtn");
+
+            errEl.classList.add("hidden");
+            submitBtn.disabled = true;
+
+            try {
+                if (authMode === "register") {
+                    const cred = await createUserWithEmailAndPassword(auth, email, password);
+                    if (artistName) {
+                        await updateProfile(cred.user, { displayName: artistName }).catch(() => {});
+                    }
+                    await setDoc(doc(db, "artists", cred.user.uid), {
+                        email,
+                        artistName: artistName || email.split("@")[0],
+                        status: "active",
+                        source: "comunidad_aislada",
+                        createdAt: serverTimestamp()
+                    }, { merge: true });
+                } else {
+                    await signInWithEmailAndPassword(auth, email, password);
+                }
+            } catch (err) {
+                errEl.textContent = err?.message || "No se pudo completar el acceso.";
+                errEl.classList.remove("hidden");
+            } finally {
+                setPasswordVisibility(false);
+                submitBtn.disabled = false;
+            }
+        });
+
+        window.signOutCommunity = async () => {
+            try { await signOut(auth); } catch (_) {}
+        };
 
         function isBlocked() {
             return Boolean(currentUser) && currentArtistStatus === "blocked";
         }
 
+        function getCommunityInviteUrl() {
+            const origin = window.location.origin && window.location.origin !== "null" ? window.location.origin : "";
+            const basePath = window.location.pathname.replace(/[^/]*$/, "");
+            const fileName = window.location.pathname.split("/").pop() || "comunidad.html";
+            const base = origin ? `${origin}${basePath}${fileName}` : fileName;
+            return `${base}?vista=comunidad`;
+        }
+
         function syncAccessGate() {
+            applyIsolatedChrome();
             const authGate = document.getElementById("authGateSection");
             const blockedGate = document.getElementById("blockedGateSection");
             const catalogSection = document.getElementById("catalogo-comunidad");
             const memberBadge = document.getElementById("memberBadge");
+            const signOutBtn = document.getElementById("signOutBtn");
             const statusEl = document.getElementById("syncStatusText");
-            const inviteUrl = getCommunityInviteUrl();
 
             if (!currentUser) {
                 audioPlayer.pause();
@@ -265,14 +418,14 @@
                 blockedGate.classList.add("hidden");
                 catalogSection.classList.add("hidden");
                 memberBadge.classList.add("hidden");
-                if (statusEl) statusEl.textContent = "Debes registrarte o iniciar sesión en Home para ver el catálogo.";
-                const registerLink = authGate.querySelector('a[href^="index.html"]');
-                if (registerLink) registerLink.setAttribute("href", inviteUrl);
+                signOutBtn.classList.add("hidden");
+                if (statusEl) statusEl.textContent = "Regístrate o inicia sesión para ver el catálogo de Comunidad.";
                 renderBeats();
                 return;
             }
 
             authGate.classList.add("hidden");
+            signOutBtn.classList.remove("hidden");
 
             if (isBlocked()) {
                 audioPlayer.pause();
@@ -280,7 +433,7 @@
                 blockedGate.classList.remove("hidden");
                 catalogSection.classList.add("hidden");
                 window.closeCommunityModal();
-                memberBadge.textContent = `${currentUser.email || "Miembro"} • BLOQUEADO`;
+                memberBadge.textContent = `${currentUser.displayName || currentUser.email || "Miembro"} • BLOQUEADO`;
                 memberBadge.classList.remove("hidden");
                 if (statusEl) statusEl.textContent = "Acceso bloqueado desde el panel de control.";
                 renderBeats();
@@ -289,7 +442,7 @@
 
             blockedGate.classList.add("hidden");
             catalogSection.classList.remove("hidden");
-            memberBadge.textContent = currentUser.email || "Miembro";
+            memberBadge.textContent = currentUser.displayName || currentUser.email || "Miembro";
             memberBadge.classList.remove("hidden");
             renderBeats();
         }
@@ -366,11 +519,7 @@
             });
 
             if (filtered.length === 0) {
-                grid.innerHTML = `
-                    <div class="col-span-full rounded-2xl border border-[#D4AF37]/25 bg-[#0b0a07] p-8 text-center text-sm text-[#D4AF37]/75">
-                        No hay instrumentales en esta categoría por ahora.
-                    </div>
-                `;
+                grid.innerHTML = `<div class="col-span-full rounded-2xl border border-[#D4AF37]/25 bg-[#0b0a07] p-8 text-center text-sm text-[#D4AF37]/75">No hay instrumentales en esta categoría por ahora.</div>`;
                 return;
             }
 
@@ -383,24 +532,15 @@
                     : "bg-[#D4AF37]/15 text-[#f3d674] border-[#D4AF37]/45";
 
                 const comparisonHtml = beat.catalogPrice > beat.price
-                    ? `<p class="text-[11px] text-[#D4AF37]/70 mt-1">
-                        Catálogo normal: <span class="line-through text-[#D4AF37]/50">$${beat.catalogPrice.toFixed(2)}</span>
-                        &bull; <span class="text-[#fff2c6] font-bold">Tu precio comunidad: ${isFree ? "GRATIS" : `$${beat.price.toFixed(2)}`}</span>
-                       </p>`
-                    : `<p class="text-[11px] text-[#D4AF37]/70 mt-1">
-                        Catálogo: $${beat.catalogPrice.toFixed(2)} &bull; Comunidad: ${isFree ? "GRATIS" : `$${beat.price.toFixed(2)}`}
-                       </p>`;
+                    ? `<p class="text-[11px] text-[#D4AF37]/70 mt-1">Catálogo normal: <span class="line-through text-[#D4AF37]/50">$${beat.catalogPrice.toFixed(2)}</span> &bull; <span class="text-[#fff2c6] font-bold">Tu precio comunidad: ${isFree ? "GRATIS" : `$${beat.price.toFixed(2)}`}</span></p>`
+                    : `<p class="text-[11px] text-[#D4AF37]/70 mt-1">Catálogo: $${beat.catalogPrice.toFixed(2)} &bull; Comunidad: ${isFree ? "GRATIS" : `$${beat.price.toFixed(2)}`}</p>`;
 
                 return `
                     <article class="beat-card rounded-2xl p-5 flex flex-col justify-between gap-5">
                         <div class="space-y-3">
                             <div class="flex items-center justify-between gap-2">
-                                <span class="text-[10px] font-black uppercase tracking-widest px-2.5 py-1 rounded-full border ${badgeClasses}">
-                                    ${escapeHtml(priceLabel)}
-                                </span>
-                                <span class="text-[10px] font-bold uppercase tracking-wider text-[#D4AF37]/70">
-                                    ${escapeHtml(beat.license)}
-                                </span>
+                                <span class="text-[10px] font-black uppercase tracking-widest px-2.5 py-1 rounded-full border ${badgeClasses}">${escapeHtml(priceLabel)}</span>
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-[#D4AF37]/70">${escapeHtml(beat.license)}</span>
                             </div>
                             <div>
                                 <h4 class="text-lg font-extrabold text-[#fff2c6] leading-snug">${escapeHtml(beat.title)}</h4>
@@ -412,14 +552,9 @@
                                 <span class="px-2.5 py-1 rounded-lg bg-black/70 border border-[#D4AF37]/20">Tono: ${escapeHtml(beat.musicalKey)}</span>
                             </div>
                         </div>
-
                         <div class="flex items-center gap-2.5 pt-2 border-t border-[#D4AF37]/15">
-                            <button type="button" onclick="toggleBeatPreview('${escapeHtml(beat.id)}')" class="flex-1 py-2.5 px-3 rounded-xl border border-[#D4AF37]/40 bg-black/60 text-xs font-extrabold uppercase tracking-wider text-[#f3d674] hover:bg-[#D4AF37]/15 transition-colors cursor-pointer">
-                                ${isPlaying ? "Pausar audio" : "Vista previa"}
-                            </button>
-                            <button type="button" onclick="openClaimModal('${escapeHtml(beat.id)}')" class="flex-1 py-2.5 px-3 rounded-xl bg-[#D4AF37] text-[#050505] text-xs font-black uppercase tracking-wider hover:bg-[#f3d674] transition-colors cursor-pointer">
-                                ${isFree ? "Solicitar pista" : "Obtener licencia"}
-                            </button>
+                            <button type="button" onclick="toggleBeatPreview('${escapeHtml(beat.id)}')" class="flex-1 py-2.5 px-3 rounded-xl border border-[#D4AF37]/40 bg-black/60 text-xs font-extrabold uppercase tracking-wider text-[#f3d674] hover:bg-[#D4AF37]/15 transition-colors cursor-pointer">${isPlaying ? "Pausar audio" : "Vista previa"}</button>
+                            <button type="button" onclick="openClaimModal('${escapeHtml(beat.id)}')" class="flex-1 py-2.5 px-3 rounded-xl bg-[#D4AF37] text-[#050505] text-xs font-black uppercase tracking-wider hover:bg-[#f3d674] transition-colors cursor-pointer">${isFree ? "Solicitar pista" : "Obtener licencia"}</button>
                         </div>
                     </article>
                 `;
@@ -448,31 +583,21 @@
             if (!currentUser || isBlocked()) return;
             const beat = allBeats.find((item) => item.id === beatId);
             if (!beat) return;
-
             if (playingBeatId === beatId) {
                 audioPlayer.pause();
                 playingBeatId = null;
                 renderBeats();
                 return;
             }
-
             playingBeatId = beatId;
             if (beat.previewUrl) {
                 audioPlayer.src = beat.previewUrl;
                 audioPlayer.play().catch(() => playToneFallback());
-                audioPlayer.onended = () => {
-                    playingBeatId = null;
-                    renderBeats();
-                };
+                audioPlayer.onended = () => { playingBeatId = null; renderBeats(); };
             } else {
                 audioPlayer.pause();
                 playToneFallback();
-                setTimeout(() => {
-                    if (playingBeatId === beatId) {
-                        playingBeatId = null;
-                        renderBeats();
-                    }
-                }, 650);
+                setTimeout(() => { if (playingBeatId === beatId) { playingBeatId = null; renderBeats(); } }, 650);
             }
             renderBeats();
         };
@@ -481,23 +606,10 @@
             document.getElementById("modalKicker").textContent = kicker;
             document.getElementById("modalTitle").textContent = title;
             document.getElementById("modalBody").innerHTML = bodyHtml;
-            document.getElementById("modalActions").innerHTML = actionsHtml || `
-                <button type="button" onclick="closeCommunityModal()" class="px-5 py-2.5 rounded-xl bg-[#D4AF37] text-[#050505] text-xs font-black uppercase tracking-wider cursor-pointer">
-                    Entendido
-                </button>
-            `;
+            document.getElementById("modalActions").innerHTML = actionsHtml || `<button type="button" onclick="closeCommunityModal()" class="px-5 py-2.5 rounded-xl bg-[#D4AF37] text-[#050505] text-xs font-black uppercase tracking-wider cursor-pointer">Entendido</button>`;
             const modal = document.getElementById("communityModal");
             modal.classList.remove("hidden");
             modal.classList.add("flex");
-        }
-
-        function getCommunityInviteUrl() {
-            const origin = window.location.origin && window.location.origin !== "null"
-                ? window.location.origin
-                : "";
-            const basePath = window.location.pathname.replace(/[^/]*$/, "");
-            const target = origin ? `${origin}${basePath}index.html` : "index.html";
-            return `${target}?redirect=comunidad.html#register`;
         }
 
         function setShareFeedback(message) {
@@ -509,44 +621,24 @@
 
         window.shareCommunityInvite = async () => {
             const inviteUrl = getCommunityInviteUrl();
-            const shareText = `Únete a la Comunidad de Jaddy Studio (requiere registro): ${inviteUrl}`;
-
+            const shareText = `Entra a la Comunidad de Jaddy Studio (solo Comunidad, requiere registro): ${inviteUrl}`;
             if (navigator.share) {
                 try {
-                    await navigator.share({
-                        title: "Jaddy Studio | Comunidad",
-                        text: "Regístrate en Jaddy Studio para acceder a la Comunidad.",
-                        url: inviteUrl
-                    });
-                    setShareFeedback("Enlace de registro compartido.");
+                    await navigator.share({ title: "Jaddy Studio | Comunidad", text: "Regístrate para acceder solo a la Comunidad.", url: inviteUrl });
+                    setShareFeedback("Enlace exclusivo de Comunidad compartido.");
                     return;
                 } catch (err) {
                     if (err?.name === "AbortError") return;
                 }
             }
-
             try {
-                if (navigator.clipboard && navigator.clipboard.writeText) {
+                if (navigator.clipboard?.writeText) {
                     await navigator.clipboard.writeText(shareText);
-                    setShareFeedback("Enlace copiado: quien lo abra deberá registrarse primero.");
+                    setShareFeedback("Enlace exclusivo de Comunidad copiado.");
                     return;
                 }
             } catch (_) {}
-
-            const helper = document.createElement("textarea");
-            helper.value = shareText;
-            helper.setAttribute("readonly", "");
-            helper.style.position = "fixed";
-            helper.style.opacity = "0";
-            document.body.appendChild(helper);
-            helper.select();
-            try {
-                document.execCommand("copy");
-                setShareFeedback("Enlace copiado: quien lo abra deberá registrarse primero.");
-            } catch (_) {
-                setShareFeedback(`Comparte este enlace (requiere registro): ${inviteUrl}`);
-            }
-            document.body.removeChild(helper);
+            setShareFeedback(`Comparte este enlace: ${inviteUrl}`);
         };
 
         window.closeCommunityModal = () => {
@@ -566,7 +658,6 @@
                         <li><strong>Propiedad intelectual:</strong> la pista sigue siendo propiedad del productor en todo momento.</li>
                         <li><strong>Créditos obligatorios:</strong> debes dar crédito al creador de la instrumental tanto en los <strong>metadatos / datos de distribución</strong> como en el <strong>audio o título/descripción de la música</strong>.</li>
                     </ol>
-                    <p class="text-xs text-[#D4AF37]/75">Las pistas marcadas como <strong>Gratis</strong> aplican para demos o lanzamientos bajo estas reglas, y las de <strong>Bajo Costo</strong> ofrecen acceso económico para artistas independientes.</p>
                 `
             });
         };
@@ -576,7 +667,6 @@
             const beat = allBeats.find((item) => item.id === beatId);
             if (!beat) return;
             const priceText = beat.price <= 0 ? "Gratis ($0)" : `$${beat.price.toFixed(2)} USD (Comunidad)`;
-
             openModal({
                 kicker: "Solicitud de Comunidad",
                 title: beat.title,
@@ -585,17 +675,13 @@
                     <p><strong>Especificaciones:</strong> ${escapeHtml(beat.bpm)} BPM &bull; Tono ${escapeHtml(beat.musicalKey)} &bull; ${escapeHtml(beat.producer)}</p>
                     <div class="space-y-2 pt-2">
                         <label class="block text-xs font-bold uppercase tracking-wider text-[#f3d674]">Tu nombre artístico o correo</label>
-                        <input id="claimArtistInput" type="text" value="${escapeHtml(currentUser.email || "")}" placeholder="Ej: Artista / correo@ejemplo.com" class="w-full rounded-xl bg-black border border-[#D4AF37]/40 px-3.5 py-2.5 text-sm text-[#fff2c6] outline-none focus:border-[#D4AF37]">
+                        <input id="claimArtistInput" type="text" value="${escapeHtml(currentUser.displayName || currentUser.email || "")}" class="w-full rounded-xl bg-black border border-[#D4AF37]/40 px-3.5 py-2.5 text-sm text-[#fff2c6] outline-none focus:border-[#D4AF37]">
                     </div>
                     <p id="claimStatusMsg" class="text-xs text-[#f3d674]"></p>
                 `,
                 actionsHtml: `
-                    <button type="button" onclick="closeCommunityModal()" class="px-4 py-2.5 rounded-xl border border-[#D4AF37]/35 text-xs font-bold uppercase tracking-wider text-[#f3d674] cursor-pointer">
-                        Cancelar
-                    </button>
-                    <button type="button" onclick="submitBeatClaim('${escapeHtml(beat.id)}')" class="px-5 py-2.5 rounded-xl bg-[#D4AF37] text-[#050505] text-xs font-black uppercase tracking-wider cursor-pointer">
-                        Confirmar solicitud
-                    </button>
+                    <button type="button" onclick="closeCommunityModal()" class="px-4 py-2.5 rounded-xl border border-[#D4AF37]/35 text-xs font-bold uppercase tracking-wider text-[#f3d674] cursor-pointer">Cancelar</button>
+                    <button type="button" onclick="submitBeatClaim('${escapeHtml(beat.id)}')" class="px-5 py-2.5 rounded-xl bg-[#D4AF37] text-[#050505] text-xs font-black uppercase tracking-wider cursor-pointer">Confirmar solicitud</button>
                 `
             });
         };
@@ -606,9 +692,7 @@
             const requester = document.getElementById("claimArtistInput")?.value.trim() || currentUser.email || "Miembro Comunidad";
             const statusEl = document.getElementById("claimStatusMsg");
             const isFree = (beat?.price ?? 0) <= 0;
-            const priceSummary = isFree
-                ? "GRATIS ($0)"
-                : `$${Number(beat?.price ?? 0).toFixed(2)} USD (Catálogo normal: $${Number(beat?.catalogPrice ?? 0).toFixed(2)} USD)`;
+            const priceSummary = isFree ? "GRATIS ($0)" : `$${Number(beat?.price ?? 0).toFixed(2)} USD (Catálogo normal: $${Number(beat?.catalogPrice ?? 0).toFixed(2)} USD)`;
 
             try {
                 await addDoc(collection(db, "solicitudesComunidad"), {
@@ -626,25 +710,14 @@
                 if (statusEl) statusEl.textContent = "Solicitud preparada. Abriendo WhatsApp...";
             }
 
-            const message = [
-                `Hola Jaddy Music Records, soy el artista ${requester}.`,
-                `Me interesa la pista "${beat?.title || beatId}" (Prod. ${beat?.producer || "Jaddy Music Records"}).`,
-                `Origen: catálogo / Comunidad.`,
-                `Precio: ${priceSummary}.`,
-                `Acepto dar créditos en metadatos/distribución y en el audio, sin activar Content ID ni copyright.`
-            ].join(" ");
-
-            const whatsappNumber = beat?.whatsapp || "";
-            const whatsappUrl = whatsappNumber
-                ? `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`
-                : `https://wa.me/?text=${encodeURIComponent(message)}`;
-
+            const message = `Hola Jaddy Music Records, soy el artista ${requester}. Me interesa la pista "${beat?.title || beatId}" (Prod. ${beat?.producer || "Jaddy Music Records"}). Origen: Comunidad. Precio: ${priceSummary}. Acepto dar créditos en metadatos/distribución y en el audio, sin activar Content ID ni copyright.`;
+            const whatsappUrl = beat?.whatsapp ? `https://wa.me/${beat.whatsapp}?text=${encodeURIComponent(message)}` : `https://wa.me/?text=${encodeURIComponent(message)}`;
             window.open(whatsappUrl, "_blank", "noopener,noreferrer");
         };
 
         function attachCommunityCollectionListener(collectionName, sourceKey) {
             const statusEl = document.getElementById("syncStatusText");
-            onSnapshot(
+            return onSnapshot(
                 collection(db, collectionName),
                 (snapshot) => {
                     snapshot.docChanges().forEach((change) => {
@@ -679,10 +752,10 @@
             currentUser = user;
             currentArtistStatus = "active";
 
-            if (unsubArtistProfile) {
-                unsubArtistProfile();
-                unsubArtistProfile = null;
-            }
+            if (unsubArtistProfile) { unsubArtistProfile(); unsubArtistProfile = null; }
+            unsubBeats.forEach((fn) => fn());
+            unsubBeats = [];
+            beatsMap.clear();
 
             if (!user) {
                 syncAccessGate();
@@ -701,11 +774,10 @@
                 }
             );
 
-            if (!listenersAttached) {
-                listenersAttached = true;
-                attachCommunityCollectionListener("beats", "beats");
-                attachCommunityCollectionListener("marketplaceBeats", "marketplaceBeats");
-            }
+            unsubBeats = [
+                attachCommunityCollectionListener("beats", "beats"),
+                attachCommunityCollectionListener("marketplaceBeats", "marketplaceBeats")
+            ];
         });
 
         syncAccessGate();
