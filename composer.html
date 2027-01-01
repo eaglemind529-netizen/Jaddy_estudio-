@@ -846,7 +846,12 @@
             Sonido
             <select id="presetSelect">
               <option value="piano">Piano Suave</option>
+              <option value="bass">Bajo / 808 Sub</option>
+              <option value="guitar">Guitarra Urbana</option>
               <option value="pad">Pad Oscuro</option>
+              <option value="lead">Lead Synth</option>
+              <option value="bell">Bell / Campana</option>
+              <option value="detroit">Detroit Keys</option>
               <option value="pluck">Keys Trap / Pluck</option>
             </select>
           </label>
@@ -911,11 +916,14 @@
 
       <!-- Múltiples Pistas / Capas MIDI (Layers) -->
       <div class="panel">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
           <span style="font-size:12px; font-weight:700; color:var(--emerald); text-transform:uppercase; letter-spacing:0.05em;">
             Pistas / Capas MIDI (Ghost Notes)
           </span>
-          <button class="btn btn-emerald" id="addTrackBtn" style="padding:4px 10px;">+ Nueva Pista</button>
+          <div style="display:flex; gap:6px;">
+            <button class="btn btn-amber" id="autoBassBtn" style="padding:4px 10px;" title="Genera el bajo automáticamente desde las notas graves de tu piano según el género">⚡ Auto-Bajo</button>
+            <button class="btn btn-emerald" id="addTrackBtn" style="padding:4px 10px;">+ Nueva Pista</button>
+          </div>
         </div>
         <div class="track-list" id="trackList"></div>
       </div>
@@ -970,6 +978,9 @@
           </div>
           <button class="btn" id="quantizeBtn" title="Ajusta las notas de la pista activa a la rejilla de semicorcheas">Cuantizar</button>
           <button class="btn" id="clearBtn" title="Borra las notas de la pista activa">Limpiar Pista</button>
+          <span id="outOfScaleBadge" style="display:none; font-size:11px; font-weight:700; padding:3px 8px; border-radius:6px; background:rgba(244,63,94,0.2); border:1px solid #f43f5e; color:#fda4af;">
+            ⚠ Nota fuera de escala
+          </span>
           <span style="font-size:11px; color:var(--text-muted); margin-left:4px;">
             Clic: crear/mover · Borde der.: estirar · Der./Doble clic: borrar
           </span>
@@ -1020,14 +1031,14 @@
       harmonicMinor: { name: 'Menor Armónica', intervals: [0, 2, 3, 5, 7, 8, 11] },
       dorian:        { name: 'Dórica',         intervals: [0, 2, 3, 5, 7, 9, 10] }
     };
-
-    // Teclas físicas de la computadora mapeadas en orden ascendente de grados de la escala
+    // Teclas físicas de la computadora con Scale Lock
+    // Se libera 'R' para el atajo de grabación (Record)
     const PC_KEYS_HOME = ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', ';'];
-    const PC_KEYS_TOP  = ['W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P'];
+    const PC_KEYS_TOP  = ['W', 'E', 'T', 'Y', 'U', 'I', 'O', 'P'];
     const PC_KEY_CODES_MAP = {
       'KeyA': 'A', 'KeyS': 'S', 'KeyD': 'D', 'KeyF': 'F', 'KeyG': 'G',
       'KeyH': 'H', 'KeyJ': 'J', 'KeyK': 'K', 'KeyL': 'L', 'Semicolon': ';',
-      'KeyW': 'W', 'KeyE': 'E', 'KeyR': 'R', 'KeyT': 'T', 'KeyY': 'Y',
+      'KeyW': 'W', 'KeyE': 'E', 'KeyT': 'T', 'KeyY': 'Y',
       'KeyU': 'U', 'KeyI': 'I', 'KeyO': 'O', 'KeyP': 'P'
     };
 
@@ -1053,11 +1064,11 @@
       heldPcKeys: new Map(), // pcKey -> array of midi notes triggered
       activeRecording: new Map(), // midi -> startSec
 
-      // Múltiples Pistas / Capas MIDI (Layers)
+      // Múltiples Pistas / Capas MIDI (Channel Rack independiente)
       tracks: [
-        { id: 1, name: 'Pista 1: Acordes', color: '#22d3ee', muted: false, solo: false, notes: [] },
-        { id: 2, name: 'Pista 2: Melodía', color: '#10b981', muted: false, solo: false, notes: [] },
-        { id: 3, name: 'Pista 3: Bajo',    color: '#f59e0b', muted: false, solo: false, notes: [] }
+        { id: 1, name: 'Pista 1: Acordes', color: '#22d3ee', preset: 'piano', muted: false, solo: false, notes: [] },
+        { id: 2, name: 'Pista 2: Melodía', color: '#10b981', preset: 'bell',  muted: false, solo: false, notes: [] },
+        { id: 3, name: 'Pista 3: Bajo',    color: '#f59e0b', preset: 'bass',  muted: false, solo: false, notes: [] }
       ],
       activeTrackId: 1,
       nextTrackId: 4,
@@ -1106,9 +1117,11 @@
       return 440 * Math.pow(2, (midi - 69) / 12);
     }
 
-    function playVoice(midi, velocity = 0.75) {
+    function playVoice(midi, velocity = 0.75, presetOverride = null) {
       ensureAudio();
-      stopVoice(midi);
+      const preset = presetOverride || getActiveTrack().preset || state.preset;
+      const voiceKey = `${preset}_${midi}`;
+      stopVoice(midi, preset);
 
       const now = audioCtx.currentTime;
       const freq = midiToFreq(midi);
@@ -1118,23 +1131,69 @@
 
       const osc1 = audioCtx.createOscillator();
       const osc2 = audioCtx.createOscillator();
-      const preset = state.preset;
 
       let attack = 0.015, decay = 0.25, sustain = 0.35, peak = 0.22 * velocity;
+      let osc2Ratio = 1;
+      let subMix = preset === 'piano' ? 0.25 : 0.4;
 
       if (preset === 'piano') {
         osc1.type = 'triangle';
         osc2.type = 'sine';
-        osc2.frequency.setValueAtTime(freq * 2, now);
+        osc2Ratio = 2;
         filter.frequency.setValueAtTime(2200, now);
         filter.frequency.exponentialRampToValueAtTime(700, now + 0.6);
         attack = 0.01; decay = 0.3; sustain = 0.28; peak = 0.24 * velocity;
+      } else if (preset === 'bass') {
+        // Bajo / 808 Sub: baja una octava si es nota aguda para sonar con peso
+        osc1.type = 'sine';
+        osc2.type = 'triangle';
+        osc2Ratio = 0.5;
+        subMix = 0.45;
+        filter.frequency.setValueAtTime(320, now);
+        filter.frequency.exponentialRampToValueAtTime(110, now + 0.35);
+        attack = 0.008; decay = 0.22; sustain = 0.65; peak = 0.32 * velocity;
+      } else if (preset === 'guitar') {
+        // Guitarra Urbana: ataque rápido con filtro que se cierra como cuerda pulsada
+        osc1.type = 'sawtooth';
+        osc2.type = 'triangle';
+        osc2.detune.setValueAtTime(4, now);
+        subMix = 0.35;
+        filter.frequency.setValueAtTime(3000, now);
+        filter.frequency.exponentialRampToValueAtTime(520, now + 0.45);
+        attack = 0.006; decay = 0.28; sustain = 0.14; peak = 0.21 * velocity;
       } else if (preset === 'pad') {
         osc1.type = 'sawtooth';
         osc2.type = 'triangle';
         osc2.detune.setValueAtTime(7, now);
         filter.frequency.setValueAtTime(650, now);
         attack = 0.14; decay = 0.4; sustain = 0.55; peak = 0.16 * velocity;
+      } else if (preset === 'lead') {
+        // Lead Synth: brillante y con presencia para melodías principales
+        osc1.type = 'sawtooth';
+        osc2.type = 'square';
+        osc2.detune.setValueAtTime(8, now);
+        subMix = 0.25;
+        filter.frequency.setValueAtTime(3400, now);
+        filter.frequency.exponentialRampToValueAtTime(1600, now + 0.35);
+        attack = 0.012; decay = 0.2; sustain = 0.6; peak = 0.17 * velocity;
+      } else if (preset === 'bell') {
+        // Bell / Campana: armónicos metálicos agudos y decaimiento largo
+        osc1.type = 'sine';
+        osc2.type = 'triangle';
+        osc2Ratio = 3.01;
+        subMix = 0.3;
+        filter.frequency.setValueAtTime(5000, now);
+        filter.frequency.exponentialRampToValueAtTime(1800, now + 0.9);
+        attack = 0.004; decay = 0.75; sustain = 0.04; peak = 0.22 * velocity;
+      } else if (preset === 'detroit') {
+        // Detroit Keys: sonido crudo, brillante y rápido típico de pianos/keys Detroit
+        osc1.type = 'square';
+        osc2.type = 'sawtooth';
+        osc2.detune.setValueAtTime(-6, now);
+        subMix = 0.45;
+        filter.frequency.setValueAtTime(2600, now);
+        filter.frequency.exponentialRampToValueAtTime(850, now + 0.28);
+        attack = 0.004; decay = 0.16; sustain = 0.18; peak = 0.19 * velocity;
       } else { // pluck
         osc1.type = 'sawtooth';
         osc2.type = 'square';
@@ -1144,280 +1203,50 @@
         attack = 0.005; decay = 0.18; sustain = 0.1; peak = 0.18 * velocity;
       }
 
-      osc1.frequency.setValueAtTime(freq, now);
-      if (preset !== 'piano') {
-        osc2.frequency.setValueAtTime(freq, now);
-      }
+      osc1.frequency.setValueAtTime(preset === 'bass' ? freq * 0.5 : freq, now);
+      osc2.frequency.setValueAtTime(freq * osc2Ratio, now);
 
       const subGain = audioCtx.createGain();
-      subGain.gain.setValueAtTime(preset === 'piano' ? 0.25 : 0.4, now);
+      subGain.gain.setValueAtTime(subMix, now);
 
-      gainNode.gain.setValueAtTime(0.0001, now);
-      gainNode.gain.linearRampToValueAtTime(peak, now + attack);
-      gainNode.gain.exponentialRampToValueAtTime(Math.max(0.001, peak * sustain), now + attack + decay);
+      const masterGain = gainNode;
+      masterGain.gain.setValueAtTime(0.0001, now);
+      masterGain.gain.linearRampToValueAtTime(peak, now + attack);
+      masterGain.gain.exponentialRampToValueAtTime(Math.max(0.0001, peak * sustain), now + attack + decay);
 
       osc1.connect(filter);
       osc2.connect(subGain);
       subGain.connect(filter);
-      filter.connect(gainNode);
-      gainNode.connect(audioCtx.destination);
+      filter.connect(masterGain);
+      masterGain.connect(audioCtx.destination);
 
       osc1.start(now);
       osc2.start(now);
 
-      activeVoices.set(midi, { oscs: [osc1, osc2], gainNode });
+      activeVoices.set(voiceKey, { oscs: [osc1, osc2], gainNode: masterGain });
     }
 
-    function stopVoice(midi) {
-      const voice = activeVoices.get(midi);
-      if (!voice || !audioCtx) return;
-      const now = audioCtx.currentTime;
-      const release = state.preset === 'pad' ? 0.35 : 0.14;
-      try {
-        voice.gainNode.gain.cancelScheduledValues(now);
-        voice.gainNode.gain.setTargetAtTime(0.0001, now, release / 4);
-        voice.oscs.forEach(o => o.stop(now + release));
-      } catch (e) {}
-      activeVoices.delete(midi);
-    }
+    function stopVoice(midi, presetOverride = null) {
+      const targetKey = presetOverride ? `${presetOverride}_${midi}` : null;
+      const keysToStop = targetKey
+        ? (activeVoices.has(targetKey) ? [targetKey] : [])
+        : [...activeVoices.keys()].filter(k => k.endsWith(`_${midi}`));
 
-    // Sonido corto para el metrónomo
-    let metroTimer = null;
-    let metroBeat = 0;
-    function playClick(isAccent) {
-      ensureAudio();
-      const now = audioCtx.currentTime;
-      const osc = audioCtx.createOscillator();
-      const g = audioCtx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(isAccent ? 1100 : 750, now);
-      g.gain.setValueAtTime(0.12, now);
-      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.045);
-      osc.connect(g);
-      g.connect(audioCtx.destination);
-      osc.start(now);
-      osc.stop(now + 0.05);
-    }
+      keysToStop.forEach(key => {
+        const voice = activeVoices.get(key);
+        if (!voice) return;
+        activeVoices.delete(key);
 
-    function toggleMetronome() {
-      state.metroOn = !state.metroOn;
-      const btn = document.getElementById('metroBtn');
-      if (state.metroOn) {
-        btn.textContent = 'Metrónomo: ON';
-        btn.classList.add('btn-amber');
-        metroBeat = 0;
-        const intervalMs = (60 / state.bpm) * 1000;
-        playClick(true);
-        metroTimer = setInterval(() => {
-          metroBeat = (metroBeat + 1) % 4;
-          playClick(metroBeat === 0);
-        }, intervalMs);
-      } else {
-        btn.textContent = 'Metrónomo: OFF';
-        btn.classList.remove('btn-amber');
-        clearInterval(metroTimer);
-        metroTimer = null;
-      }
-    }
-
-    /* =====================================================================
-       2B. PERCUSIÓN GUÍA SINTETIZADA (Web Audio API) Y AUDIO LOCAL
-       ===================================================================== */
-    const DRUM_PATTERNS = {
-      none: null,
-      reggaeton: {
-        kick:  [1,0,0,0, 1,0,0,0, 1,0,0,0, 1,0,0,0],
-        snare: [0,0,0,1, 0,0,1,0, 0,0,0,1, 0,0,1,0],
-        hat:   [0,0,1,0, 0,0,1,0, 0,0,1,0, 0,0,1,0]
-      },
-      dembow: {
-        kick:  [1,0,0,0, 1,0,0,0, 1,0,0,0, 1,0,0,0],
-        snare: [0,0,1,0, 0,0,1,0, 0,0,1,0, 0,0,1,0],
-        hat:   [1,0,1,1, 1,0,1,1, 1,0,1,1, 1,0,1,1]
-      },
-      trap: {
-        kick:  [1,0,0,0, 0,0,0,1, 0,0,1,0, 0,0,0,0],
-        snare: [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0],
-        hat:   [1,1,1,1, 1,1,1,1, 1,1,1,1, 1,0,1,1]
-      },
-      boombap: {
-        kick:  [1,0,0,0, 0,0,1,0, 1,0,0,0, 0,0,0,0],
-        snare: [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0],
-        hat:   [1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,0]
-      }
-    };
-
-    function playKick(vol) {
-      ensureAudio();
-      const now = audioCtx.currentTime;
-      const osc = audioCtx.createOscillator();
-      const g = audioCtx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(140, now);
-      osc.frequency.exponentialRampToValueAtTime(42, now + 0.14);
-      g.gain.setValueAtTime(0.55 * vol, now);
-      g.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
-      osc.connect(g); g.connect(audioCtx.destination);
-      osc.start(now); osc.stop(now + 0.24);
-    }
-
-    function playSnare(vol) {
-      ensureAudio();
-      const now = audioCtx.currentTime;
-      const bufferSize = Math.floor(audioCtx.sampleRate * 0.12);
-      const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
-      const data = buffer.getChannelData(0);
-      for (let i = 0; i < bufferSize; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / bufferSize);
-      const noise = audioCtx.createBufferSource();
-      noise.buffer = buffer;
-      const filter = audioCtx.createBiquadFilter();
-      filter.type = 'bandpass';
-      filter.frequency.setValueAtTime(1800, now);
-      const g = audioCtx.createGain();
-      g.gain.setValueAtTime(0.32 * vol, now);
-      g.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
-      noise.connect(filter); filter.connect(g); g.connect(audioCtx.destination);
-      noise.start(now);
-    }
-
-    function playHat(vol) {
-      ensureAudio();
-      const now = audioCtx.currentTime;
-      const bufferSize = Math.floor(audioCtx.sampleRate * 0.045);
-      const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
-      const data = buffer.getChannelData(0);
-      for (let i = 0; i < bufferSize; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / bufferSize);
-      const noise = audioCtx.createBufferSource();
-      noise.buffer = buffer;
-      const filter = audioCtx.createBiquadFilter();
-      filter.type = 'highpass';
-      filter.frequency.setValueAtTime(6500, now);
-      const g = audioCtx.createGain();
-      g.gain.setValueAtTime(0.16 * vol, now);
-      g.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
-      noise.connect(filter); filter.connect(g); g.connect(audioCtx.destination);
-      noise.start(now);
-    }
-
-    let drumTimer = null;
-    let drumStep = 0;
-
-    function startBeatGuide() {
-      stopBeatGuide();
-      const vol = state.beatVolume;
-
-      if (state.localAudioEl) {
-        state.localAudioEl.volume = vol;
-        state.localAudioEl.currentTime = 0;
-        state.localAudioEl.play().catch(() => {});
-      }
-
-      const pat = DRUM_PATTERNS[state.drumPattern];
-      if (pat) {
-        drumStep = 0;
-        const stepMs = (60 / state.bpm / 4) * 1000;
-        const tick = () => {
-          if (pat.kick[drumStep]) playKick(state.beatVolume);
-          if (pat.snare[drumStep]) playSnare(state.beatVolume);
-          if (pat.hat[drumStep]) playHat(state.beatVolume);
-          drumStep = (drumStep + 1) % 16;
-        };
-        tick();
-        drumTimer = setInterval(tick, stepMs);
-      }
-
-      state.beatPlaying = true;
-      const btn = document.getElementById('beatPlayBtn');
-      if (btn) btn.textContent = '■ Detener Beat';
-    }
-
-    function stopBeatGuide() {
-      if (drumTimer) { clearInterval(drumTimer); drumTimer = null; }
-      if (state.localAudioEl) {
-        state.localAudioEl.pause();
-        state.localAudioEl.currentTime = 0;
-      }
-      state.beatPlaying = false;
-      const btn = document.getElementById('beatPlayBtn');
-      if (btn) btn.textContent = '▶ Probar Beat';
-    }
-
-    function renderTrackList() {
-      const list = document.getElementById('trackList');
-      list.innerHTML = '';
-      state.tracks.forEach(track => {
-        const item = document.createElement('div');
-        item.className = 'track-item' + (track.id === state.activeTrackId ? ' active' : '');
-        item.addEventListener('click', (e) => {
-          if (e.target.tagName === 'BUTTON' || e.target.tagName === 'INPUT') return;
-          state.activeTrackId = track.id;
-          renderTrackList();
-          updateRollStats();
-        });
-
-        const left = document.createElement('div');
-        left.className = 'track-left';
-
-        const colorInput = document.createElement('input');
-        colorInput.type = 'color';
-        colorInput.className = 'track-color';
-        colorInput.value = track.color;
-        colorInput.title = 'Cambiar color de pista';
-        colorInput.addEventListener('input', (e) => {
-          track.color = e.target.value;
-        });
-
-        const nameInput = document.createElement('input');
-        nameInput.type = 'text';
-        nameInput.className = 'track-name-input';
-        nameInput.value = track.name;
-        nameInput.addEventListener('focus', () => {
-          state.activeTrackId = track.id;
-          renderTrackList();
-        });
-        nameInput.addEventListener('change', (e) => {
-          track.name = e.target.value.trim() || track.name;
-        });
-
-        left.appendChild(colorInput);
-        left.appendChild(nameInput);
-
-        const ctrls = document.createElement('div');
-        ctrls.className = 'track-controls';
-
-        const countSpan = document.createElement('span');
-        countSpan.style.fontSize = '10px';
-        countSpan.style.color = '#94a3b8';
-        countSpan.style.marginRight = '4px';
-        countSpan.textContent = `${track.notes.length}n`;
-
-        const muteBtn = document.createElement('button');
-        muteBtn.className = 'btn btn-mini' + (track.muted ? ' muted' : '');
-        muteBtn.textContent = 'M';
-        muteBtn.title = 'Silenciar (Mute)';
-        muteBtn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          track.muted = !track.muted;
-          renderTrackList();
-        });
-
-        const soloBtn = document.createElement('button');
-        soloBtn.className = 'btn btn-mini' + (track.solo ? ' solo' : '');
-        soloBtn.textContent = 'S';
-        soloBtn.title = 'Solo';
-        soloBtn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          track.solo = !track.solo;
-          renderTrackList();
-        });
-
-        ctrls.appendChild(countSpan);
-        ctrls.appendChild(muteBtn);
-        ctrls.appendChild(soloBtn);
-
-        item.appendChild(left);
-        item.appendChild(ctrls);
-        list.appendChild(item);
+        try {
+          const now = audioCtx ? audioCtx.currentTime : 0;
+          voice.gainNode.gain.cancelScheduledValues(now);
+          voice.gainNode.gain.setValueAtTime(Math.max(0.0001, voice.gainNode.gain.value || 0.0001), now);
+          voice.gainNode.gain.exponentialRampToValueAtTime(0.0001, now + 0.06);
+          voice.oscs.forEach(osc => {
+            try { osc.stop(now + 0.07); } catch (_) {}
+            try { osc.disconnect(); } catch (_) {}
+          });
+        } catch (_) {}
       });
     }
 
@@ -1503,36 +1332,42 @@
         const rel = uniquePcs.map(pc => (pc - rootPc + 12) % 12).sort((a, b) => a - b);
         for (const pat of CHORD_PATTERNS) {
           if (pat.intervals.length === rel.length && pat.intervals.every((v, i) => v === rel[i])) {
-            const n = NOTE_NAMES[rootPc];
-            return { label: `${n}${pat.name}`, type: `${NOTE_NAMES_ES[n]} ${pat.suffix}`, rootPc, notes: sorted };
+            const rootName = NOTE_NAMES[rootPc];
+            return {
+              label: `${rootName}${pat.name} (${NOTE_NAMES_ES[rootName]} ${pat.suffix})`,
+              type: `Acorde ${pat.suffix}`,
+              rootPc,
+              notes: sorted
+            };
           }
         }
       }
+      const rootName = NOTE_NAMES[sorted[0] % 12];
       return {
-        label: uniquePcs.map(pc => NOTE_NAMES[pc]).join(' + '),
-        type: 'Intervalo / Acorde extendido',
-        rootPc: uniquePcs[0],
+        label: `${rootName} (${NOTE_NAMES_ES[rootName]}) +`,
+        type: 'Intervalo / Voicing libre',
+        rootPc: sorted[0] % 12,
         notes: sorted
       };
     }
 
     function updateDetectorUI() {
-      const midis = [...state.activeMidis];
       const chordEl = document.getElementById('chordName');
       const notesEl = document.getElementById('activeNotesText');
-      if (midis.length === 0) {
+      const active = [...state.activeMidis].sort((a, b) => a - b);
+      if (active.length === 0) {
         chordEl.textContent = '—';
         notesEl.textContent = 'Toca tu teclado (A, S, D, F, G, H, J, K, L...) o el piano';
         return;
       }
-      const info = detectChord(midis);
+      const info = detectChord(active);
       state.lastChordInfo = info;
       chordEl.textContent = info ? info.label : '—';
-      notesEl.textContent = midis.sort((a, b) => a - b).map(m => midiToName(m)).join(' · ');
+      notesEl.textContent = active.map(m => midiToName(m)).join(' · ');
     }
 
     /* =====================================================================
-       4. TECLADO VISUAL INTERACTIVO (2 OCTAVAS)
+       4. TECLADO INTERACTIVO (2 OCTAVAS) Y METRÓNOMO / BEAT GUIDE
        ===================================================================== */
     function renderPiano() {
       const container = document.getElementById('pianoKeys');
@@ -1543,80 +1378,319 @@
       const endMidi = startMidi + 24;
       const scalePcs = new Set(getScalePitchClasses());
 
-      const whiteKeys = [];
-      for (let m = startMidi; m <= endMidi; m++) {
-        if (!isBlackPc[m % 12]) whiteKeys.push(m);
+      const whiteMidis = [];
+      for (let m = startMidi; m < endMidi; m++) {
+        if (!isBlackPc[m % 12]) whiteMidis.push(m);
       }
+      const whiteCount = whiteMidis.length;
 
-      whiteKeys.forEach((m) => {
+      // Teclas blancas
+      whiteMidis.forEach(midi => {
         const keyEl = document.createElement('div');
-        keyEl.className = 'key-white' + (scalePcs.has(m % 12) ? ' in-scale' : '');
-        keyEl.dataset.midi = m;
+        keyEl.className = 'key-white' + (scalePcs.has(midi % 12) ? ' in-scale' : '');
+        keyEl.dataset.midi = midi;
 
-        const pcLabel = state.midiToPc[m];
+        const pcLabel = state.midiToPc[midi];
         if (pcLabel) {
           const pcSpan = document.createElement('span');
           pcSpan.className = 'key-pc';
           pcSpan.textContent = pcLabel;
           keyEl.appendChild(pcSpan);
         }
+
         const noteSpan = document.createElement('span');
         noteSpan.className = 'key-note';
-        noteSpan.textContent = NOTE_NAMES[m % 12];
+        noteSpan.textContent = midiToName(midi);
         keyEl.appendChild(noteSpan);
 
         keyEl.addEventListener('pointerdown', (e) => {
           e.preventDefault();
-          noteOn(m, 0.85);
+          noteOn(midi, 0.8);
         });
-        keyEl.addEventListener('pointerup', () => noteOff(m));
-        keyEl.addEventListener('pointerleave', () => noteOff(m));
+        keyEl.addEventListener('pointerup', () => noteOff(midi));
+        keyEl.addEventListener('pointerleave', () => noteOff(midi));
         container.appendChild(keyEl);
       });
 
-      let whiteIndex = 0;
-      for (let m = startMidi; m <= endMidi; m++) {
+      // Teclas negras posicionadas entre blancas
+      let whiteIdx = 0;
+      for (let m = startMidi; m < endMidi; m++) {
         if (!isBlackPc[m % 12]) {
-          whiteIndex++;
-          continue;
-        }
-        const keyEl = document.createElement('div');
-        keyEl.className = 'key-black' + (scalePcs.has(m % 12) ? ' in-scale' : '');
-        keyEl.dataset.midi = m;
-        keyEl.style.left = `${(whiteIndex / whiteKeys.length) * 100}%`;
+          whiteIdx++;
+        } else {
+          const keyEl = document.createElement('div');
+          keyEl.className = 'key-black' + (scalePcs.has(m % 12) ? ' in-scale' : '');
+          keyEl.dataset.midi = m;
+          keyEl.style.left = `${(whiteIdx / whiteCount) * 100}%`;
 
-        const pcLabel = state.midiToPc[m];
-        if (pcLabel) {
-          const pcSpan = document.createElement('span');
-          pcSpan.className = 'key-pc';
-          pcSpan.textContent = pcLabel;
-          keyEl.appendChild(pcSpan);
-        }
-        const noteSpan = document.createElement('span');
-        noteSpan.className = 'key-note';
-        noteSpan.textContent = NOTE_NAMES[m % 12];
-        keyEl.appendChild(noteSpan);
+          const pcLabel = state.midiToPc[m];
+          if (pcLabel) {
+            const pcSpan = document.createElement('span');
+            pcSpan.className = 'key-pc';
+            pcSpan.textContent = pcLabel;
+            keyEl.appendChild(pcSpan);
+          }
 
-        keyEl.addEventListener('pointerdown', (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          noteOn(m, 0.85);
-        });
-        keyEl.addEventListener('pointerup', () => noteOff(m));
-        keyEl.addEventListener('pointerleave', () => noteOff(m));
-        container.appendChild(keyEl);
+          keyEl.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            noteOn(m, 0.8);
+          });
+          keyEl.addEventListener('pointerup', (e) => {
+            e.stopPropagation();
+            noteOff(m);
+          });
+          keyEl.addEventListener('pointerleave', () => noteOff(m));
+          container.appendChild(keyEl);
+        }
       }
-
       updatePianoHighlights();
     }
 
     function updatePianoHighlights() {
       const lesson = getCurrentLesson();
-      const targetMidis = new Set(lesson ? (lesson.targetMidis || []) : []);
-      document.querySelectorAll('#pianoKeys .key-white, #pianoKeys .key-black').forEach(el => {
-        const m = Number(el.dataset.midi);
-        el.classList.toggle('active', state.activeMidis.has(m));
-        el.classList.toggle('target', targetMidis.has(m) && !state.activeMidis.has(m));
+      const targetPcs = new Set((lesson && lesson.targetMidis ? lesson.targetMidis : []).map(m => m % 12));
+      document.querySelectorAll('#pianoKeys [data-midi]').forEach(el => {
+        const midi = Number(el.dataset.midi);
+        el.classList.toggle('active', state.activeMidis.has(midi));
+        el.classList.toggle('target', targetPcs.has(midi % 12) && !state.activeMidis.has(midi));
+      });
+    }
+
+    let metroTimer = null;
+    function playClick(accent = false) {
+      ensureAudio();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(accent ? 1100 : 800, now);
+      gain.gain.setValueAtTime(accent ? 0.16 : 0.1, now);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.05);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.06);
+    }
+
+    function toggleMetronome() {
+      state.metroOn = !state.metroOn;
+      const btn = document.getElementById('metroBtn');
+      btn.textContent = `Metrónomo: ${state.metroOn ? 'ON' : 'OFF'}`;
+      btn.classList.toggle('btn-cyan', state.metroOn);
+      if (metroTimer) { clearInterval(metroTimer); metroTimer = null; }
+      if (state.metroOn) {
+        let beat = 0;
+        const intervalMs = (60 / state.bpm) * 1000;
+        playClick(true);
+        beat++;
+        metroTimer = setInterval(() => {
+          playClick(beat % 4 === 0);
+          beat++;
+        }, intervalMs);
+      }
+    }
+
+    let beatTimer = null;
+    function playDrumHit(type) {
+      ensureAudio();
+      const now = audioCtx.currentTime;
+      const vol = state.beatVolume;
+      if (vol <= 0) return;
+
+      if (type === 'kick') {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.frequency.setValueAtTime(140, now);
+        osc.frequency.exponentialRampToValueAtTime(42, now + 0.14);
+        gain.gain.setValueAtTime(0.45 * vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.19);
+      } else if (type === 'snare') {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(210, now);
+        osc.frequency.exponentialRampToValueAtTime(90, now + 0.09);
+        gain.gain.setValueAtTime(0.28 * vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.12);
+      } else if (type === 'hat') {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(6500, now);
+        gain.gain.setValueAtTime(0.05 * vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.03);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.04);
+      }
+    }
+
+    const DRUM_PATTERNS = {
+      reggaeton: { kick: [0, 4, 8, 12], snare: [3, 6, 11, 14], hat: [] },
+      dembow:    { kick: [0, 4, 8, 12], snare: [3, 6, 11, 14], hat: [0, 2, 4, 6, 8, 10, 12, 14] },
+      trap:      { kick: [0, 6, 10],    snare: [8],            hat: [0, 2, 4, 6, 8, 10, 12, 13, 14, 15] },
+      boombap:   { kick: [0, 7, 10],    snare: [4, 12],        hat: [0, 2, 4, 6, 8, 10, 12, 14] }
+    };
+
+    function startBeatGuide() {
+      stopBeatGuide();
+      state.beatPlaying = true;
+      const btn = document.getElementById('beatPlayBtn');
+      if (btn) btn.textContent = '■ Parar Beat';
+
+      if (state.localAudioEl) {
+        state.localAudioEl.currentTime = 0;
+        state.localAudioEl.volume = state.beatVolume;
+        state.localAudioEl.play().catch(() => {});
+        return;
+      }
+
+      const pat = DRUM_PATTERNS[state.drumPattern];
+      if (!pat) return;
+
+      let step = 0;
+      const stepMs = (60 / state.bpm / 4) * 1000;
+      const tick = () => {
+        const s = step % 16;
+        if (pat.kick.includes(s)) playDrumHit('kick');
+        if (pat.snare.includes(s)) playDrumHit('snare');
+        if (pat.hat.includes(s)) playDrumHit('hat');
+        step++;
+      };
+      tick();
+      beatTimer = setInterval(tick, stepMs);
+    }
+
+    function stopBeatGuide() {
+      state.beatPlaying = false;
+      const btn = document.getElementById('beatPlayBtn');
+      if (btn) btn.textContent = '▶ Probar Beat';
+      if (beatTimer) { clearInterval(beatTimer); beatTimer = null; }
+      if (state.localAudioEl) {
+        try { state.localAudioEl.pause(); } catch (_) {}
+      }
+    }
+
+    function renderTrackList() {
+      const list = document.getElementById('trackList');
+      list.innerHTML = '';
+      const presetOptions = [
+        { value: 'piano', label: 'Piano' },
+        { value: 'bass', label: 'Bajo / 808' },
+        { value: 'guitar', label: 'Guitarra' },
+        { value: 'pad', label: 'Pad' },
+        { value: 'lead', label: 'Lead' },
+        { value: 'bell', label: 'Bell' },
+        { value: 'detroit', label: 'Detroit' },
+        { value: 'pluck', label: 'Pluck' }
+      ];
+
+      state.tracks.forEach(track => {
+        if (!track.preset) track.preset = 'piano';
+        const item = document.createElement('div');
+        item.className = 'track-item' + (track.id === state.activeTrackId ? ' active' : '');
+        item.addEventListener('click', (e) => {
+          if (e.target.tagName === 'BUTTON' || e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+          state.activeTrackId = track.id;
+          state.preset = track.preset;
+          document.getElementById('presetSelect').value = track.preset;
+          renderTrackList();
+          updateRollStats();
+          updateOutOfScaleIndicator();
+        });
+
+        const left = document.createElement('div');
+        left.className = 'track-left';
+
+        const colorInput = document.createElement('input');
+        colorInput.type = 'color';
+        colorInput.className = 'track-color';
+        colorInput.value = track.color;
+        colorInput.title = 'Cambiar color de pista';
+        colorInput.addEventListener('input', (e) => {
+          track.color = e.target.value;
+        });
+
+        const nameInput = document.createElement('input');
+        nameInput.type = 'text';
+        nameInput.className = 'track-name-input';
+        nameInput.value = track.name;
+        nameInput.addEventListener('focus', () => {
+          state.activeTrackId = track.id;
+          state.preset = track.preset;
+          document.getElementById('presetSelect').value = track.preset;
+          renderTrackList();
+        });
+        nameInput.addEventListener('change', (e) => {
+          track.name = e.target.value.trim() || track.name;
+        });
+
+        left.appendChild(colorInput);
+        left.appendChild(nameInput);
+
+        const ctrls = document.createElement('div');
+        ctrls.className = 'track-controls';
+
+        // Selector de instrumento independiente por canal (estilo Channel Rack)
+        const presetSel = document.createElement('select');
+        presetSel.style.padding = '2px 5px';
+        presetSel.style.fontSize = '11px';
+        presetSel.style.borderRadius = '5px';
+        presetSel.title = 'Instrumento de este canal';
+        presetOptions.forEach(optData => {
+          const opt = document.createElement('option');
+          opt.value = optData.value;
+          opt.textContent = optData.label;
+          if (track.preset === optData.value) opt.selected = true;
+          presetSel.appendChild(opt);
+        });
+        presetSel.addEventListener('change', (e) => {
+          track.preset = e.target.value;
+          if (track.id === state.activeTrackId) {
+            state.preset = track.preset;
+            document.getElementById('presetSelect').value = track.preset;
+          }
+          showToast(`${track.name} → ${presetSel.options[presetSel.selectedIndex].text}`);
+        });
+
+        const countSpan = document.createElement('span');
+        countSpan.style.fontSize = '10px';
+        countSpan.style.color = '#94a3b8';
+        countSpan.style.marginRight = '2px';
+        countSpan.textContent = `${track.notes.length}n`;
+
+        const muteBtn = document.createElement('button');
+        muteBtn.className = 'btn btn-mini' + (track.muted ? ' muted' : '');
+        muteBtn.textContent = 'M';
+        muteBtn.title = 'Silenciar (Mute)';
+        muteBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          track.muted = !track.muted;
+          renderTrackList();
+        });
+
+        const soloBtn = document.createElement('button');
+        soloBtn.className = 'btn btn-mini' + (track.solo ? ' solo' : '');
+        soloBtn.textContent = 'S';
+        soloBtn.title = 'Solo';
+        soloBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          track.solo = !track.solo;
+          renderTrackList();
+        });
+
+        ctrls.appendChild(presetSel);
+        ctrls.appendChild(countSpan);
+        ctrls.appendChild(muteBtn);
+        ctrls.appendChild(soloBtn);
+
+        item.appendChild(left);
+        item.appendChild(ctrls);
+        list.appendChild(item);
       });
     }
 
@@ -1768,8 +1842,12 @@
         const startSec = state.activeRecording.get(midi);
         const endSec = (performance.now() - state.recordStartTime) / 1000;
         const durationSec = Math.max(0.08, endSec - startSec);
-        const track = getActiveTrack();
-        track.notes.push({ midi, startSec, durationSec, velocity: 100 });
+        getActiveTrack().notes.push({
+          midi,
+          startSec,
+          durationSec,
+          velocity: 100
+        });
         state.activeRecording.delete(midi);
         updateRollStats();
         renderTrackList();
@@ -1781,13 +1859,32 @@
 
     function updateRollStats() {
       const track = getActiveTrack();
-      const n = track.notes.length;
-      document.getElementById('rollStats').textContent = `${track.name}: ${n} nota${n === 1 ? '' : 's'}`;
+      const el = document.getElementById('rollStats');
+      if (el) el.textContent = `${track.notes.length} nota${track.notes.length === 1 ? '' : 's'} en ${track.name}`;
     }
 
-    // Teclado físico de la computadora con Scale Lock
+    // Teclado físico de la computadora con Scale Lock y atajos de transporte (R y Espacio)
     window.addEventListener('keydown', (e) => {
       if (e.repeat || e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+
+      // Atajo: Tecla R -> Empezar / detener grabación
+      if (e.code === 'KeyR') {
+        e.preventDefault();
+        toggleRecord();
+        return;
+      }
+
+      // Atajo: Barra Espaciadora -> Detener si graba/reproduce, o reproducir si está detenido
+      if (e.code === 'Space') {
+        e.preventDefault();
+        if (state.isRecording || state.isPlaying) {
+          stopAll();
+        } else {
+          playSequence();
+        }
+        return;
+      }
+
       const pcKey = PC_KEY_CODES_MAP[e.code];
       if (!pcKey || !state.pcToMidi[pcKey]) return;
 
@@ -1840,16 +1937,16 @@
       state.recordStartTime = performance.now();
       startBeatGuide();
 
-      // Reproducir otras pistas audibles como guía mientras grabas
+      // Reproducir otras pistas audibles como guía mientras grabas (cada una con su sonido)
       const activeId = state.activeTrackId;
       state.tracks.forEach(t => {
         if (t.id === activeId || !isTrackAudible(t)) return;
         t.notes.forEach(note => {
           playbackTimers.push(setTimeout(() => {
-            playVoice(note.midi, 0.55);
+            playVoice(note.midi, 0.55, t.preset);
           }, note.startSec * 1000));
           playbackTimers.push(setTimeout(() => {
-            stopVoice(note.midi);
+            stopVoice(note.midi, t.preset);
           }, (note.startSec + note.durationSec) * 1000));
         });
       });
@@ -1881,14 +1978,14 @@
 
           playbackTimers.push(setTimeout(() => {
             state.activeMidis.add(note.midi);
-            playVoice(note.midi, 0.72);
+            playVoice(note.midi, 0.72, track.preset);
             updatePianoHighlights();
             updateDetectorUI();
           }, startMs));
 
           playbackTimers.push(setTimeout(() => {
             state.activeMidis.delete(note.midi);
-            stopVoice(note.midi);
+            stopVoice(note.midi, track.preset);
             updatePianoHighlights();
             updateDetectorUI();
           }, endMs));
@@ -2049,22 +2146,42 @@
         dragState.note.startSec = Math.max(0, Math.round(rawStart / stepSec) * stepSec);
         const dRow = Math.round(dy / state.noteRowH);
         const nextMidi = Math.min(state.rollMaxMidi, Math.max(state.rollMinMidi, dragState.origMidi - dRow));
-        dragState.note.midi = snapToScaleMidi(nextMidi);
+        // Permitir movimiento libre manual para que puedas probar notas fuera de escala y ver la alerta visual
+        dragState.note.midi = nextMidi;
       }
+      updateOutOfScaleIndicator();
     });
 
     window.addEventListener('mouseup', () => {
       dragState = null;
+      updateOutOfScaleIndicator();
     });
+
+    function isNoteInScale(midi) {
+      return getScalePitchClasses().includes(midi % 12);
+    }
+
+    function updateOutOfScaleIndicator() {
+      const track = getActiveTrack();
+      const badge = document.getElementById('outOfScaleBadge');
+      if (!badge) return;
+      const badNotes = track.notes.filter(n => !isNoteInScale(n.midi));
+      if (badNotes.length > 0) {
+        badge.style.display = 'inline-flex';
+        badge.textContent = `⚠ ${badNotes.length} nota${badNotes.length === 1 ? '' : 's'} fuera de escala`;
+      } else {
+        badge.style.display = 'none';
+      }
+    }
 
     function quantizeActiveTrack() {
       const track = getActiveTrack();
-      if (track.notes.length === 0) return;
-      const stepSec = 60 / state.bpm / 4;
+      const stepSec = 60 / state.bpm / 4; // semicorchea
       track.notes.forEach(n => {
         n.startSec = Math.max(0, Math.round(n.startSec / stepSec) * stepSec);
         n.durationSec = Math.max(stepSec, Math.round(n.durationSec / stepSec) * stepSec);
       });
+      updateOutOfScaleIndicator();
       showToast(`Pista cuantizada (${track.name})`);
     }
 
@@ -2132,16 +2249,31 @@
         ctx.restore();
       });
 
-      // 4. Dibujar notas de la Pista Activa
+      // 4. Dibujar notas de la Pista Activa (resaltando si están fuera de escala)
       const activeTrack = getActiveTrack();
+      const pulse = 0.5 + 0.5 * Math.sin(performance.now() / 140);
       activeTrack.notes.forEach(n => {
         const x = KEYS_COL_W + n.startSec * state.pxPerSec;
         const bw = Math.max(8, n.durationSec * state.pxPerSec);
         const y = (state.rollMaxMidi - n.midi) * state.noteRowH;
-        ctx.fillStyle = activeTrack.color;
+        const inScale = isNoteInScale(n.midi);
+
+        ctx.fillStyle = inScale ? activeTrack.color : 'rgba(244, 63, 94, 0.85)';
         ctx.fillRect(x, y + 1, bw, state.noteRowH - 2);
-        ctx.strokeStyle = 'rgba(255,255,255,0.45)';
-        ctx.strokeRect(x, y + 1, bw, state.noteRowH - 2);
+
+        if (!inScale) {
+          ctx.save();
+          ctx.strokeStyle = `rgba(254, 205, 211, ${0.55 + 0.45 * pulse})`;
+          ctx.lineWidth = 2;
+          ctx.strokeRect(x, y + 1, bw, state.noteRowH - 2);
+          ctx.fillStyle = '#fff1f2';
+          ctx.font = 'bold 9px ui-monospace, monospace';
+          ctx.fillText('✕', x + 3, y + state.noteRowH - 3);
+          ctx.restore();
+        } else {
+          ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+          ctx.strokeRect(x, y + 1, bw, state.noteRowH - 2);
+        }
       });
 
       // 5. Notas siendo grabadas en vivo
@@ -2301,6 +2433,8 @@
 
       document.getElementById('presetSelect').addEventListener('change', (e) => {
         state.preset = e.target.value;
+        getActiveTrack().preset = e.target.value;
+        renderTrackList();
       });
 
       // Accesos rápidos a escalas
@@ -2400,13 +2534,96 @@
           id,
           name: `Pista ${id}`,
           color: palette[id % palette.length],
+          preset: 'lead',
           muted: false,
           solo: false,
           notes: []
         });
         state.activeTrackId = id;
+        state.preset = 'lead';
+        document.getElementById('presetSelect').value = 'lead';
         renderTrackList();
         updateRollStats();
+      });
+
+      // Generador automático de Bajo / 808 acorde al piano y al género elegido
+      document.getElementById('autoBassBtn').addEventListener('click', () => {
+        // Buscar la pista de acordes/piano (Pista 1 o la pista con notas si no es la de bajo)
+        let sourceTrack = state.tracks.find(t => /acorde|piano/i.test(t.name) && t.notes.length > 0);
+        if (!sourceTrack) sourceTrack = state.tracks.find(t => !/bajo|bass|808/i.test(t.name) && t.notes.length > 0);
+
+        if (!sourceTrack || sourceTrack.notes.length === 0) {
+          showToast('Primero graba o dibuja notas en tu pista de Piano / Acordes');
+          return;
+        }
+
+        // Buscar o crear la pista de Bajo
+        let bassTrack = state.tracks.find(t => /bajo|bass|808/i.test(t.name));
+        if (!bassTrack) {
+          const id = state.nextTrackId++;
+          bassTrack = { id, name: `Pista ${id}: Bajo`, color: '#f59e0b', preset: 'bass', muted: false, solo: false, notes: [] };
+          state.tracks.push(bassTrack);
+        }
+
+        // Agrupar las notas de piano que empiezan casi al mismo tiempo (acordes)
+        const sorted = [...sourceTrack.notes].sort((a, b) => a.startSec - b.startSec);
+        const groups = [];
+        sorted.forEach(n => {
+          const last = groups[groups.length - 1];
+          if (last && Math.abs(n.startSec - last.startSec) < 0.08) {
+            last.notes.push(n);
+            last.endSec = Math.max(last.endSec, n.startSec + n.durationSec);
+          } else {
+            groups.push({ startSec: n.startSec, endSec: n.startSec + n.durationSec, notes: [n] });
+          }
+        });
+
+        const beatSec = 60 / state.bpm;
+        const genre = state.drumPattern; // 'reggaeton', 'dembow', 'trap', 'boombap', 'none'
+        const newBassNotes = [];
+
+        groups.forEach(g => {
+          // Nota más grave del acorde = fundamental del bajo
+          const lowest = Math.min(...g.notes.map(n => n.midi));
+          let bassMidi = lowest;
+          while (bassMidi > 47) bassMidi -= 12; // Octava de bajo (C2 - B2)
+          while (bassMidi < 36) bassMidi += 12;
+
+          const dur = Math.max(0.25, g.endSec - g.startSec);
+
+          if (genre === 'reggaeton' || genre === 'dembow') {
+            // Golpes largos y firmes en el 1 y síncopa suave
+            const step = beatSec;
+            for (let t = g.startSec; t < g.endSec - 0.05; t += step) {
+              const hitDur = Math.min(step * 0.72, g.endSec - t);
+              newBassNotes.push({ midi: bassMidi, startSec: t, durationSec: Math.max(0.15, hitDur), velocity: 105 });
+            }
+          } else if (genre === 'trap') {
+            // 808 largo con un pequeño rebote si el acorde dura bastante
+            newBassNotes.push({ midi: bassMidi, startSec: g.startSec, durationSec: Math.min(dur, beatSec * 2.5), velocity: 110 });
+            if (dur > beatSec * 3) {
+              newBassNotes.push({ midi: bassMidi, startSec: g.startSec + beatSec * 2.5, durationSec: Math.max(0.2, dur - beatSec * 2.5), velocity: 95 });
+            }
+          } else if (genre === 'boombap') {
+            // Groove clásico: golpe fuerte en el 1 y una nota corta de apoyo
+            newBassNotes.push({ midi: bassMidi, startSec: g.startSec, durationSec: Math.min(dur, beatSec * 1.5), velocity: 105 });
+            if (dur > beatSec * 2) {
+              newBassNotes.push({ midi: bassMidi, startSec: g.startSec + beatSec * 2, durationSec: Math.min(beatSec * 0.9, dur - beatSec * 2), velocity: 92 });
+            }
+          } else {
+            // Sostenido acorde al piano
+            newBassNotes.push({ midi: bassMidi, startSec: g.startSec, durationSec: dur, velocity: 105 });
+          }
+        });
+
+        bassTrack.notes = [...bassTrack.notes, ...newBassNotes];
+        state.activeTrackId = bassTrack.id;
+        state.preset = 'bass';
+        document.getElementById('presetSelect').value = 'bass';
+        renderTrackList();
+        updateRollStats();
+        updateOutOfScaleIndicator();
+        showToast(`⚡ Auto-Bajo añadido (${newBassNotes.length} notas) sin borrar tu melodía`);
       });
 
       // Zoom del Piano Roll
@@ -2439,6 +2656,7 @@
       resizeCanvas();
       renderTrackList();
       updateRollStats();
+      updateOutOfScaleIndicator();
       applyScaleChange();
       drawPianoRoll();
     }
