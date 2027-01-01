@@ -37,7 +37,7 @@
     { "paso": 3, "proceso": "EQ correctivo", "plugin_fl": "Fruity Parametric EQ 2", "fijo_entre_voces": false },
     { "paso": 4, "proceso": "Autonivelación multibanda", "plugin_fl": "Maximus", "fijo_entre_voces": true },
     { "paso": 5, "proceso": "Aire / Brillo armónico", "plugin_fl": "Fruity Parametric EQ 2 (High Shelf 8-10 kHz)", "fijo_entre_voces": false },
-    { "paso": 6, "proceso": "De-Esser", "plugin_fl": "Maximus", "fijo_entre_voces": true },
-    { "paso": 7, "proceso": "Control de resonancias (~8 kHz)", "plugin_fl": "Maximus", "fijo_entre_voces": true }
+    { "paso": 6, "proceso": "De-Esser", "plugin_fl": "Maximus (banda aguda)", "fijo_entre_voces": true },
+    { "paso": 7, "proceso": "Control de resonancias (~8 kHz)", "plugin_fl": "Maximus (ataque/release lento)", "fijo_entre_voces": true }
   ]
-}<FollowUp label="¿Quieres que agreguemos un botón para exportar este JSON desde tu app?" query="Agrégale a mi código HTML de FL Mixing Logic un botón para exportar o copiar el JSON de mezcla de 2 voces."/>
+}
