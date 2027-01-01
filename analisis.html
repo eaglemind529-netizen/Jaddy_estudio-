@@ -77,7 +77,6 @@
         <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-3">
                 <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-fl-orange to-fl-amber flex items-center justify-center shadow-lg glow-orange">
-                    <!-- Icono SVG estilo perilla/EQ -->
                     <svg class="w-5 h-5 text-black" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v-4m4 4V8m4 8v-6m4 6V6m4 10v-3"/>
                     </svg>
@@ -90,35 +89,29 @@
                 </div>
             </div>
 
-            <!-- Navegación por pestañas en móvil/desktop -->
+            <!-- Navegación por pestañas -->
             <nav class="flex items-center gap-1.5 bg-fl-bg p-1 rounded-xl border border-fl-border overflow-x-auto">
-                <button onclick="switchTab('logic')" id="tab-logic" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-fl-orange text-black shadow whitespace-nowrap">
+                <button type="button" onclick="switchTab('logic')" id="tab-logic" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-fl-orange text-black shadow whitespace-nowrap">
                     Motor de Lógica
                 </button>
-                <button onclick="switchTab('setup')" id="tab-setup" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-300 hover:text-white whitespace-nowrap flex items-center gap-1.5">
+                <button type="button" onclick="switchTab('setup')" id="tab-setup" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-300 hover:text-white whitespace-nowrap flex items-center gap-1.5">
                     <span class="w-2 h-2 rounded-full bg-fl-green"></span>
                     Mi Setup & Acústica
                 </button>
-                <button onclick="switchTab('bpm')" id="tab-bpm" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-300 hover:text-white whitespace-nowrap">
+                <button type="button" onclick="switchTab('bpm')" id="tab-bpm" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-300 hover:text-white whitespace-nowrap">
                     Calculadora BPM
                 </button>
-                <button onclick="switchTab('checklist')" id="tab-checklist" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-300 hover:text-white whitespace-nowrap">
+                <button type="button" onclick="switchTab('checklist')" id="tab-checklist" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-300 hover:text-white whitespace-nowrap">
                     Checklist Rápido
                 </button>
-                <button onclick="switchTab('levels')" id="tab-levels" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-300 hover:text-white whitespace-nowrap">
+                <button type="button" onclick="switchTab('levels')" id="tab-levels" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-300 hover:text-white whitespace-nowrap">
                     Niveles y Master
                 </button>
-                <button onclick="switchTab('vocal')" id="tab-vocal" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-300 hover:text-white whitespace-nowrap flex items-center gap-1.5">
+                <button type="button" onclick="switchTab('vocal')" id="tab-vocal" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-300 hover:text-white whitespace-nowrap flex items-center gap-1.5">
                     <span class="w-2 h-2 rounded-full bg-fl-orange"></span>
                     Analizar Voz
                 </button>
-                <a href="vocal_analyzer.html" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-fl-cyan hover:text-white whitespace-nowrap">
-                    App Voz ↗
-                </a>
-                <a href="vocal_cleaner_studio.html" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-fl-green hover:text-white whitespace-nowrap">
-                    Clean Lab ↗
-                </a>
-                <button onclick="switchTab('ai')" id="tab-ai" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-300 hover:text-white whitespace-nowrap flex items-center gap-1.5">
+                <button type="button" onclick="switchTab('ai')" id="tab-ai" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-300 hover:text-white whitespace-nowrap flex items-center gap-1.5">
                     <span class="w-2 h-2 rounded-full bg-fl-cyan animate-pulse"></span>
                     Asistente IA
                 </button>
@@ -133,7 +126,6 @@
         <!-- VISTA 1: MOTOR DE LÓGICA DE MEZCLA         -->
         <!-- ========================================== -->
         <div id="view-logic" class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-
             <!-- Sidebar Izquierda: Selector de Instrumento -->
             <aside class="lg:col-span-3 space-y-4">
                 <div class="bg-fl-panel border border-fl-border rounded-2xl p-4">
@@ -143,15 +135,12 @@
                         </svg>
                         Selecciona Elemento
                     </h2>
-                    <div id="instrument-selector" class="space-y-4 max-h-[70vh] overflow-y-auto pr-1">
-                        <!-- Generado dinámicamente por JS -->
-                    </div>
+                    <div id="instrument-selector" class="space-y-4 max-h-[70vh] overflow-y-auto pr-1"></div>
                 </div>
             </aside>
 
             <!-- Panel Central/Derecho: Detalle Técnico & EQ -->
             <section class="lg:col-span-9 space-y-5">
-
                 <!-- Aviso Inteligente Adaptado a "Mi Setup" -->
                 <div id="setup-smart-banner" class="bg-fl-panel border border-fl-green/40 rounded-2xl p-4 flex flex-wrap items-start gap-3">
                     <div class="p-2 rounded-lg bg-fl-green/15 text-fl-green shrink-0">
@@ -161,10 +150,15 @@
                     </div>
                     <div class="flex-1 min-w-[200px]">
                         <div class="flex flex-wrap items-center justify-between gap-2">
-                            <h4 class="text-xs font-mono font-bold uppercase tracking-wider text-fl-green">Adaptación a tu Setup y Acústica</h4>
-                            <button onclick="switchTab('setup')" class="text-[11px] font-mono text-fl-cyan hover:underline">Editar Mi Setup →</button>
+                        <h4 class="text-xs font-mono font-bold uppercase tracking-wider text-fl-green">Adaptación a tu Setup y Acústica</h4>
+                        <div class="flex items-center gap-3">
+                            <span id="guide-source-badge" class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-fl-card border border-fl-border text-fl-cyan">
+                                Cerebro: Respaldo local
+                            </span>
+                            <button type="button" onclick="switchTab('setup')" class="text-[11px] font-mono text-fl-cyan hover:underline">Editar Mi Setup →</button>
                         </div>
-                        <p id="setup-banner-text" class="text-xs text-slate-300 mt-1 leading-relaxed"></p>
+                    </div>
+                    <p id="setup-banner-text" class="text-xs text-slate-300 mt-1 leading-relaxed"></p>
                     </div>
                 </div>
 
@@ -182,7 +176,7 @@
                     <div class="flex flex-col items-end">
                         <span class="text-[11px] font-mono text-slate-400 uppercase">Paneo Recomendado</span>
                         <span id="inst-pan" class="text-sm font-bold text-fl-cyan bg-fl-cyan/10 border border-fl-cyan/30 px-3 py-1 rounded-lg mt-1">
-                            Estéreo (o 15-25% L/R si hay 2 melodías)
+                            Estéreo
                         </span>
                     </div>
                 </div>
@@ -202,15 +196,12 @@
                     </div>
 
                     <div class="bg-[#0d0f12] border border-fl-border rounded-xl p-2 overflow-hidden">
-                        <svg id="eq-svg" viewBox="0 0 800 240" class="w-full h-auto block select-none">
-                            <!-- Contenido dibujado dinámicamente por JS -->
-                        </svg>
+                        <svg id="eq-svg" viewBox="0 0 800 240" class="w-full h-auto block select-none"></svg>
                     </div>
                 </div>
 
                 <!-- Receta Paso a Paso de Frecuencias -->
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <!-- Corte Limpio -->
                     <div class="bg-fl-card border border-fl-border rounded-2xl p-4">
                         <div class="flex items-center gap-2 mb-2">
                             <span class="w-6 h-6 rounded-md bg-fl-red/20 text-fl-red flex items-center justify-center text-xs font-bold">1</span>
@@ -219,7 +210,6 @@
                         <p id="eq-cut" class="text-sm text-slate-200 leading-relaxed font-medium"></p>
                     </div>
 
-                    <!-- Zonas de Conflicto -->
                     <div class="bg-fl-card border border-fl-border rounded-2xl p-4">
                         <div class="flex items-center gap-2 mb-2">
                             <span class="w-6 h-6 rounded-md bg-fl-amber/20 text-fl-amber flex items-center justify-center text-xs font-bold">2</span>
@@ -228,7 +218,6 @@
                         <p id="eq-sub" class="text-sm text-slate-200 leading-relaxed font-medium"></p>
                     </div>
 
-                    <!-- Zonas de Presencia -->
                     <div class="bg-fl-card border border-fl-border rounded-2xl p-4">
                         <div class="flex items-center gap-2 mb-2">
                             <span class="w-6 h-6 rounded-md bg-fl-green/20 text-fl-green flex items-center justify-center text-xs font-bold">3</span>
@@ -240,7 +229,6 @@
 
                 <!-- Dinámica y Espacio -->
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <!-- Compresión -->
                     <div class="bg-fl-panel border border-fl-border rounded-2xl p-5">
                         <h3 class="text-sm font-bold text-white mb-3 flex items-center gap-2">
                             <svg class="w-4 h-4 text-fl-cyan" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -249,13 +237,10 @@
                             Dinámica y Compresión
                         </h3>
                         <p id="comp-plugin" class="text-xs font-mono text-fl-orange mb-3"></p>
-                        <div id="comp-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-                            <!-- Valores dinámicos -->
-                        </div>
+                        <div id="comp-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
                         <p id="comp-note" class="text-xs text-slate-400 mt-3 leading-relaxed"></p>
                     </div>
 
-                    <!-- Espacio y Efectos -->
                     <div class="bg-fl-panel border border-fl-border rounded-2xl p-5">
                         <h3 class="text-sm font-bold text-white mb-3 flex items-center gap-2">
                             <svg class="w-4 h-4 text-fl-cyan" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -263,9 +248,7 @@
                             </svg>
                             Espacio y Efectos Nativos
                         </h3>
-                        <div id="space-details" class="space-y-2.5 text-sm text-slate-200">
-                            <!-- Valores dinámicos -->
-                        </div>
+                        <div id="space-details" class="space-y-2.5 text-sm text-slate-200"></div>
                     </div>
                 </div>
 
@@ -284,12 +267,11 @@
                         </div>
                     </div>
                 </div>
-
             </section>
         </div>
 
         <!-- ========================================== -->
-        <!-- VISTA 1.5: MI SETUP & ACÚSTICA             -->
+        <!-- VISTA 2: MI SETUP & ACÚSTICA               -->
         <!-- ========================================== -->
         <div id="view-setup" class="hidden space-y-5">
             <div class="bg-fl-panel border border-fl-border rounded-2xl p-6">
@@ -400,21 +382,16 @@
                         </p>
                     </div>
                     <div class="flex items-center gap-2">
-                        <button id="room-scan-btn" onclick="startRoomAcousticScan()"
+                        <button id="room-scan-btn" type="button" onclick="startRoomAcousticScan()"
                             class="px-4 py-2 rounded-xl bg-fl-cyan text-black font-bold text-xs hover:brightness-110 transition flex items-center gap-2">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/>
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 10v2a7 7 0 01-14 0v-2M12 19v4M8 23h8"/>
-                            </svg>
                             Iniciar Prueba (5s)
                         </button>
-                        <button id="room-clear-btn" onclick="clearRoomMeasurement()" class="hidden px-3 py-2 rounded-xl bg-fl-card border border-fl-border text-xs text-slate-300 hover:text-white transition">
+                        <button id="room-clear-btn" type="button" onclick="clearRoomMeasurement()" class="hidden px-3 py-2 rounded-xl bg-fl-card border border-fl-border text-xs text-slate-300 hover:text-white transition">
                             Borrar
                         </button>
                     </div>
                 </div>
 
-                <!-- Barra de progreso y estado -->
                 <div id="room-scan-status-box" class="hidden mb-4">
                     <div class="flex items-center justify-between text-xs font-mono mb-1.5">
                         <span id="room-scan-instruction" class="text-fl-cyan font-bold">Preparando micrófono...</span>
@@ -426,7 +403,6 @@
                     <canvas id="room-scan-meter" class="w-full h-14 mt-3 bg-fl-bg rounded-xl border border-fl-border block"></canvas>
                 </div>
 
-                <!-- Resultados de la medición -->
                 <div id="room-scan-results" class="hidden grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div class="bg-fl-card border border-fl-border rounded-xl p-4">
                         <div class="text-[11px] font-mono uppercase text-slate-400">Piso de Ruido (Silencio)</div>
@@ -448,7 +424,7 @@
         </div>
 
         <!-- ========================================== -->
-        <!-- VISTA 2: CALCULADORA DE TIEMPOS POR BPM    -->
+        <!-- VISTA 3: CALCULADORA DE TIEMPOS POR BPM    -->
         <!-- ========================================== -->
         <div id="view-bpm" class="hidden max-w-4xl mx-auto space-y-5">
             <div class="bg-fl-panel border border-fl-border rounded-2xl p-6">
@@ -466,16 +442,14 @@
                     </div>
                 </div>
 
-                <!-- Presets rápidos de géneros urbanos -->
                 <div class="flex flex-wrap gap-2 mb-6">
-                    <button onclick="setBPM(90)" class="px-3 py-1.5 rounded-lg bg-fl-card hover:border-fl-orange border border-fl-border text-xs font-mono text-slate-300 transition">Reggaeton (90)</button>
-                    <button onclick="setBPM(100)" class="px-3 py-1.5 rounded-lg bg-fl-card hover:border-fl-orange border border-fl-border text-xs font-mono text-slate-300 transition">Afro (100)</button>
-                    <button onclick="setBPM(118)" class="px-3 py-1.5 rounded-lg bg-fl-card hover:border-fl-orange border border-fl-border text-xs font-mono text-slate-300 transition">Dembow (118)</button>
-                    <button onclick="setBPM(130)" class="px-3 py-1.5 rounded-lg bg-fl-card hover:border-fl-orange border border-fl-border text-xs font-mono text-slate-300 transition">Rap RD (130)</button>
-                    <button onclick="setBPM(140)" class="px-3 py-1.5 rounded-lg bg-fl-card hover:border-fl-orange border border-fl-border text-xs font-mono text-slate-300 transition">Trap / Drill (140)</button>
+                    <button type="button" onclick="setBPM(90)" class="px-3 py-1.5 rounded-lg bg-fl-card hover:border-fl-orange border border-fl-border text-xs font-mono text-slate-300 transition">Reggaeton (90)</button>
+                    <button type="button" onclick="setBPM(100)" class="px-3 py-1.5 rounded-lg bg-fl-card hover:border-fl-orange border border-fl-border text-xs font-mono text-slate-300 transition">Afro (100)</button>
+                    <button type="button" onclick="setBPM(118)" class="px-3 py-1.5 rounded-lg bg-fl-card hover:border-fl-orange border border-fl-border text-xs font-mono text-slate-300 transition">Dembow (118)</button>
+                    <button type="button" onclick="setBPM(130)" class="px-3 py-1.5 rounded-lg bg-fl-card hover:border-fl-orange border border-fl-border text-xs font-mono text-slate-300 transition">Rap RD (130)</button>
+                    <button type="button" onclick="setBPM(140)" class="px-3 py-1.5 rounded-lg bg-fl-card hover:border-fl-orange border border-fl-border text-xs font-mono text-slate-300 transition">Trap / Drill (140)</button>
                 </div>
 
-                <!-- Resultados -->
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div class="bg-fl-card border border-fl-border rounded-2xl p-4">
                         <h3 class="text-xs font-mono font-bold uppercase text-fl-orange mb-3">Reverb (Pre-delay y Decay)</h3>
@@ -490,7 +464,7 @@
         </div>
 
         <!-- ========================================== -->
-        <!-- VISTA 2.5: CHECKLIST RÁPIDO INFALIBLE      -->
+        <!-- VISTA 4: CHECKLIST RÁPIDO INFALIBLE        -->
         <!-- ========================================== -->
         <div id="view-checklist" class="hidden max-w-4xl mx-auto space-y-5">
             <div class="bg-fl-panel border border-fl-border rounded-2xl p-6">
@@ -499,12 +473,11 @@
                         <h2 class="text-xl font-extrabold text-white">Flujo de Mezcla Rápido <span class="text-fl-orange">(Cero Fallos)</span></h2>
                         <p class="text-sm text-slate-400 mt-1">Sigue este orden lógico para no atrasarte ni dar vueltas en círculos. Tu progreso se guarda solo.</p>
                     </div>
-                    <button onclick="resetChecklist()" class="px-3 py-1.5 rounded-lg bg-fl-card border border-fl-border hover:border-fl-red text-xs font-mono text-slate-300 hover:text-fl-red transition">
+                    <button type="button" onclick="resetChecklist()" class="px-3 py-1.5 rounded-lg bg-fl-card border border-fl-border hover:border-fl-red text-xs font-mono text-slate-300 hover:text-fl-red transition">
                         Reiniciar Pista
                     </button>
                 </div>
 
-                <!-- Barra de progreso -->
                 <div class="mb-5">
                     <div class="flex items-center justify-between text-xs font-mono mb-1.5">
                         <span class="text-slate-400">Progreso de tu mezcla</span>
@@ -515,14 +488,12 @@
                     </div>
                 </div>
 
-                <div id="checklist-container" class="space-y-2.5">
-                    <!-- Generado dinámicamente por JS -->
-                </div>
+                <div id="checklist-container" class="space-y-2.5"></div>
             </div>
         </div>
 
         <!-- ========================================== -->
-        <!-- VISTA 2.7: NIVELES, HEADROOM Y FASE        -->
+        <!-- VISTA 5: NIVELES, HEADROOM Y FASE          -->
         <!-- ========================================== -->
         <div id="view-levels" class="hidden max-w-5xl mx-auto space-y-5">
             <div class="bg-fl-panel border border-fl-border rounded-2xl p-6">
@@ -534,19 +505,15 @@
                         </p>
                     </div>
                     <div class="flex flex-wrap gap-1.5">
-                        <button onclick="renderLevels('trap')" id="lvl-btn-trap" class="px-3 py-1.5 rounded-lg text-xs font-mono font-bold bg-fl-orange text-black transition">Trap / Drill</button>
-                        <button onclick="renderLevels('reggaeton')" id="lvl-btn-reggaeton" class="px-3 py-1.5 rounded-lg text-xs font-mono font-bold bg-fl-card border border-fl-border text-slate-300 hover:text-white transition">Reggaeton / Afro</button>
-                        <button onclick="renderLevels('dembow')" id="lvl-btn-dembow" class="px-3 py-1.5 rounded-lg text-xs font-mono font-bold bg-fl-card border border-fl-border text-slate-300 hover:text-white transition">Dembow / Rap RD</button>
+                        <button type="button" onclick="renderLevels('trap')" id="lvl-btn-trap" class="px-3 py-1.5 rounded-lg text-xs font-mono font-bold bg-fl-orange text-black transition">Trap / Drill</button>
+                        <button type="button" onclick="renderLevels('reggaeton')" id="lvl-btn-reggaeton" class="px-3 py-1.5 rounded-lg text-xs font-mono font-bold bg-fl-card border border-fl-border text-slate-300 hover:text-white transition">Reggaeton / Afro</button>
+                        <button type="button" onclick="renderLevels('dembow')" id="lvl-btn-dembow" class="px-3 py-1.5 rounded-lg text-xs font-mono font-bold bg-fl-card border border-fl-border text-slate-300 hover:text-white transition">Dembow / Rap RD</button>
                     </div>
                 </div>
 
-                <!-- Lista de niveles objetivo con barras visuales -->
-                <div id="levels-list" class="space-y-2.5">
-                    <!-- Generado dinámicamente por JS -->
-                </div>
+                <div id="levels-list" class="space-y-2.5"></div>
             </div>
 
-            <!-- Tarjetas de Master sin saturar y Fase -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div class="bg-fl-panel border border-fl-green/40 rounded-2xl p-5">
                     <h3 class="text-sm font-bold text-white mb-2 flex items-center gap-2">
@@ -554,10 +521,10 @@
                         Cómo llegar a Volumen Alto sin Saturar
                     </h3>
                     <div class="space-y-2 text-xs text-slate-300 leading-relaxed">
-                        <p>• <b class="text-white">Paso 1 (Balance):</b> Con los niveles de arriba, tu Master debe picar entre <span class="text-fl-green font-mono">-6 dB y -3 dB</span> (nunca en rojo).</p>
-                        <p>• <b class="text-white">Paso 2 (Soft Clipper):</b> En el Master pon <span class="text-fl-orange font-mono">Fruity Soft Clipper</span> para redondear los picos del Kick y Snare sin distorsión fea.</p>
-                        <p>• <b class="text-white">Paso 3 (Fruity Limiter):</b> Sube la perilla <span class="text-fl-cyan font-mono">Gain</span> hasta ganar +3 a +6 dB de volumen. Deja el <span class="text-fl-cyan font-mono">Ceiling en -0.3 dB</span>.</p>
-                        <p>• <b class="text-white">Regla de oro:</b> Si suena aplastado o distorsiona, el problema NO es el Master: es que el Kick o el 808 están muy altos en la mezcla.</p>
+                        <p>• <b class="text-white">Paso 1 (Balance):</b> Con los niveles de arriba, tu Master debe picar entre <span class="text-fl-green font-mono">-6 dB y -3 dB</span>.</p>
+                        <p>• <b class="text-white">Paso 2 (Soft Clipper):</b> En el Master pon <span class="text-fl-orange font-mono">Fruity Soft Clipper</span> para redondear picos del Kick y Snare.</p>
+                        <p>• <b class="text-white">Paso 3 (Fruity Limiter):</b> Sube <span class="text-fl-cyan font-mono">Gain</span> hasta ganar +3 a +6 dB con <span class="text-fl-cyan font-mono">Ceiling en -0.3 dB</span>.</p>
+                        <p>• <b class="text-white">Regla de oro:</b> Si suena aplastado, baja el Kick o el 808 en la mezcla antes de forzar el Master.</p>
                     </div>
                 </div>
 
@@ -567,17 +534,17 @@
                         Cero Desfase (Regla de Mono y Fase)
                     </h3>
                     <div class="space-y-2 text-xs text-slate-300 leading-relaxed">
-                        <p>• <b class="text-white">100% Mono abajo de 120 Hz:</b> Kick, 808 y Bajo siempre al centro. Si los abres en estéreo se cancelan y pierden peso.</p>
-                        <p>• <b class="text-white">Cuidado con el Stereo Enhancer:</b> No uses "Phase Offset" extremo en la voz principal ni en el bus del beat.</p>
-                        <p>• <b class="text-white">Kick vs 808 en fase:</b> Si al sonar juntos se pierde el golpe, dale a <span class="text-fl-orange font-mono">Reverse Polarity</span> en el sampler del Kick y quédate con el que pegue más fuerte.</p>
-                        <p>• <b class="text-white">Prueba final:</b> Pon la perilla de separación estéreo del Master en <b class="text-white">100% Mono (derecha)</b> 3 segundos. Si nada desaparece, no tienes problemas de fase.</p>
+                        <p>• <b class="text-white">100% Mono abajo de 120 Hz:</b> Kick, 808 y Bajo siempre al centro.</p>
+                        <p>• <b class="text-white">Cuidado con Stereo Enhancer:</b> Evita Phase Offset extremo en la voz principal.</p>
+                        <p>• <b class="text-white">Kick vs 808 en fase:</b> Prueba <span class="text-fl-orange font-mono">Reverse Polarity</span> si pierden pegada al sumar.</p>
+                        <p>• <b class="text-white">Prueba final:</b> Pon el Master en 100% Mono 3 segundos para confirmar que nada desaparece.</p>
                     </div>
                 </div>
             </div>
         </div>
 
         <!-- ========================================== -->
-        <!-- VISTA 2.9: ANALIZADOR DE VOZ SUBIDA (LOCAL)  -->
+        <!-- VISTA 6: ANALIZADOR DE VOZ + 2 VOCES COLAB -->
         <!-- ========================================== -->
         <div id="view-vocal" class="hidden max-w-5xl mx-auto space-y-5">
             <div class="bg-fl-panel border border-fl-border rounded-2xl p-6">
@@ -585,20 +552,20 @@
                     <div>
                         <h2 class="text-xl font-extrabold text-white">Analizador de Voz Exportada <span class="text-fl-orange">(WAV / MP3 / OGG)</span></h2>
                         <p class="text-sm text-slate-400 mt-1">
-                            Sube tu toma de voz (100% local en tu navegador, sin subir archivos). Te da una <strong class="text-white">guía estimada</strong> de corte, caja, sibilancia y ganancia para FL Studio.
+                            Sube tu toma de voz (100% local en tu navegador). Incluye diagnóstico espectral, simulador A/B y lógica de colaboración de 2 voces.
                         </p>
                     </div>
                     <label class="px-4 py-2.5 rounded-xl bg-fl-orange text-black font-bold text-xs cursor-pointer hover:brightness-110 transition">
                         Subir Audio de Voz
-                        <input id="vocal-file-input" type="file" accept="audio/*" onchange="analyzeUploadedVocal(event)" class="hidden">
+                        <input id="vocal-file-input" type="file" accept="audio/*" onchange="runVocalDiagnosis(event)" class="hidden">
                     </label>
                 </div>
 
                 <div id="vocal-status" class="text-xs font-mono text-slate-400 bg-fl-bg border border-fl-border rounded-xl px-4 py-3">
-                    Esperando archivo... Tip: exporta tu voz seca (sin reverb ni delay) para que la lectura sea más limpia. Para limpiar eco/ruido y exportar WAV, usa <b>App Voz ↗</b>.
+                    Esperando archivo... Tip: exporta tu voz seca (sin reverb ni delay) para una lectura más limpia.
                 </div>
 
-                <!-- Reproductor del archivo de voz subido -->
+                <!-- Reproductor -->
                 <div id="vocal-player-wrap" class="hidden mt-3 bg-fl-bg border border-fl-border rounded-xl p-3 flex flex-wrap items-center justify-between gap-3">
                     <div class="text-xs font-mono text-slate-300">
                         <span class="text-fl-cyan font-bold">Escuchar voz:</span>
@@ -607,7 +574,7 @@
                     <audio id="vocal-tab-player" controls preload="metadata" class="w-full sm:w-96 h-9"></audio>
                 </div>
 
-                <!-- Vista previa A/B rápida (Original vs Procesado) -->
+                <!-- Simulador A/B -->
                 <div id="vocal-ab-box" class="hidden mt-3 bg-fl-card border border-fl-cyan/40 rounded-xl p-3 flex flex-wrap items-center justify-between gap-3">
                     <div class="text-xs font-mono text-slate-300">
                         <span class="text-fl-cyan font-bold">Simulador A/B:</span>
@@ -621,7 +588,7 @@
                     </div>
                 </div>
 
-                <!-- Espectro promedio de la toma -->
+                <!-- Espectro -->
                 <div id="vocal-spectrum-box" class="hidden mt-4">
                     <div class="flex items-center justify-between text-[11px] font-mono text-slate-400 mb-1.5">
                         <span>Espectro Promedio de tu Toma (20 Hz – 16 kHz)</span>
@@ -655,15 +622,60 @@
                 </div>
             </div>
 
-            <!-- Receta final en FL Studio -->
+            <!-- Receta final -->
             <div id="vocal-recipe-box" class="hidden bg-fl-panel border border-fl-orange/40 rounded-2xl p-5">
                 <h3 class="text-xs font-mono font-bold uppercase text-fl-orange mb-2">Guía Rápida para tu Mixer en FL Studio</h3>
                 <div id="vocal-recipe-list" class="space-y-1.5 text-xs text-slate-200 leading-relaxed"></div>
             </div>
+
+            <!-- Guía Conectada de Colaboración (guia_mezcla_2_voces.md) -->
+            <div id="collab-guide-box" class="bg-fl-panel border border-fl-cyan/40 rounded-2xl p-5"></div>
+
+            <!-- Modo Colaboración: 1 Voz vs 2 Voces (FL Studio Nativos) -->
+            <div class="bg-fl-panel border border-fl-cyan/40 rounded-2xl p-6 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h3 class="text-base font-extrabold text-white flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-fl-cyan"></span>
+                            Modo Colaboración (2 Voces en FL Studio)
+                        </h3>
+                        <p class="text-xs text-slate-400 mt-1">
+                            Mezcla primero la <strong class="text-white">Voz 1 (referencia)</strong>. Mantén fijos los procesos dinámicos y empareja solo el balance tonal de la <strong class="text-fl-orange">Voz 2</strong>.
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-1.5 bg-fl-bg p-1 rounded-xl border border-fl-border">
+                        <button id="logic-mode-solo" type="button" onclick="setVocalMode('solo')"
+                                class="px-3 py-1.5 rounded-lg text-xs font-mono font-bold bg-fl-orange text-black transition">
+                            1 Voz (Sola)
+                        </button>
+                        <button id="logic-mode-duo" type="button" onclick="setVocalMode('duo')"
+                                class="px-3 py-1.5 rounded-lg text-xs font-mono font-bold text-slate-300 hover:text-white transition">
+                            2 Voces (Colab)
+                        </button>
+                    </div>
+                </div>
+
+                <div id="logic-duo-panel" class="hidden space-y-4">
+                    <div class="bg-fl-bg border border-fl-orange/40 rounded-xl p-3 text-xs text-slate-200 leading-relaxed">
+                        <span class="text-fl-orange font-mono font-bold uppercase">Nota de rendimiento (4GB RAM):</span>
+                        Consolida o exporta en WAV la Voz 1 una vez definida su referencia antes de cargar cadenas pesadas en la Voz 2.
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="bg-fl-card border border-fl-green/30 rounded-xl p-4 space-y-2">
+                            <h4 class="text-xs font-mono font-bold uppercase text-fl-green">Fijos (Mismo preset en ambas)</h4>
+                            <div id="logic-fixed-list" class="space-y-2 text-xs text-slate-200"></div>
+                        </div>
+                        <div class="bg-fl-card border border-fl-orange/30 rounded-xl p-4 space-y-2">
+                            <h4 class="text-xs font-mono font-bold uppercase text-fl-orange">A Emparejar (Según toma/micrófono)</h4>
+                            <div id="logic-match-list" class="space-y-2 text-xs text-slate-200"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
 
         <!-- ========================================== -->
-        <!-- VISTA 3: ASISTENTE INTELIGENTE (GEMINI)    -->
+        <!-- VISTA 7: ASISTENTE INTELIGENTE (GEMINI)    -->
         <!-- ========================================== -->
         <div id="view-ai" class="hidden max-w-4xl mx-auto space-y-5">
             <div class="bg-fl-panel border border-fl-border rounded-2xl p-6 glow-cyan">
@@ -677,20 +689,19 @@
                     </span>
                 </div>
                 <p class="text-sm text-slate-400">
-                    Describe tu problema exacto. La IA leerá automáticamente tu <span class="text-fl-green font-semibold">Mi Setup & Acústica</span> y te responderá con valores directos en <span class="font-mono text-white">Hz, dB y ms</span> usando <span class="text-fl-orange font-semibold">exclusivamente plugins nativos de FL Studio</span>.
+                    Describe tu problema exacto. La IA leerá automáticamente tu <span class="text-fl-green font-semibold">Mi Setup & Acústica</span> y responderá con valores en <span class="font-mono text-white">Hz, dB y ms</span> usando <span class="text-fl-orange font-semibold">exclusivamente plugins nativos de FL Studio</span>.
                 </p>
 
-                <!-- Ejemplos rápidos -->
                 <div class="mt-4 flex flex-wrap gap-2">
-                    <button onclick="fillPrompt('Tengo un piano principal en Re menor que está chocando con mi voz en un trap, ¿qué hago exactamente en FL Studio?')"
+                    <button type="button" onclick="fillPrompt('Tengo un piano principal en Re menor que está chocando con mi voz en un trap, ¿qué hago exactamente en FL Studio?')"
                             class="text-left text-xs bg-fl-card hover:border-fl-cyan border border-fl-border rounded-lg px-3 py-1.5 text-slate-300 transition">
                         "Piano chocando con voz en trap..."
                     </button>
-                    <button onclick="fillPrompt('¿Cómo hago que el 808 no tape el kick en un beat de dembow usando solo plugins nativos de FL Studio?')"
+                    <button type="button" onclick="fillPrompt('¿Cómo hago que el 808 no tape el kick en un beat de dembow usando solo plugins nativos de FL Studio?')"
                             class="text-left text-xs bg-fl-card hover:border-fl-cyan border border-fl-border rounded-lg px-3 py-1.5 text-slate-300 transition">
                         "808 tapando el kick en dembow..."
                     </button>
-                    <button onclick="fillPrompt('Mi voz principal suena encajonada y sin brillo grabada con un micrófono económico, dame la cadena exacta en FL Studio.')"
+                    <button type="button" onclick="fillPrompt('Mi voz principal suena encajonada y sin brillo grabada con un micrófono económico, dame la cadena exacta en FL Studio.')"
                             class="text-left text-xs bg-fl-card hover:border-fl-cyan border border-fl-border rounded-lg px-3 py-1.5 text-slate-300 transition">
                         "Voz encajonada y sin brillo..."
                     </button>
@@ -701,17 +712,13 @@
                           class="mt-4 w-full bg-fl-bg border border-fl-border focus:border-fl-cyan rounded-xl p-3 text-sm text-white placeholder-slate-500 focus:outline-none"></textarea>
 
                 <div class="mt-3 flex justify-end">
-                    <button id="ai-submit-btn" onclick="askGemini()"
+                    <button id="ai-submit-btn" type="button" onclick="askGemini()"
                             class="px-5 py-2.5 rounded-xl bg-fl-cyan text-black font-bold text-sm hover:brightness-110 transition flex items-center gap-2">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
-                        </svg>
                         Analizar con Lógica FL
                     </button>
                 </div>
             </div>
 
-            <!-- Contenedor de Respuesta -->
             <div id="ai-response-box" class="hidden bg-fl-panel border border-fl-border rounded-2xl p-6">
                 <div class="flex items-center justify-between mb-3">
                     <h3 class="text-xs font-mono font-bold uppercase text-fl-cyan">Diagnóstico Técnico (FL Studio Nativo)</h3>
@@ -719,12 +726,10 @@
                 <div id="ai-response-content" class="text-sm text-slate-200 leading-relaxed whitespace-pre-wrap"></div>
             </div>
         </div>
-
     </main>
 
-    <!-- Footer discreto -->
     <footer class="text-center py-4 text-[11px] font-mono text-slate-500 border-t border-fl-border mt-8">
-        FL Mixing Logic — Optimizado para plugins nativos de FL Studio (EQ 2, Limiter, Compressor, Reeverb 2, Delay 3, Soft Clipper, WaveShaper, Stereo Enhancer)
+        FL Mixing Logic — Jaddy INC • Optimizado para plugins nativos de FL Studio
     </footer>
 
     <script>
@@ -732,16 +737,12 @@
         // BASE DE DATOS DEL MOTOR DE LÓGICA DE MEZCLA (100% LOCAL)
         // ============================================================
         const mixingData = [
-            // --- BATERÍA ---
             {
-                id: 'kick',
-                category: 'Batería',
-                name: 'Kick (Bombo)',
-                desc: 'El motor rítmico y el golpe físico del beat. Necesita pegada clara sin ensuciar el sub-grave del 808.',
-                pan: 'Centro (Mono 100%)',
-                eqCut: 'HPF suave en 25–30 Hz (12 dB/oct) solo para limpiar rumble subsónico inaudible.',
-                eqSub: 'Atenúa -2 a -4 dB en 250–400 Hz (Q media) para quitar el sonido a "cartón" o encajonado.',
-                eqAdd: 'Realce +2 dB en 55–80 Hz (pecho/golpe) y +2 dB en 3–5 kHz si necesitas más "click" en audífonos o celulares.',
+                id: 'kick', category: 'Batería', name: 'Kick (Bombo)',
+                desc: 'El motor rítmico y el golpe físico del beat.', pan: 'Centro (Mono 100%)',
+                eqCut: 'HPF suave en 25–30 Hz (12 dB/oct).',
+                eqSub: 'Atenúa -2 a -4 dB en 250–400 Hz para quitar caja.',
+                eqAdd: 'Realce +2 dB en 55–80 Hz y +2 dB en 3–5 kHz.',
                 eqPoints: [
                     { freq: 28, db: -6, type: 'cut', label: 'HPF 28Hz' },
                     { freq: 65, db: 2.5, type: 'add', label: '65Hz +2dB' },
@@ -750,30 +751,20 @@
                 ],
                 compPlugin: 'Fruity Soft Clipper / Fruity Limiter',
                 compParams: [
-                    { k: 'Threshold', v: '-10 a -6 dB' },
-                    { k: 'Ratio', v: '4:1' },
-                    { k: 'Attack', v: '15–30 ms' },
-                    { k: 'Release', v: '50–100 ms' },
-                    { k: 'Knee', v: 'Media' }
+                    { k: 'Threshold', v: '-10 a -6 dB' }, { k: 'Ratio', v: '4:1' },
+                    { k: 'Attack', v: '15–30 ms' }, { k: 'Release', v: '50–100 ms' }, { k: 'Knee', v: 'Media' }
                 ],
-                compNote: 'Deja el Attack abierto (15-30 ms) para que pase el transiente del golpe. Usa Fruity Soft Clipper si quieres pegada urbana moderna.',
-                space: [
-                    'Reverb: Ninguna (0%). Si quieres textura en trap/boom bap, un toque mínimo en room.',
-                    'Delay: Ninguno.',
-                    'Estéreo: Mantén el Kick completamente en Mono (rueda de separación en el mixer hacia la derecha).'
-                ],
+                compNote: 'Deja pasar el transiente inicial antes de comprimir.',
+                space: ['Reverb: 0%.', 'Delay: Ninguno.', 'Estéreo: 100% Mono.'],
                 clashTitle: 'Kick vs 808 / Bajo',
-                clashSolution: 'Envía el Kick al canal del 808 con Sidechain en Fruity Limiter (compresor) para que el 808 baje -4 a -6 dB justo cuando golpea el Kick, con Attack 0.5 ms y Release rápido (60-120 ms).'
+                clashSolution: 'Sidechain desde Kick al 808 en Fruity Limiter (Attack 0.5 ms, Release 60–120 ms).'
             },
             {
-                id: 'snare',
-                category: 'Batería',
-                name: 'Snare / Caja',
-                desc: 'Marca el contratiempo y da carácter al beat. Debe sonar firme en los 200 Hz y brillante arriba.',
-                pan: 'Centro (Mono)',
-                eqCut: 'HPF en 100–130 Hz para que no compita con el Kick ni el 808.',
-                eqSub: 'Atenúa -2 a -3 dB en 400–600 Hz si suena hueco o nasal.',
-                eqAdd: 'Realce +2 dB en 180–220 Hz (cuerpo) y +2 a +3 dB en 4–8 kHz (bordonera/aire).',
+                id: 'snare', category: 'Batería', name: 'Snare / Caja',
+                desc: 'Marca el contratiempo y da cuerpo en medios-bajos.', pan: 'Centro (Mono)',
+                eqCut: 'HPF en 100–130 Hz.',
+                eqSub: 'Atenúa -2 a -3 dB en 400–600 Hz.',
+                eqAdd: 'Realce +2 dB en 200 Hz y +2.5 dB en 4–8 kHz.',
                 eqPoints: [
                     { freq: 115, db: -6, type: 'cut', label: 'HPF 115Hz' },
                     { freq: 200, db: 2.5, type: 'add', label: '200Hz +2dB' },
@@ -782,628 +773,158 @@
                 ],
                 compPlugin: 'Fruity Compressor / Fruity Soft Clipper',
                 compParams: [
-                    { k: 'Threshold', v: '-12 dB' },
-                    { k: 'Ratio', v: '3:1 a 4:1' },
-                    { k: 'Attack', v: '10–20 ms' },
-                    { k: 'Release', v: '60–120 ms' },
-                    { k: 'Gain', v: '+2 dB' }
+                    { k: 'Threshold', v: '-12 dB' }, { k: 'Ratio', v: '3:1 a 4:1' },
+                    { k: 'Attack', v: '10–20 ms' }, { k: 'Release', v: '60–120 ms' }, { k: 'Gain', v: '+2 dB' }
                 ],
-                compNote: 'Si el snare ya es un sample muy comprimido, usa solo Fruity Soft Clipper para controlar picos.',
-                space: [
-                    'Reverb (Fruity Reeverb 2): Envío sutil (10-15%), Decay 0.8–1.4 s, Low Cut en 300 Hz.',
-                    'Delay: Opcional en 1/8 muy bajo para rellenar en intros/puentes.',
-                    'Estéreo: Centro o muy ligeramente abierto en capas secundarias.'
-                ],
+                compNote: 'Controla picos sin apagar el golpe.',
+                space: ['Reverb (Fruity Reeverb 2): Decay 0.8–1.4 s, Low Cut 300 Hz.', 'Delay: Opcional 1/8 bajo.'],
                 clashTitle: 'Snare vs Voz Principal',
-                clashSolution: 'Los 2-4 kHz del snare pueden chocar con la claridad de la voz. Atenúa -1.5 a -2 dB en 2.5 kHz en el snare si la voz se esconde en el golpe.'
+                clashSolution: 'Atenúa -1.5 dB en 2.5 kHz del Snare si compite con la voz.'
             },
             {
-                id: 'clap',
-                category: 'Batería',
-                name: 'Clap',
-                desc: 'Aporta latigazo y anchura en los medios-agudos. Muy común en Trap, Reggaeton y Afro.',
-                pan: 'Centro (estéreo sutil)',
-                eqCut: 'HPF en 150–200 Hz para eliminar graves innecesarios.',
-                eqSub: 'Si suena muy áspero, baja -2 dB en 2.5–3.5 kHz.',
-                eqAdd: 'Realce +2 dB en 1.5–2 kHz (presencia) y shelf suave en 8–10 kHz.',
-                eqPoints: [
-                    { freq: 180, db: -6, type: 'cut', label: 'HPF 180Hz' },
-                    { freq: 1800, db: 2, type: 'add', label: '1.8kHz +2dB' },
-                    { freq: 3000, db: -2, type: 'sub', label: '3kHz -2dB' },
-                    { freq: 10000, db: 2, type: 'add', label: '10kHz +2dB' }
-                ],
-                compPlugin: 'Fruity Limiter',
-                compParams: [
-                    { k: 'Threshold', v: '-10 dB' },
-                    { k: 'Ratio', v: '3:1' },
-                    { k: 'Attack', v: '15 ms' },
-                    { k: 'Release', v: '80 ms' },
-                    { k: 'Knee', v: 'Suave' }
-                ],
-                compNote: 'Controla solo los picos más altos para que sume con el Snare sin disparar el bus de batería.',
-                space: [
-                    'Reverb (Fruity Reeverb 2): Decay 1.0–1.8 s, Wet 15–25%, High Cut en 8 kHz.',
-                    'Estéreo: Puedes usar Fruity Stereo Enhancer (ligeramente) si no quieres que tape el centro.'
-                ],
-                clashTitle: 'Clap vs Snare',
-                clashSolution: 'Si suenan juntos (layer), haz que el Snare mande en 200 Hz y el Clap en 1.5-8 kHz.'
-            },
-            {
-                id: 'hihat',
-                category: 'Batería',
-                name: 'Hi-Hats Cerrados',
-                desc: 'Llevan el groove y la energía de los agudos. Si están muy altos fatigan el oído rápidamente.',
-                pan: '10–25% L o R',
-                eqCut: 'HPF agresivo en 300–500 Hz (incluso hasta 800 Hz si solo quieres brillo fino).',
-                eqSub: 'Si tienen resonancia metálica molesta, busca y baja -3 a -5 dB entre 6–9 kHz (Q estrecha).',
-                eqAdd: 'High Shelf suave +1.5 dB en 12–14 kHz para aire.',
+                id: 'hihat', category: 'Batería', name: 'Hi-Hats Cerrados',
+                desc: 'Groove y energía de agudos.', pan: '10–25% L o R',
+                eqCut: 'HPF en 300–500 Hz.',
+                eqSub: 'Baja -3 a -5 dB en 6–9 kHz si hay resonancia metálica.',
+                eqAdd: 'High Shelf +1.5 dB en 12–14 kHz.',
                 eqPoints: [
                     { freq: 450, db: -6, type: 'cut', label: 'HPF 450Hz' },
                     { freq: 7500, db: -3.5, type: 'sub', label: '7.5kHz -3.5dB' },
                     { freq: 13000, db: 1.5, type: 'add', label: '13kHz +1.5dB' }
                 ],
-                compPlugin: 'No suele necesitar (o Limiter suave)',
-                compParams: [
-                    { k: 'Threshold', v: '-14 dB' },
-                    { k: 'Ratio', v: '2:1' },
-                    { k: 'Attack', v: '5 ms' },
-                    { k: 'Release', v: '40 ms' },
-                    { k: 'Knee', v: 'Media' }
-                ],
-                compNote: 'Es mejor controlar el volumen con velocity en el Piano Roll para que suenen naturales.',
-                space: [
-                    'Reverb: Muy poca (Room corto 0.3–0.6 s) o nada.',
-                    'Delay: 1/8 o tresillo muy bajo para dar movimiento en trap.',
-                    'Estéreo: Muévelos un poco del centro (15% L/R) para dejar la voz limpia.'
-                ],
-                clashTitle: 'Hi-Hats vs Sibilancia de la Voz ("S")',
-                clashSolution: 'Las "S" de la voz viven en 5-9 kHz. Si el hat compite ahí, bájalos un poco de volumen y atenúa ligeramente en 7 kHz.'
-            },
-            {
-                id: 'openhat',
-                category: 'Batería',
-                name: 'Open Hat',
-                desc: 'Acentúa transiciones y el groove abierto. Tiene una cola larga que puede ensuciar los agudos.',
-                pan: '25–40% L o R',
-                eqCut: 'HPF en 400–600 Hz.',
-                eqSub: 'Controla resonancias agudas entre 5–8 kHz (-2 a -4 dB).',
-                eqAdd: 'Shelf +1 dB en 12 kHz solo si suena opaco.',
-                eqPoints: [
-                    { freq: 500, db: -6, type: 'cut', label: 'HPF 500Hz' },
-                    { freq: 6500, db: -3, type: 'sub', label: '6.5kHz -3dB' },
-                    { freq: 12000, db: 1, type: 'add', label: '12kHz +1dB' }
-                ],
                 compPlugin: 'Fruity Limiter (opcional)',
                 compParams: [
-                    { k: 'Threshold', v: '-12 dB' },
-                    { k: 'Ratio', v: '2:1' },
-                    { k: 'Attack', v: '10 ms' },
-                    { k: 'Release', v: '100 ms' },
-                    { k: 'Knee', v: 'Suave' }
+                    { k: 'Threshold', v: '-14 dB' }, { k: 'Ratio', v: '2:1' },
+                    { k: 'Attack', v: '5 ms' }, { k: 'Release', v: '40 ms' }, { k: 'Knee', v: 'Media' }
                 ],
-                compNote: 'Recorta la cola (Out) en el sampler para que no se alargue demasiado sobre el siguiente golpe.',
-                space: [
-                    'Reverb: Sutil (0.8–1.2 s) si necesitas suavizar el corte.',
-                    'Paneo: Al lado contrario del Hi-Hat cerrado para crear amplitud.'
-                ],
-                clashTitle: 'Open Hat vs Hi-Hat Cerrado',
-                clashSolution: 'Panea uno a la izquierda y otro a la derecha. Así ambos respiran sin taparse.'
+                compNote: 'Ajusta el groove principalmente con velocity.',
+                space: ['Reverb: Muy corta (0.3–0.6 s).', 'Paneo: Ligero L/R.'],
+                clashTitle: 'Hi-Hats vs Sibilancia',
+                clashSolution: 'Evita exceso en 6–8 kHz para no chocar con las "S" de la voz.'
             },
             {
-                id: 'perc',
-                category: 'Batería',
-                name: 'Percusión / Dembow Loops',
-                desc: 'Congas, bongós, timbales, palos o loops de dembow/reggaeton que llenan el ritmo.',
-                pan: '20–50% L/R según elemento',
-                eqCut: 'HPF en 120–250 Hz para que no compitan con el Kick/Bajo.',
-                eqSub: 'Atenúa -2 a -3 dB en 300–500 Hz si el loop suena sucio o "bola".',
-                eqAdd: 'Un toque +1.5 dB en 2–5 kHz para definir el golpe de mano o baqueta.',
-                eqPoints: [
-                    { freq: 180, db: -6, type: 'cut', label: 'HPF 180Hz' },
-                    { freq: 380, db: -2.5, type: 'sub', label: '380Hz -2.5dB' },
-                    { freq: 3500, db: 1.5, type: 'add', label: '3.5kHz +1.5dB' }
-                ],
-                compPlugin: 'Fruity Compressor',
-                compParams: [
-                    { k: 'Threshold', v: '-14 dB' },
-                    { k: 'Ratio', v: '3:1' },
-                    { k: 'Attack', v: '15 ms' },
-                    { k: 'Release', v: '90 ms' },
-                    { k: 'Gain', v: '+1 dB' }
-                ],
-                compNote: 'Aplica compresión suave para pegar todos los golpes del loop.',
-                space: [
-                    'Reverb (Fruity Reeverb 2): Room corto 0.5–1.0 s, Wet bajo (10-15%).',
-                    'Paneo: Usa Fruity PanOMatic o panea las capas a los lados para abrir la mezcla.'
-                ],
-                clashTitle: 'Loops de Dembow vs Voz / Snare',
-                clashSolution: 'Baja el loop de dembow en el fader y haz un corte suave en 200-350 Hz si ensucia el cuerpo del snare.'
-            },
-            // --- BAJOS ---
-            {
-                id: '808',
-                category: 'Bajos',
-                name: '808',
-                desc: 'El peso sub-grave del Trap, Drill y Reggaeton moderno. Debe sentirse en el pecho y oírse en celulares.',
-                pan: 'Centro (Mono 100%)',
-                eqCut: 'HPF en 25–30 Hz (12 dB/oct) y LPF opcional en 2–4 kHz si tiene ruido digital innecesario.',
-                eqSub: 'Si choca con el Kick, atenúa -2 a -4 dB justo en la frecuencia fundamental del Kick (ej. 60 Hz).',
-                eqAdd: 'Armónicos en 150–400 Hz (+1 a +2 dB o con Fruity WaveShaper) para que suene en parlantes pequeños.',
+                id: '808', category: 'Bajos', name: '808',
+                desc: 'Peso sub-grave del Trap, Drill y Reggaeton.', pan: 'Centro (Mono 100%)',
+                eqCut: 'HPF en 25–30 Hz; LPF suave si hay ruido alto.',
+                eqSub: 'Atenúa -2 a -4 dB en la fundamental del Kick.',
+                eqAdd: 'Armónicos en 150–400 Hz con Fruity WaveShaper.',
                 eqPoints: [
                     { freq: 28, db: -6, type: 'cut', label: 'HPF 28Hz' },
-                    { freq: 60, db: -2.5, type: 'sub', label: '60Hz -2.5dB (Kick)' },
+                    { freq: 60, db: -2.5, type: 'sub', label: '60Hz -2.5dB' },
                     { freq: 250, db: 2, type: 'add', label: '250Hz +2dB' },
                     { freq: 3500, db: -5, type: 'cut', label: 'LPF 3.5kHz' }
                 ],
                 compPlugin: 'Fruity Limiter (Sidechain) + WaveShaper',
                 compParams: [
-                    { k: 'Threshold', v: '-18 dB (SC)' },
-                    { k: 'Ratio', v: '4:1' },
-                    { k: 'Attack', v: '0.5 ms' },
-                    { k: 'Release', v: '80–130 ms' },
-                    { k: 'Knee', v: 'Media' }
+                    { k: 'Threshold', v: '-18 dB (SC)' }, { k: 'Ratio', v: '4:1' },
+                    { k: 'Attack', v: '0.5 ms' }, { k: 'Release', v: '80–130 ms' }, { k: 'Knee', v: 'Media' }
                 ],
-                compNote: 'Usa saturación sutil en Fruity WaveShaper o Fast Dist para añadir armónicos audibles sin subir el volumen real.',
-                space: [
-                    'Reverb / Delay: 0% en los graves. Si quieres ambiente, duplica el 808 arriba de 200 Hz.',
-                    'Estéreo: 100% Mono debajo de 120 Hz.'
-                ],
+                compNote: 'Saturación sutil para que se escuche en móviles.',
+                space: ['Reverb: 0% en sub-graves.', 'Estéreo: 100% Mono < 120 Hz.'],
                 clashTitle: '808 vs Kick',
-                clashSolution: 'Regla de oro: nunca dejes que ambos golpeen al mismo volumen en 50-80 Hz. Usa Sidechain desde el Kick al 808 en Fruity Limiter.'
+                clashSolution: 'Aplica Sidechain en Fruity Limiter para abrir paso al Kick.'
             },
             {
-                id: 'bass',
-                category: 'Bajos',
-                name: 'Bajo (Sub / Synth Bass)',
-                desc: 'Base armónica continua típica de Reggaeton, Afro y Rap. Sostiene la canción.',
-                pan: 'Centro (Mono debajo de 150 Hz)',
-                eqCut: 'HPF en 30 Hz para quitar lodo sub-sónico.',
-                eqSub: 'Atenúa -2 a -3 dB en 200–350 Hz si el bajo se siente "bola" o tapa el cuerpo de la voz.',
-                eqAdd: 'Realce +2 dB en 80–120 Hz (peso) y +1.5 dB en 700 Hz–1.2 kHz (definición/cuerda).',
+                id: 'bass', category: 'Bajos', name: 'Bajo (Sub / Synth)',
+                desc: 'Base armónica continua.', pan: 'Centro (Mono < 150 Hz)',
+                eqCut: 'HPF en 30 Hz.',
+                eqSub: 'Atenúa -2 a -3 dB en 200–350 Hz.',
+                eqAdd: 'Realce +2 dB en 100 Hz y +1.5 dB en 900 Hz.',
                 eqPoints: [
                     { freq: 30, db: -6, type: 'cut', label: 'HPF 30Hz' },
                     { freq: 100, db: 2, type: 'add', label: '100Hz +2dB' },
                     { freq: 280, db: -2.5, type: 'sub', label: '280Hz -2.5dB' },
                     { freq: 900, db: 1.5, type: 'add', label: '900Hz +1.5dB' }
                 ],
-                compPlugin: 'Fruity Compressor / Fruity Limiter',
+                compPlugin: 'Fruity Compressor',
                 compParams: [
-                    { k: 'Threshold', v: '-16 dB' },
-                    { k: 'Ratio', v: '4:1' },
-                    { k: 'Attack', v: '15 ms' },
-                    { k: 'Release', v: '100–160 ms' },
-                    { k: 'Gain', v: '+2 dB' }
+                    { k: 'Threshold', v: '-16 dB' }, { k: 'Ratio', v: '4:1' },
+                    { k: 'Attack', v: '15 ms' }, { k: 'Release', v: '100–160 ms' }, { k: 'Gain', v: '+2 dB' }
                 ],
-                compNote: 'Mantén un volumen parejo (gain reduction de 3 a 5 dB) para que la base no suba y baje.',
-                space: [
-                    'Reverb: Ninguna en sub-graves.',
-                    'Estéreo: Mantén la base en Mono.'
-                ],
-                clashTitle: 'Bajo vs Kick y Voz',
-                clashSolution: 'Si el bajo es muy redondo y el Kick tiene mucho sub, dale Sidechain suave (-3 dB) al bajo disparado por el Kick.'
+                compNote: 'Reducción estable de 3–5 dB.',
+                space: ['Reverb: Ninguna en sub-graves.', 'Estéreo: Mono abajo.'],
+                clashTitle: 'Bajo vs Kick',
+                clashSolution: 'Sidechain suave (-3 dB) disparado por el Kick.'
             },
-            // --- MELODÍAS ---
             {
-                id: 'piano',
-                category: 'Melodías',
-                name: 'Piano Principal',
-                desc: 'Elemento armónico protagonista. Tiene un rango gigante, por eso es el que más suele chocar con la voz.',
-                pan: 'Estéreo (o 15–25% L/R)',
-                eqCut: 'HPF en 100–150 Hz (hasta 180 Hz si el beat ya tiene 808 o bajo fuerte).',
-                eqSub: '¡CLAVE! Atenúa -2 a -4 dB en 250–400 Hz (lodo) y -2 a -3 dB en 1.5–3 kHz para abrirle hueco a la Voz Principal.',
-                eqAdd: 'Si suena apagado, realza suavemente +1.5 dB en 5–8 kHz (ataque de la tecla/brillo).',
+                id: 'piano', category: 'Melodías', name: 'Piano Principal',
+                desc: 'Elemento armónico protagonista.', pan: 'Estéreo (15–25% L/R)',
+                eqCut: 'HPF en 100–150 Hz.',
+                eqSub: 'Atenúa -3 dB en 320 Hz y -2.5 dB en 2.2 kHz (hueco para voz).',
+                eqAdd: 'Realce +1.5 dB en 6.5 kHz.',
                 eqPoints: [
                     { freq: 130, db: -6, type: 'cut', label: 'HPF 130Hz' },
-                    { freq: 320, db: -3, type: 'sub', label: '320Hz -3dB (Lodo)' },
-                    { freq: 2200, db: -2.5, type: 'sub', label: '2.2kHz -2.5dB (Voz)' },
+                    { freq: 320, db: -3, type: 'sub', label: '320Hz -3dB' },
+                    { freq: 2200, db: -2.5, type: 'sub', label: '2.2kHz -2.5dB' },
                     { freq: 6500, db: 1.5, type: 'add', label: '6.5kHz +1.5dB' }
                 ],
                 compPlugin: 'Fruity Compressor',
                 compParams: [
-                    { k: 'Threshold', v: '-14 dB' },
-                    { k: 'Ratio', v: '2.5:1 a 3:1' },
-                    { k: 'Attack', v: '20–30 ms' },
-                    { k: 'Release', v: '120–200 ms' },
-                    { k: 'Knee', v: 'Suave' }
+                    { k: 'Threshold', v: '-14 dB' }, { k: 'Ratio', v: '3:1' },
+                    { k: 'Attack', v: '20–30 ms' }, { k: 'Release', v: '120–200 ms' }, { k: 'Knee', v: 'Suave' }
                 ],
-                compNote: 'No aplastes el piano: comprime solo 2-3 dB para que los acordes queden estables.',
-                space: [
-                    'Reverb (Fruity Reeverb 2): Decay 1.8–2.8 s, Pre-delay 20–40 ms, Low Cut 300 Hz, Wet 15–25%.',
-                    'Delay: 1/4 o 1/8 muy bajo si el piano es melódico y espaciado.',
-                    'Estéreo: Puedes usar Fruity Stereo Enhancer un 15-20% para que la voz quede sola en el centro.'
-                ],
-                clashTitle: 'Piano Principal vs Voz Principal',
-                clashSolution: 'Las vocales y el piano viven ambos en 1-3 kHz. Haz una atenuación de -2.5 dB en 2 kHz en el Piano y ábrelo ligeramente a los lados.'
+                compNote: 'Compresión suave de 2–3 dB.',
+                space: ['Reverb (Fruity Reeverb 2): Low Cut 300 Hz, Wet 15–25%.', 'Stereo Enhancer sutil.'],
+                clashTitle: 'Piano vs Voz Principal',
+                clashSolution: 'Abre el piano a los lados y atenúa -2.5 dB en 2 kHz.'
             },
             {
-                id: 'guitar',
-                category: 'Melodías',
-                name: 'Guitarras',
-                desc: 'Aportan emoción y ritmo en Afro, Trap melódico y Reggaeton.',
-                pan: '25–50% L o R (o doble toma)',
-                eqCut: 'HPF en 120–180 Hz para limpiar resonancias de la caja acústica.',
-                eqSub: 'Atenúa -2 a -3 dB en 250–400 Hz (lodo) y -1.5 dB en 2–3 kHz si compite con la voz.',
-                eqAdd: 'Realce +1.5 a +2 dB en 4–7 kHz para el brillo de las cuerdas.',
-                eqPoints: [
-                    { freq: 150, db: -6, type: 'cut', label: 'HPF 150Hz' },
-                    { freq: 300, db: -2.5, type: 'sub', label: '300Hz -2.5dB' },
-                    { freq: 2400, db: -1.5, type: 'sub', label: '2.4kHz -1.5dB' },
-                    { freq: 5500, db: 2, type: 'add', label: '5.5kHz +2dB' }
-                ],
-                compPlugin: 'Fruity Compressor',
-                compParams: [
-                    { k: 'Threshold', v: '-15 dB' },
-                    { k: 'Ratio', v: '3:1' },
-                    { k: 'Attack', v: '15 ms' },
-                    { k: 'Release', v: '100 ms' },
-                    { k: 'Knee', v: 'Media' }
-                ],
-                compNote: 'Controla los rasgueos o notas fuertes para que no salten en la mezcla.',
-                space: [
-                    'Reverb (Fruity Reeverb 2): Decay 1.5–2.2 s, Low Cut 350 Hz.',
-                    'Delay (Fruity Delay 3): 1/8 ping-pong suave para llenar el fondo.'
-                ],
-                clashTitle: 'Guitarra vs Voz / Piano',
-                clashSolution: 'Panea la guitarra lejos del centro (30-50%) para que no pelee directamente con la voz principal.'
-            },
-            {
-                id: 'pad',
-                category: 'Melodías',
-                name: 'Pads / Atmósferas',
-                desc: 'Rellenan el fondo emocional del beat. Nunca deben robar protagonismo ni ensuciar los graves.',
-                pan: 'Bien abierto (Estéreo ancho)',
-                eqCut: 'HPF en 200–350 Hz y LPF suave en 6–10 kHz para que se sientan "atrás".',
-                eqSub: 'Atenúa -3 dB en 400–600 Hz y -2 dB en 1.5–3 kHz.',
-                eqAdd: 'Por lo general no necesitan realce; viven mejor suaves.',
+                id: 'pad', category: 'Melodías', name: 'Pads / Atmósferas',
+                desc: 'Fondo armónico sin robar protagonismo.', pan: 'Estéreo ancho',
+                eqCut: 'HPF en 200–350 Hz y LPF en 8–10 kHz.',
+                eqSub: 'Atenúa -3 dB en 500 Hz y -2 dB en 2.2 kHz.',
+                eqAdd: 'Sin realces agresivos.',
                 eqPoints: [
                     { freq: 280, db: -6, type: 'cut', label: 'HPF 280Hz' },
                     { freq: 500, db: -3, type: 'sub', label: '500Hz -3dB' },
                     { freq: 2200, db: -2, type: 'sub', label: '2.2kHz -2dB' },
-                    { freq: 8500, db: -5, type: 'cut', label: 'LPF 8.5kHz' }
-                ],
-                compPlugin: 'Fruity Limiter (Sidechain opcional)',
-                compParams: [
-                    { k: 'Threshold', v: '-16 dB' },
-                    { k: 'Ratio', v: '2:1' },
-                    { k: 'Attack', v: '30 ms' },
-                    { k: 'Release', v: '200 ms' },
-                    { k: 'Knee', v: 'Suave' }
-                ],
-                compNote: 'Si el pad tapa el groove, ponle Sidechain suave desde el Kick o la Voz.',
-                space: [
-                    'Reverb (Fruity Reeverb 2): Decay largo 3.0–5.0 s, Wet 30–50%, Low Cut 400 Hz.',
-                    'Estéreo: Abre el pad con Fruity Stereo Enhancer para abrazar la mezcla.'
-                ],
-                clashTitle: 'Pads vs Claridad General',
-                clashSolution: 'Un pad muy fuerte nubla todo el beat. Baja su volumen y recorta abajo de 250 Hz y arriba de 8 kHz.'
-            },
-            {
-                id: 'lead',
-                category: 'Melodías',
-                name: 'Synth Lead / Arpegios',
-                desc: 'Melodías pegajosas o arpegios rápidos que dan energía y gancho.',
-                pan: '15–35% L/R o movimiento automático',
-                eqCut: 'HPF en 180–280 Hz.',
-                eqSub: 'Si es chillón, baja -2 a -4 dB en 2.5–4.5 kHz.',
-                eqAdd: 'Realce ligero +1.5 dB en 6–10 kHz si necesita corte.',
-                eqPoints: [
-                    { freq: 220, db: -6, type: 'cut', label: 'HPF 220Hz' },
-                    { freq: 3500, db: -2.5, type: 'sub', label: '3.5kHz -2.5dB' },
-                    { freq: 8000, db: 1.5, type: 'add', label: '8kHz +1.5dB' }
+                    { freq: 9000, db: -4, type: 'cut', label: 'LPF 9kHz' }
                 ],
                 compPlugin: 'Fruity Compressor',
                 compParams: [
-                    { k: 'Threshold', v: '-14 dB' },
-                    { k: 'Ratio', v: '3:1' },
-                    { k: 'Attack', v: '10 ms' },
-                    { k: 'Release', v: '80 ms' },
-                    { k: 'Gain', v: '+1 dB' }
+                    { k: 'Threshold', v: '-16 dB' }, { k: 'Ratio', v: '2.5:1' },
+                    { k: 'Attack', v: '25 ms' }, { k: 'Release', v: '180 ms' }, { k: 'Knee', v: 'Suave' }
                 ],
-                compNote: 'Controla los picos rápidos del arpegio para que no fatiguen.',
-                space: [
-                    'Delay (Fruity Delay 3): 1/8 o 1/8 con puntillo en Ping-Pong.',
-                    'Reverb: Decay 1.5–2.5 s, Wet 15–20%.'
-                ],
-                clashTitle: 'Lead vs Voz Principal',
-                clashSolution: 'Cuando canta la voz principal, baja el Lead 1.5–2 dB con automatización o atenúa 2 kHz en el EQ del Lead.'
+                compNote: 'Mantén el colchón estable detrás de la voz.',
+                space: ['Reverb: Decay largo con Low Cut 400 Hz.'],
+                clashTitle: 'Pads vs Voz',
+                clashSolution: 'Aplica Sidechain suave desde la voz para que el colchón baje al cantar.'
             },
             {
-                id: 'brass',
-                category: 'Melodías',
-                name: 'Brass / Metales',
-                desc: 'Trompetas, saxofones o brass sintéticos de impacto en Trap y Rap.',
-                pan: '10–30% L/R',
-                eqCut: 'HPF en 150–200 Hz.',
-                eqSub: 'Atenúa -2 a -3 dB en 300–500 Hz (sonido tubular) y -2 dB en 2–3 kHz si molesta a la voz.',
-                eqAdd: 'Realce +1.5 dB en 4–6 kHz para mordida y agresividad.',
+                id: 'vocal_lead', category: 'Voces', name: 'Voz Principal (Lead)',
+                desc: 'Centro emocional y narrativo del track.', pan: 'Centro (Mono)',
+                eqCut: 'HPF en 95–120 Hz (18 dB/oct).',
+                eqSub: 'Atenúa -2.5 a -4 dB en 250–400 Hz y controla "S" en 6.5–8 kHz.',
+                eqAdd: 'Realce +1.5 a +2.5 dB en 10–12 kHz (aire).',
                 eqPoints: [
-                    { freq: 180, db: -6, type: 'cut', label: 'HPF 180Hz' },
-                    { freq: 400, db: -2.5, type: 'sub', label: '400Hz -2.5dB' },
-                    { freq: 2500, db: -2, type: 'sub', label: '2.5kHz -2dB' },
-                    { freq: 5000, db: 1.5, type: 'add', label: '5kHz +1.5dB' }
+                    { freq: 105, db: -6, type: 'cut', label: 'HPF 105Hz' },
+                    { freq: 320, db: -3, type: 'sub', label: '320Hz -3dB' },
+                    { freq: 7200, db: -2.5, type: 'sub', label: '7.2kHz -2.5dB' },
+                    { freq: 11000, db: 2, type: 'add', label: '11kHz +2dB' }
                 ],
-                compPlugin: 'Fruity Compressor / Soft Clipper',
+                compPlugin: 'Fruity Limiter (Gate) + Fruity Compressor',
                 compParams: [
-                    { k: 'Threshold', v: '-12 dB' },
-                    { k: 'Ratio', v: '3.5:1' },
-                    { k: 'Attack', v: '15 ms' },
-                    { k: 'Release', v: '100 ms' },
-                    { k: 'Knee', v: 'Media' }
+                    { k: 'Threshold', v: '-20 dB' }, { k: 'Ratio', v: '3.5:1' },
+                    { k: 'Attack', v: '10 ms' }, { k: 'Release', v: '80 ms' }, { k: 'Gate', v: '-40 dB' }
                 ],
-                compNote: 'Deja que pase el ataque inicial del metal para conservar la pegada.',
-                space: [
-                    'Reverb (Fruity Reeverb 2): Decay 1.5–2.8 s (estilo hall épico), Low Cut 300 Hz.'
-                ],
-                clashTitle: 'Brass vs Voz',
-                clashSolution: 'Los metales son muy agresivos en 1-4 kHz. Úsalos en huecos entre frases o atenúa esa zona en el EQ.'
-            },
-            // --- VOCES ---
-            {
-                id: 'lead_vocal',
-                category: 'Voces',
-                name: 'Voz Principal (Lead Vocal)',
-                desc: 'El elemento más importante de la canción. Debe sonar clara, al frente y estable en todo momento.',
-                pan: 'Centro (Mono 100%)',
-                eqCut: 'HPF obligatorio en 80–120 Hz (12–18 dB/oct) para eliminar golpes de viento y ruido de piso.',
-                eqSub: 'Atenúa -2 a -4 dB en 250–450 Hz (sonido encajonado/opaco). Si hay sibilancia, baja -3 dB en 6–8 kHz.',
-                eqAdd: 'Realce +2 dB en 2–4 kHz (presencia/dicción) y High Shelf +2 a +3 dB en 10–12 kHz (aire comercial).',
-                eqPoints: [
-                    { freq: 100, db: -6, type: 'cut', label: 'HPF 100Hz' },
-                    { freq: 320, db: -3, type: 'sub', label: '320Hz -3dB (Caja)' },
-                    { freq: 3000, db: 2.5, type: 'add', label: '3kHz +2.5dB (Frente)' },
-                    { freq: 7200, db: -2.5, type: 'sub', label: '7.2kHz -2.5dB (S)' },
-                    { freq: 11500, db: 2.5, type: 'add', label: '11.5kHz +2.5dB (Aire)' }
-                ],
-                compPlugin: 'Fruity Compressor + Fruity Limiter',
-                compParams: [
-                    { k: 'Threshold', v: '-18 a -14 dB' },
-                    { k: 'Ratio', v: '3:1 a 4:1' },
-                    { k: 'Attack', v: '5–15 ms' },
-                    { k: 'Release', v: '60–100 ms' },
-                    { k: 'Gain', v: '+3 a +5 dB' }
-                ],
-                compNote: 'Compresión en serie: primero Fruity Compressor (suave 3-4 dB de reducción) y luego Fruity Limiter para atrapar solo los picos más altos.',
-                space: [
-                    'Reverb (Envío a bus): Decay 1.5–2.5 s, Pre-delay 30–60 ms (clave para no perder nitidez), Low Cut 350 Hz.',
-                    'Delay (Envío a bus): 1/4 o 1/8 al BPM de la pista, High Cut en 3–4 kHz para que suene cálido atrás.'
-                ],
-                clashTitle: 'Voz Principal vs Melodías (Piano/Guitarras/Synths)',
-                clashSolution: 'La voz manda. En lugar de subir la voz al máximo, ve al piano o beat y baja -2 a -3 dB en 1.5-3 kHz.'
-            },
-            {
-                id: 'adlibs',
-                category: 'Voces',
-                name: 'Ad-libs / Apoyos',
-                desc: 'Gritos, respuestas y texturas que dan ambiente urbano sin estorbar a la voz principal.',
-                pan: '35–75% L/R (alternados)',
-                eqCut: 'HPF fuerte en 250–400 Hz y LPF en 5–8 kHz (efecto teléfono/fondo si lo buscas).',
-                eqSub: 'Atenúa -2 dB en 1.5–3 kHz para que nunca se confundan con la frase principal.',
-                eqAdd: 'Sin realces grandes; la atmósfera la da el efecto.',
-                eqPoints: [
-                    { freq: 320, db: -6, type: 'cut', label: 'HPF 320Hz' },
-                    { freq: 2200, db: -2, type: 'sub', label: '2.2kHz -2dB' },
-                    { freq: 6500, db: -5, type: 'cut', label: 'LPF 6.5kHz' }
-                ],
-                compPlugin: 'Fruity Compressor / Limiter',
-                compParams: [
-                    { k: 'Threshold', v: '-20 dB' },
-                    { k: 'Ratio', v: '4:1 a 5:1' },
-                    { k: 'Attack', v: '5 ms' },
-                    { k: 'Release', v: '80 ms' },
-                    { k: 'Gain', v: '+2 dB' }
-                ],
-                compNote: 'Puedes comprimir más fuerte que la voz principal para que los ad-libs queden clavados en el fondo.',
-                space: [
-                    'Reverb (Fruity Reeverb 2): Decay largo 2.5–4.0 s, Wet 35–55%.',
-                    'Delay (Fruity Delay 3): 1/4 o 1/8 Ping-Pong bien presente.'
-                ],
-                clashTitle: 'Ad-libs vs Voz Principal',
-                clashSolution: 'Mándalos a los lados (paneo), corta sus graves (300 Hz) y mójales más de reverb/delay.'
-            },
-            {
-                id: 'doubles',
-                category: 'Voces',
-                name: 'Coros / Doblajes',
-                desc: 'Tomas duplicadas para engordar el coro o el gancho (hook) de la canción.',
-                pan: 'Izquierda y Derecha (40–80% L/R)',
-                eqCut: 'HPF en 180–250 Hz para que no acumulen graves en los lados.',
-                eqSub: 'Atenúa -2 a -3 dB en 250–400 Hz y baja -2 dB en 6–9 kHz (menos sibilancia que la principal).',
-                eqAdd: 'Sin mucho brillo para que la voz principal del centro siga brillando.',
-                eqPoints: [
-                    { freq: 200, db: -6, type: 'cut', label: 'HPF 200Hz' },
-                    { freq: 350, db: -2.5, type: 'sub', label: '350Hz -2.5dB' },
-                    { freq: 7500, db: -2.5, type: 'sub', label: '7.5kHz -2.5dB' }
-                ],
-                compPlugin: 'Fruity Compressor',
-                compParams: [
-                    { k: 'Threshold', v: '-18 dB' },
-                    { k: 'Ratio', v: '4:1' },
-                    { k: 'Attack', v: '5 ms' },
-                    { k: 'Release', v: '70 ms' },
-                    { k: 'Gain', v: '+2 dB' }
-                ],
-                compNote: 'Alinealos rítmicamente con la voz principal y baja su volumen 6 a 10 dB por debajo de la Lead.',
-                space: [
-                    'Reverb: Envío más alto que la Lead (20-30%).',
-                    'Paneo: 1 toma a la izquierda y 1 toma a la derecha para un efecto ancho profesional.'
-                ],
-                clashTitle: 'Doblajes vs Voz Principal',
-                clashSolution: 'Los doblajes no deben tener las mismas "S" fuertes que la voz principal ni sonar al mismo volumen.'
+                compNote: 'Busca 3–4 dB de reducción constante.',
+                space: ['Reverb (Envío): Pre-delay 35 ms, Low Cut 350 Hz.', 'Delay 3: 1/4 o 1/8 ping-pong.'],
+                clashTitle: 'Voz Lead vs Beat',
+                clashSolution: 'Mezcla primero la Voz 1 como referencia antes de emparejar una Voz 2.'
             }
         ];
 
-        let currentInstrumentId = 'piano';
-
         // ============================================================
-        // RENDERIZAR SELECTOR DE INSTRUMENTOS
-        // ============================================================
-        function renderSelector() {
-            const container = document.getElementById('instrument-selector');
-            const categories = ['Batería', 'Bajos', 'Melodías', 'Voces'];
-            let html = '';
-
-            categories.forEach(cat => {
-                const items = mixingData.filter(i => i.category === cat);
-                html += `<div>
-                    <p class="text-[11px] font-mono font-bold uppercase text-slate-500 mb-1.5 px-1">${cat}</p>
-                    <div class="space-y-1">`;
-                items.forEach(item => {
-                    const active = item.id === currentInstrumentId;
-                    html += `
-                        <button onclick="selectInstrument('${item.id}')"
-                            class="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold transition-all flex items-center justify-between ${
-                                active
-                                ? 'bg-fl-orange text-black shadow-md'
-                                : 'bg-fl-card/60 text-slate-300 hover:bg-fl-card hover:text-white'
-                            }">
-                            <span>${item.name}</span>
-                            ${active ? '<span class="w-1.5 h-1.5 rounded-full bg-black"></span>' : ''}
-                        </button>`;
-                });
-                html += `</div></div>`;
-            });
-            container.innerHTML = html;
-        }
-
-        // ============================================================
-        // SELECCIONAR INSTRUMENTO Y ACTUALIZAR UI
-        // ============================================================
-        function selectInstrument(id) {
-            currentInstrumentId = id;
-            const inst = mixingData.find(i => i.id === id);
-            if (!inst) return;
-
-            renderSelector();
-
-            document.getElementById('inst-category-badge').textContent = inst.category;
-            document.getElementById('inst-title').textContent = inst.name;
-            document.getElementById('inst-desc').textContent = inst.desc;
-            document.getElementById('inst-pan').textContent = inst.pan;
-
-            document.getElementById('eq-cut').textContent = inst.eqCut;
-            document.getElementById('eq-sub').textContent = inst.eqSub;
-            document.getElementById('eq-add').textContent = inst.eqAdd;
-
-            document.getElementById('comp-plugin').textContent = `Plugin nativo: ${inst.compPlugin}`;
-            document.getElementById('comp-note').textContent = inst.compNote;
-
-            document.getElementById('comp-grid').innerHTML = inst.compParams.map(p => `
-                <div class="bg-fl-bg border border-fl-border rounded-xl p-2.5 text-center">
-                    <div class="text-[10px] font-mono uppercase text-slate-400">${p.k}</div>
-                    <div class="text-xs font-bold font-mono text-white mt-0.5">${p.v}</div>
-                </div>
-            `).join('');
-
-            document.getElementById('space-details').innerHTML = inst.space.map(s => `
-                <div class="flex items-start gap-2">
-                    <span class="text-fl-cyan font-bold mt-0.5">•</span>
-                    <span>${s}</span>
-                </div>
-            `).join('');
-
-            document.getElementById('clash-title').textContent = inst.clashTitle;
-            document.getElementById('clash-solution').textContent = inst.clashSolution;
-
-            drawEQGraph(inst.eqPoints);
-            updateSetupSmartBanner(inst);
-        }
-
-        // ============================================================
-        // DIBUJAR GRÁFICA VISUAL DE EQ (ESTILO PARAMETRIC EQ 2)
-        // ============================================================
-        function drawEQGraph(points = []) {
-            const svg = document.getElementById('eq-svg');
-            if (!svg) return;
-
-            const width = 800;
-            const height = 240;
-            const padLeft = 42;
-            const padRight = 20;
-            const padTop = 24;
-            const padBottom = 30;
-            const plotW = width - padLeft - padRight;
-            const plotH = height - padTop - padBottom;
-            const midY = padTop + plotH / 2;
-
-            // Escala logarítmica de frecuencias (20 Hz a 20 kHz)
-            const minLog = Math.log10(20);
-            const maxLog = Math.log10(20000);
-            const freqToX = (f) => {
-                const clamped = Math.max(20, Math.min(20000, f));
-                return padLeft + ((Math.log10(clamped) - minLog) / (maxLog - minLog)) * plotW;
-            };
-
-            // Escala vertical de ganancia (-8 dB a +8 dB)
-            const dbToY = (db) => {
-                const clamped = Math.max(-8, Math.min(8, db));
-                return midY - (clamped / 8) * (plotH / 2 - 8);
-            };
-
-            let markup = '';
-
-            // Fondo sutil de rejilla y líneas horizontales de dB
-            [-6, -3, 0, 3, 6].forEach(db => {
-                const y = dbToY(db);
-                const isZero = db === 0;
-                markup += `<line x1="${padLeft}" y1="${y}" x2="${width - padRight}" y2="${y}"
-                    stroke="${isZero ? '#475569' : '#242933'}" stroke-width="${isZero ? '1.5' : '1'}"
-                    ${isZero ? '' : 'stroke-dasharray="3,3"'} />`;
-                markup += `<text x="${padLeft - 8}" y="${y + 4}" text-anchor="end"
-                    fill="#64748b" font-size="10" font-family="JetBrains Mono, monospace">${db > 0 ? '+' + db : db}dB</text>`;
-            });
-
-            // Líneas verticales de referencia de frecuencia
-            const gridFreqs = [
-                { f: 30, l: '30' }, { f: 60, l: '60' }, { f: 120, l: '120' },
-                { f: 250, l: '250' }, { f: 500, l: '500' }, { f: 1000, l: '1k' },
-                { f: 2000, l: '2k' }, { f: 4000, l: '4k' }, { f: 8000, l: '8k' },
-                { f: 16000, l: '16k' }
-            ];
-            gridFreqs.forEach(({ f, l }) => {
-                const x = freqToX(f);
-                markup += `<line x1="${x}" y1="${padTop}" x2="${x}" y2="${height - padBottom}" class="eq-grid-line" />`;
-                markup += `<text x="${x}" y="${height - 10}" text-anchor="middle"
-                    fill="#64748b" font-size="10" font-family="JetBrains Mono, monospace">${l}</text>`;
-            });
-
-            // Construir la curva EQ conectando los puntos
-            if (points.length > 0) {
-                const sorted = [...points].sort((a, b) => a.freq - b.freq);
-                const coords = sorted.map(p => ({ ...p, x: freqToX(p.freq), y: dbToY(p.db) }));
-
-                let pathD = `M ${padLeft} ${midY}`;
-                coords.forEach(c => {
-                    pathD += ` L ${c.x.toFixed(1)} ${c.y.toFixed(1)}`;
-                });
-                pathD += ` L ${width - padRight} ${midY}`;
-
-                // Relleno suave bajo la curva
-                const areaD = `${pathD} L ${width - padRight} ${height - padBottom} L ${padLeft} ${height - padBottom} Z`;
-                markup += `<path d="${areaD}" fill="rgba(255, 123, 0, 0.08)" />`;
-                markup += `<path d="${pathD}" fill="none" stroke="#ff7b00" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />`;
-
-                // Puntos y etiquetas de cada banda
-                const colorMap = {
-                    cut: '#ff4757',
-                    sub: '#ffb300',
-                    add: '#00e676'
-                };
-                coords.forEach(c => {
-                    const color = colorMap[c.type] || '#00e5ff';
-                    const labelY = c.db >= 0 ? Math.max(padTop + 12, c.y - 12) : Math.min(height - padBottom - 8, c.y + 18);
-                    markup += `<circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="6" fill="${color}" stroke="#0d0f12" stroke-width="2" />`;
-                    markup += `<text x="${c.x.toFixed(1)}" y="${labelY.toFixed(1)}" text-anchor="middle"
-                        fill="${color}" font-size="10" font-weight="700" font-family="JetBrains Mono, monospace">${c.label}</text>`;
-                });
-            }
-
-            svg.innerHTML = markup;
-        }
-
-        // ============================================================
-        // PERFIL DE ESTUDIO Y ACÚSTICA (localStorage)
+        // ESTADO DE SETUP (localStorage)
         // ============================================================
         const SETUP_STORAGE_KEY = 'fl_mixing_logic_setup_v1';
+        const CHECKLIST_KEY = 'fl_mixing_logic_checklist_v1';
+        const LOGIC_COLLAB_KEY = 'fl_mixing_logic_collab_v1';
+        const LOGIC_MODE_KEY = 'fl_mixing_logic_mode_v1';
+        const SHARED_COLLAB_CHECKLIST_KEY = 'fl_vocal_analyzer_collab_v1';
+        const SHARED_VOCAL_MODE_KEY = 'fl_vocal_analyzer_mode_v1';
+
+        // Estado compartido del setup físico y acústico del usuario
         let userSetup = {
             mic: 'bm800',
             micCustom: '',
@@ -1415,380 +936,515 @@
             roomScan: null
         };
 
-        const micLabels = {
-            bm800: 'BM-800 Condensador',
-            dynamic: 'Micrófono Dinámico Básico',
-            phone: 'Micrófono de Teléfono',
-            condenser_pro: 'Condensador de Estudio',
-            custom: 'Personalizado'
+        const SETUP_LABELS = {
+            mic: {
+                bm800: 'BM-800',
+                dynamic: 'Dinámico Básico',
+                phone: 'Teléfono',
+                condenser_pro: 'Condensador Pro',
+                custom: 'Personalizado'
+            },
+            monitor: {
+                corn_eb40: 'Audífonos / CORN EB40',
+                pc_speakers: 'Cornetas PC',
+                studio_monitors: 'Monitores Estudio',
+                headphones_closed: 'Audífonos Cerrados',
+                custom: 'Personalizado'
+            },
+            interface: {
+                adapter: 'Adaptador Directo',
+                usb_basic: 'Interfaz USB Básica',
+                pro_interface: 'Interfaz Pro'
+            },
+            room: {
+                untreated: 'Cuarto sin tratar',
+                soft_room: 'Cuarto con cama/cortinas',
+                corner_bass: 'Esquina con bajos',
+                noisy: 'Ruido constante'
+            },
+            pc: {
+                low_4gb: '4GB RAM',
+                mid: '8–16GB RAM',
+                high: '16GB+ RAM'
+            }
         };
-        const monitorLabels = {
-            corn_eb40: 'Audífonos In-Ear / CORN EB40',
-            pc_speakers: 'Cornetas de PC / Estándar',
-            studio_monitors: 'Monitores de Estudio',
-            headphones_closed: 'Audífonos Cerrados de Estudio',
-            custom: 'Personalizado'
-        };
-        const interfaceLabels = {
-            adapter: 'Conector / Adaptador directo (Sin interfaz)',
-            usb_basic: 'Interfaz USB Básica',
-            pro_interface: 'Interfaz Profesional'
-        };
-        const roomLabels = {
-            untreated: 'Cuarto pequeño sin tratar (eco / paredes desnudas)',
-            soft_room: 'Cuarto con cama / ropa / cortinas',
-            corner_bass: 'Esquina con exceso de bajos',
-            noisy: 'Ruido de calle / ventilador constante'
-        };
-        const pcLabels = {
-            low_4gb: 'Básico / 4GB RAM (Optimizar CPU)',
-            mid: 'Media (8GB-16GB RAM)',
-            high: 'Alta (16GB+ RAM)'
-        };
+
+        function getActiveSetupSummary() {
+            const micName = userSetup.mic === 'custom' && userSetup.micCustom
+                ? userSetup.micCustom
+                : (SETUP_LABELS.mic[userSetup.mic] || userSetup.mic);
+            const monName = userSetup.monitor === 'custom' && userSetup.monitorCustom
+                ? userSetup.monitorCustom
+                : (SETUP_LABELS.monitor[userSetup.monitor] || userSetup.monitor);
+            const intName = SETUP_LABELS.interface[userSetup.interface] || userSetup.interface;
+            const roomName = SETUP_LABELS.room[userSetup.room] || userSetup.room;
+            const pcName = SETUP_LABELS.pc[userSetup.pc] || userSetup.pc;
+            return { micName, monName, intName, roomName, pcName };
+        }
+
+        function updateSetupSmartBanner(inst) {
+            const banner = document.getElementById('setup-banner-text');
+            if (!banner) return;
+            const s = getActiveSetupSummary();
+            const tips = [];
+            if (inst && inst.category === 'Voces') {
+                if (userSetup.mic === 'bm800') tips.push('Con BM-800: atenúa -3 dB en 320 Hz y controla sibilancia en 7.5 kHz.');
+                if (userSetup.interface === 'adapter') tips.push('Adaptador directo: usa Noise Gate en Fruity Limiter (-42 a -35 dB).');
+                if (userSetup.room === 'untreated') tips.push('Cuarto sin tratar: Low Cut en 350–450 Hz en Reverb.');
+            }
+            if (userSetup.pc === 'low_4gb') tips.push('4GB RAM: prioriza plugins nativos y consolida Voz 1.');
+            banner.innerHTML = `<b>[${s.micName} | ${s.monName} | ${s.roomName}]</b> — ` +
+                (tips.length ? tips.join(' ') : 'Aplica la curva base y confirma de oído.');
+        }
+
+        function renderCompensationRoadmap() {
+            const s = getActiveSetupSummary();
+            const defectEl = document.getElementById('comp-defect');
+            const lieEl = document.getElementById('comp-lie');
+            const fixEl = document.getElementById('comp-fl-fix');
+            if (defectEl) defectEl.innerHTML = `<p>Micrófono: <b>${s.micName}</b></p><p>Conexión: <b>${s.intName}</b></p>`;
+            if (lieEl) lieEl.innerHTML = `<p>Cuarto: <b>${s.roomName}</b></p><p>Monitoreo: <b>${s.monName}</b></p>`;
+            if (fixEl) fixEl.innerHTML = `<p>PC: <b>${s.pcName}</b></p><p>Usa EQ 2 + Maximus/Limiter nativos.</p>`;
+        }
+
+        function renderRoomScanResults() {
+            const scan = userSetup.roomScan;
+            const resultsBox = document.getElementById('room-scan-results');
+            const clearBtn = document.getElementById('room-clear-btn');
+            if (!scan || !resultsBox) return;
+            resultsBox.classList.remove('hidden');
+            if (clearBtn) clearBtn.classList.remove('hidden');
+            const noiseEl = document.getElementById('res-noise-db');
+            const reverbEl = document.getElementById('res-reverb-ms');
+            const resEl = document.getElementById('res-res-freq');
+            if (noiseEl) noiseEl.textContent = `${scan.noiseDb} dB`;
+            if (reverbEl) reverbEl.textContent = `${scan.reverbTailMs} ms`;
+            if (resEl) resEl.textContent = `${scan.dominantHz} Hz`;
+        }
 
         function loadSetup() {
             try {
                 const raw = localStorage.getItem(SETUP_STORAGE_KEY);
                 if (raw) {
-                    userSetup = { ...userSetup, ...JSON.parse(raw) };
+                    const parsed = JSON.parse(raw);
+                    userSetup = { ...userSetup, ...parsed };
                 }
-            } catch (e) {}
+            } catch (_) {}
 
-            document.getElementById('setup-mic').value = userSetup.mic;
-            document.getElementById('setup-mic-custom').value = userSetup.micCustom || '';
-            document.getElementById('setup-monitor').value = userSetup.monitor;
-            document.getElementById('setup-monitor-custom').value = userSetup.monitorCustom || '';
-            document.getElementById('setup-interface').value = userSetup.interface;
-            document.getElementById('setup-room').value = userSetup.room;
-            document.getElementById('setup-pc').value = userSetup.pc;
+            const setVal = (id, val) => {
+                const el = document.getElementById(id);
+                if (el && val !== undefined && val !== null) el.value = val;
+            };
+            setVal('setup-mic', userSetup.mic);
+            setVal('setup-mic-custom', userSetup.micCustom);
+            setVal('setup-monitor', userSetup.monitor);
+            setVal('setup-monitor-custom', userSetup.monitorCustom);
+            setVal('setup-interface', userSetup.interface);
+            setVal('setup-room', userSetup.room);
+            setVal('setup-pc', userSetup.pc);
 
-            toggleCustomInputs();
-            renderCompensationRoadmap();
-            renderRoomScanResults();
-        }
-
-        function toggleCustomInputs() {
             const micCustom = document.getElementById('setup-mic-custom');
             const monCustom = document.getElementById('setup-monitor-custom');
-            micCustom.classList.toggle('hidden', document.getElementById('setup-mic').value !== 'custom');
-            monCustom.classList.toggle('hidden', document.getElementById('setup-monitor').value !== 'custom');
+            if (micCustom) micCustom.classList.toggle('hidden', userSetup.mic !== 'custom');
+            if (monCustom) monCustom.classList.toggle('hidden', userSetup.monitor !== 'custom');
+
+            renderCompensationRoadmap();
+            renderRoomScanResults();
+            updateSetupSmartBanner(mixingData.find(i => i.id === 'piano') || mixingData[0]);
         }
 
         function saveAndApplySetup() {
-            toggleCustomInputs();
-            userSetup = {
-                mic: document.getElementById('setup-mic').value,
-                micCustom: document.getElementById('setup-mic-custom').value.trim(),
-                monitor: document.getElementById('setup-monitor').value,
-                monitorCustom: document.getElementById('setup-monitor-custom').value.trim(),
-                interface: document.getElementById('setup-interface').value,
-                room: document.getElementById('setup-room').value,
-                pc: document.getElementById('setup-pc').value,
-                roomScan: userSetup.roomScan || null
-            };
+            userSetup.mic = document.getElementById('setup-mic')?.value || 'bm800';
+            userSetup.micCustom = document.getElementById('setup-mic-custom')?.value || '';
+            userSetup.monitor = document.getElementById('setup-monitor')?.value || 'corn_eb40';
+            userSetup.monitorCustom = document.getElementById('setup-monitor-custom')?.value || '';
+            userSetup.interface = document.getElementById('setup-interface')?.value || 'adapter';
+            userSetup.room = document.getElementById('setup-room')?.value || 'untreated';
+            userSetup.pc = document.getElementById('setup-pc')?.value || 'low_4gb';
+
+            const micCustom = document.getElementById('setup-mic-custom');
+            const monCustom = document.getElementById('setup-monitor-custom');
+            if (micCustom) micCustom.classList.toggle('hidden', userSetup.mic !== 'custom');
+            if (monCustom) monCustom.classList.toggle('hidden', userSetup.monitor !== 'custom');
+
             try {
                 localStorage.setItem(SETUP_STORAGE_KEY, JSON.stringify(userSetup));
-            } catch (e) {}
+            } catch (_) {}
 
             const badge = document.getElementById('setup-saved-badge');
-            badge.classList.remove('hidden');
-            setTimeout(() => badge.classList.add('hidden'), 1800);
-
+            if (badge) badge.classList.remove('hidden');
             renderCompensationRoadmap();
-            const inst = mixingData.find(i => i.id === currentInstrumentId);
-            if (inst) updateSetupSmartBanner(inst);
-        }
-
-        function getActiveSetupSummary() {
-            const micName = userSetup.mic === 'custom' && userSetup.micCustom ? userSetup.micCustom : micLabels[userSetup.mic];
-            const monName = userSetup.monitor === 'custom' && userSetup.monitorCustom ? userSetup.monitorCustom : monitorLabels[userSetup.monitor];
-            return {
-                micName,
-                monName,
-                intName: interfaceLabels[userSetup.interface],
-                roomName: roomLabels[userSetup.room],
-                pcName: pcLabels[userSetup.pc]
-            };
-        }
-
-        function renderCompensationRoadmap() {
-            const defects = [];
-            const lies = [];
-            const fixes = [];
-
-            // Micrófono
-            if (userSetup.mic === 'bm800') {
-                defects.push('• <b>BM-800:</b> Pico áspero/sibilante en <b>6–10 kHz</b> y resonancia delgada/cajosa en <b>250–400 Hz</b>.');
-                fixes.push('• <b>Fruity Parametric EQ 2:</b> HPF en 100 Hz, atenúa <b>-3 dB en 320 Hz</b> y haz De-esser dinámico o corte suave <b>-2.5 a -4 dB en 7.5 kHz</b>.');
-            } else if (userSetup.mic === 'dynamic') {
-                defects.push('• <b>Dinámico Básico:</b> Menos brillo natural arriba de 10 kHz y efecto proximidad en 150–250 Hz.');
-                fixes.push('• <b>Fruity Parametric EQ 2:</b> HPF en 110 Hz, baja -2 dB en 220 Hz y realza +2 dB en 10–12 kHz (High Shelf).');
-            } else if (userSetup.mic === 'phone') {
-                defects.push('• <b>Teléfono:</b> Rango limitado (sin aire ni sub), medios nasales entre 800 Hz y 2.5 kHz.');
-                fixes.push('• <b>EQ 2 + Limiter:</b> Limpia 120 Hz abajo, baja -3 dB en 1.2 kHz y usa compresión suave + saturación leve en Fruity WaveShaper.');
-            } else {
-                defects.push('• <b>Condensador / Custom:</b> Captura mucho detalle del cuarto; vigila picos de sibilancia según la distancia.');
-                fixes.push('• <b>EQ 2:</b> Limpieza estándar con HPF 80–100 Hz y control quirúrgico de resonancias.');
-            }
-
-            // Interfaz
-            if (userSetup.interface === 'adapter') {
-                defects.push('• <b>Adaptador directo:</b> Genera piso de ruido (hiss) y pérdida de ganancia limpia.');
-                fixes.push('• <b>Fruity Limiter (Noise Gate):</b> Primer insert en la voz. Threshold -42 a -35 dB, Release 120 ms.');
-            }
-
-            // Monitoreo
-            if (userSetup.monitor === 'corn_eb40') {
-                lies.push('• <b>In-Ear / CORN EB40:</b> Suelen engañar con los sub-graves y dar una imagen estéreo muy cerrada en la cabeza.');
-                fixes.push('• <b>Seguridad de graves:</b> No subas el 808 "hasta que retumbe"; compáralo con un tema comercial y revisa el espectro en EQ 2.');
-            } else if (userSetup.monitor === 'pc_speakers') {
-                lies.push('• <b>Cornetas de PC:</b> No reproducen bien abajo de 80 Hz; te tentarán a subir demasiado el Kick y el 808.');
-                fixes.push('• <b>Referencia visual:</b> Usa el mapa de frecuencias de FL y referencia en audífonos antes de exportar.');
-            } else if (userSetup.monitor === 'studio_monitors') {
-                lies.push('• <b>Monitores de estudio:</b> Reflejan la acústica real de tu cuarto; cuida el volumen moderado.');
-            } else {
-                lies.push('• <b>Audífonos cerrados:</b> Tendencia a mezclar con menos reverb de la necesaria o exceso de brillo.');
-            }
-
-            // Cuarto
-            if (userSetup.room === 'untreated') {
-                lies.push('• <b>Cuarto sin tratar:</b> Eco/rebote natural que ya ensucia la grabación en 300–600 Hz.');
-                fixes.push('• <b>Fruity Reeverb 2:</b> Low Cut agresivo en <b>350–450 Hz</b>, Wet bajo (10–18%) y Pre-delay de 40 ms.');
-            } else if (userSetup.room === 'corner_bass') {
-                lies.push('• <b>Esquina con exceso de bajos:</b> Acumulación en 60–180 Hz que hace que mezcles flaco si recortas de más.');
-            } else if (userSetup.room === 'noisy') {
-                lies.push('• <b>Ruido de calle/ventilador:</b> Se cuela energía constante debajo de 120 Hz y siseo agudo.');
-                fixes.push('• <b>Limpieza inicial:</b> Aplica Noise Gate en Fruity Limiter y HPF en 110–130 Hz en las voces.');
-            } else {
-                lies.push('• <b>Cuarto amortiguado:</b> Menos rebote, más seguro para juzgar medios y agudos.');
-            }
-
-            // PC
-            if (userSetup.pc === 'low_4gb') {
-                fixes.push('• <b>Optimización 4GB RAM:</b> Usa envíos (Sends) para Reeverb 2 y Delay 3 en vez de poner uno por canal. Evita plugins pesados.');
-            }
-
-            document.getElementById('comp-defect').innerHTML = defects.map(d => `<p>${d}</p>`).join('');
-            document.getElementById('comp-lie').innerHTML = lies.map(l => `<p>${l}</p>`).join('');
-            document.getElementById('comp-fl-fix').innerHTML = fixes.map(f => `<p>${f}</p>`).join('');
-
-            const s = getActiveSetupSummary();
-            const aiInd = document.getElementById('ai-setup-indicator');
-            if (aiInd) aiInd.textContent = `Setup: ${s.micName} • ${s.monName}${userSetup.roomScan ? ' • Acústica Medida' : ''}`;
-        }
-
-        // ============================================================
-        // MEDIDOR ACÚSTICO REAL DEL CUARTO (WEB AUDIO API)
-        // ============================================================
-        let isScanningRoom = false;
-
-        async function startRoomAcousticScan() {
-            if (isScanningRoom) return;
-            const btn = document.getElementById('room-scan-btn');
-            const statusBox = document.getElementById('room-scan-status-box');
-            const instruction = document.getElementById('room-scan-instruction');
-            const timerEl = document.getElementById('room-scan-timer');
-            const progressEl = document.getElementById('room-scan-progress');
-            const canvas = document.getElementById('room-scan-meter');
-            const ctx2d = canvas.getContext('2d');
-
-            let stream;
-            try {
-                stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
-            } catch (err) {
-                statusBox.classList.remove('hidden');
-                instruction.textContent = 'Permiso de micrófono denegado o no disponible.';
-                instruction.className = 'text-fl-red font-bold';
-                return;
-            }
-
-            isScanningRoom = true;
-            btn.disabled = true;
-            btn.classList.add('opacity-60');
-            statusBox.classList.remove('hidden');
-            instruction.className = 'text-fl-cyan font-bold';
-            instruction.textContent = 'Fase 1: SILENCIO ABSOLUTO (midiendo ruido...)';
-
-            const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-            const source = audioCtx.createMediaStreamSource(stream);
-            const analyser = audioCtx.createAnalyser();
-            analyser.fftSize = 2048;
-            source.connect(analyser);
-
-            const timeData = new Float32Array(analyser.fftSize);
-            const freqData = new Uint8Array(analyser.frequencyBinCount);
-
-            const durationMs = 5000;
-            const startTime = performance.now();
-            const noiseSamples = [];
-            let peakDb = -100;
-            let peakTime = null;
-            let decayEndTime = null;
-            const freqAccum = new Float32Array(analyser.frequencyBinCount);
-            let freqFrames = 0;
-
-            canvas.width = canvas.clientWidth || 600;
-            canvas.height = canvas.clientHeight || 56;
-
-            function sampleLoop() {
-                const elapsed = performance.now() - startTime;
-                const pct = Math.min(100, (elapsed / durationMs) * 100);
-                const rem = Math.max(0, (durationMs - elapsed) / 1000);
-
-                progressEl.style.width = `${pct}%`;
-                timerEl.textContent = `${rem.toFixed(1)}s`;
-
-                analyser.getFloatTimeDomainData(timeData);
-                analyser.getByteFrequencyData(freqData);
-
-                let sumSq = 0;
-                for (let i = 0; i < timeData.length; i++) {
-                    sumSq += timeData[i] * timeData[i];
-                }
-                const rms = Math.sqrt(sumSq / timeData.length);
-                const db = rms > 0.00001 ? 20 * Math.log10(rms) : -100;
-
-                if (elapsed < 2000) {
-                    noiseSamples.push(db);
-                } else {
-                    instruction.className = 'text-fl-orange font-bold';
-                    instruction.textContent = 'Fase 2: ¡DA 1 APLAUSO FUERTE ahora!';
-                    if (db > peakDb) {
-                        peakDb = db;
-                        peakTime = elapsed;
-                        decayEndTime = null;
-                    } else if (peakTime !== null && decayEndTime === null && db < peakDb - 18) {
-                        decayEndTime = elapsed;
-                    }
-                    // Acumular espectro después del aplauso (resonancias del cuarto)
-                    if (peakTime !== null && elapsed >= peakTime && elapsed <= peakTime + 700) {
-                        for (let i = 0; i < freqData.length; i++) {
-                            freqAccum[i] += freqData[i];
-                        }
-                        freqFrames++;
-                    }
-                }
-
-                // Dibujar vúmetro simple en tiempo real
-                ctx2d.clearRect(0, 0, canvas.width, canvas.height);
-                const norm = Math.max(0, Math.min(1, (db + 70) / 70));
-                ctx2d.fillStyle = elapsed < 2000 ? '#00e5ff' : '#ff7b00';
-                ctx2d.fillRect(0, 0, canvas.width * norm, canvas.height);
-
-                if (elapsed < durationMs) {
-                    requestAnimationFrame(sampleLoop);
-                } else {
-                    // Finalizar y calcular resultados
-                    stream.getTracks().forEach(t => t.stop());
-                    audioCtx.close();
-
-                    const avgNoise = noiseSamples.length
-                        ? noiseSamples.reduce((a, b) => a + b, 0) / noiseSamples.length
-                        : -55;
-                    const gateRec = Math.min(-25, Math.max(-55, Math.round(avgNoise + 6)));
-
-                    let tailMs = 280;
-                    if (peakTime !== null && decayEndTime !== null) {
-                        tailMs = Math.max(80, Math.min(1800, Math.round(decayEndTime - peakTime)));
-                    }
-
-                    let dominantFreq = 320;
-                    if (freqFrames > 0) {
-                        let maxVal = -1;
-                        let maxBin = 0;
-                        const nyquist = audioCtx.sampleRate / 2;
-                        const minBin = Math.floor((120 / nyquist) * analyser.frequencyBinCount);
-                        const maxSearchBin = Math.floor((2500 / nyquist) * analyser.frequencyBinCount);
-                        for (let i = minBin; i < maxSearchBin; i++) {
-                            if (freqAccum[i] > maxVal) {
-                                maxVal = freqAccum[i];
-                                maxBin = i;
-                            }
-                        }
-                        dominantFreq = Math.round((maxBin * nyquist) / analyser.frequencyBinCount);
-                    }
-
-                    userSetup.roomScan = {
-                        noiseDb: Number(avgNoise.toFixed(1)),
-                        gateRecDb: gateRec,
-                        reverbTailMs: tailMs,
-                        dominantHz: dominantFreq,
-                        date: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-                    };
-                    saveAndApplySetup();
-                    renderRoomScanResults();
-
-                    instruction.className = 'text-fl-green font-bold';
-                    instruction.textContent = '✓ Medición completada y guardada en tu perfil.';
-                    btn.disabled = false;
-                    btn.classList.remove('opacity-60');
-                    isScanningRoom = false;
-                }
-            }
-
-            requestAnimationFrame(sampleLoop);
-        }
-
-        function renderRoomScanResults() {
-            const box = document.getElementById('room-scan-results');
-            const clearBtn = document.getElementById('room-clear-btn');
-            if (!box) return;
-
-            const scan = userSetup.roomScan;
-            if (!scan) {
-                box.classList.add('hidden');
-                if (clearBtn) clearBtn.classList.add('hidden');
-                return;
-            }
-
-            box.classList.remove('hidden');
-            if (clearBtn) clearBtn.classList.remove('hidden');
-
-            document.getElementById('res-noise-db').textContent = `${scan.noiseDb} dB`;
-            document.getElementById('res-noise-tip').textContent =
-                `Ajusta el Noise Gate en Fruity Limiter alrededor de ${scan.gateRecDb} dB para limpiar el silencio.`;
-
-            document.getElementById('res-reverb-ms').textContent = `${scan.reverbTailMs} ms`;
-            document.getElementById('res-reverb-tip').textContent =
-                scan.reverbTailMs > 450
-                    ? 'Tu cuarto tiene bastante eco. Usa Low Cut en 400 Hz y Wet baja (10-15%) en Fruity Reeverb 2.'
-                    : 'Eco controlado. Puedes usar Fruity Reeverb 2 normal (Wet 15-22%, Low Cut 300 Hz).';
-
-            document.getElementById('res-res-freq').textContent = `${scan.dominantHz} Hz`;
-            document.getElementById('res-res-tip').textContent =
-                `Frecuencia donde más rebota tu cuarto. Prueba atenuar -2 a -3 dB en ${scan.dominantHz} Hz en EQ 2 antes de comprimir.`;
+            updateSetupSmartBanner(mixingData.find(i => i.id === 'piano') || mixingData[0]);
         }
 
         function clearRoomMeasurement() {
             userSetup.roomScan = null;
-            saveAndApplySetup();
-            renderRoomScanResults();
-            document.getElementById('room-scan-status-box').classList.add('hidden');
+            try { localStorage.setItem(SETUP_STORAGE_KEY, JSON.stringify(userSetup)); } catch (_) {}
+            document.getElementById('room-scan-results')?.classList.add('hidden');
+            document.getElementById('room-clear-btn')?.classList.add('hidden');
         }
 
-        function updateSetupSmartBanner(inst) {
-            const s = getActiveSetupSummary();
-            const tips = [];
+        function renderInstrumentSelector(activeId) {
+            const container = document.getElementById('instrument-selector');
+            if (!container) return;
+            const groups = {};
+            mixingData.forEach(item => {
+                if (!groups[item.category]) groups[item.category] = [];
+                groups[item.category].push(item);
+            });
 
-            if (inst.category === 'Voces') {
-                if (userSetup.mic === 'bm800') tips.push('Con BM-800: atenúa -3 dB en 320 Hz y controla sibilancia en 7.5 kHz.');
-                if (userSetup.interface === 'adapter') tips.push('Adaptador directo: pon Noise Gate en Fruity Limiter (-42 a -35 dB).');
-                if (userSetup.room === 'untreated') tips.push('Cuarto sin tratar: usa Low Cut en 350-450 Hz y poca Wet en Fruity Reeverb 2.');
-                if (userSetup.roomScan) {
-                    tips.push(`Medición real: Noise Gate ${userSetup.roomScan.gateRecDb} dB y atenúa -2 dB en ${userSetup.roomScan.dominantHz} Hz.`);
-                }
-            } else if (inst.category === 'Bajos' || inst.id === 'kick') {
-                if (userSetup.monitor === 'corn_eb40' || userSetup.monitor === 'pc_speakers') {
-                    tips.push('Tu monitoreo puede engañar en sub-graves: apoya tus decisiones viendo el espectro en EQ 2.');
-                }
-            } else {
-                if (userSetup.room === 'untreated') tips.push('Al no tener tratamiento acústico, mantén las melodías limpias abajo de 150 Hz para no saturar tu cuarto.');
+            container.innerHTML = Object.entries(groups).map(([cat, items]) => `
+                <div class="space-y-1.5">
+                    <div class="text-[10px] font-mono font-bold uppercase text-slate-400 px-1">${cat}</div>
+                    ${items.map(item => `
+                        <button type="button" onclick="selectInstrument('${item.id}')"
+                            class="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold border transition ${
+                                item.id === activeId
+                                    ? 'bg-fl-orange text-black border-fl-orange'
+                                    : 'bg-fl-card text-slate-200 border-fl-border hover:border-fl-orange'
+                            }">${item.name}</button>
+                    `).join('')}
+                </div>
+            `).join('');
+        }
+
+        function renderEQCurve(inst) {
+            const svg = document.getElementById('eq-svg');
+            if (!svg) return;
+            const width = 800, height = 240;
+            const freqToX = (f) => {
+                const minLog = Math.log10(20);
+                const maxLog = Math.log10(20000);
+                return ((Math.log10(Math.max(20, Math.min(20000, f))) - minLog) / (maxLog - minLog)) * width;
+            };
+            const dbToY = (db) => height / 2 - (db / 12) * (height * 0.4);
+
+            const gridFreqs = [30, 60, 120, 250, 500, 1000, 2000, 5000, 10000, 16000];
+            const gridLines = gridFreqs.map(f => {
+                const x = freqToX(f);
+                return `<line x1="${x}" y1="0" x2="${x}" y2="${height}" class="eq-grid-line" />
+                        <text x="${x + 3}" y="${height - 6}" fill="#64748b" font-size="10" font-family="JetBrains Mono">${f >= 1000 ? (f / 1000) + 'k' : f}</text>`;
+            }).join('');
+
+            const pts = (inst.eqPoints || []).map(p => {
+                const cx = freqToX(p.freq);
+                const cy = dbToY(p.db);
+                const color = p.type === 'cut' ? '#ff4757' : (p.type === 'sub' ? '#ffb300' : '#00e676');
+                return `<circle cx="${cx}" cy="${cy}" r="6" fill="${color}" stroke="#111214" stroke-width="2" />
+                        <text x="${cx}" y="${Math.max(16, cy - 11)}" text-anchor="middle" fill="${color}" font-size="10" font-family="JetBrains Mono">${p.label}</text>`;
+            }).join('');
+
+            svg.innerHTML = `
+                <line x1="0" y1="${height / 2}" x2="${width}" y2="${height / 2}" stroke="#334155" stroke-width="1.5" />
+                ${gridLines}
+                ${pts}
+            `;
+        }
+
+        function selectInstrument(id) {
+            const inst = mixingData.find(i => i.id === id) || mixingData[0];
+            if (!inst) return;
+            renderInstrumentSelector(inst.id);
+
+            const isVocalLead = inst.id === 'vocal_lead';
+            const guideSteps = Array.isArray(COLLAB_2_VOICES_GUIDE.cadena) ? COLLAB_2_VOICES_GUIDE.cadena : [];
+            const activeDesc = isVocalLead
+                ? `${inst.desc} — Regla de oro: ${COLLAB_2_VOICES_GUIDE.regla_oro}`
+                : inst.desc;
+            const activeClashTitle = isVocalLead
+                ? `Voz Lead vs Beat • ${COLLAB_2_VOICES_GUIDE.nombre}`
+                : (inst.clashTitle || '');
+            const activeClashSol = isVocalLead
+                ? `${COLLAB_2_VOICES_GUIDE.regla_oro} ${COLLAB_2_VOICES_GUIDE.nota_rendimiento}`
+                : (inst.clashSolution || '');
+
+            const badge = document.getElementById('inst-category-badge');
+            const title = document.getElementById('inst-title');
+            const desc = document.getElementById('inst-desc');
+            const pan = document.getElementById('inst-pan');
+            if (badge) badge.textContent = inst.category;
+            if (title) title.textContent = inst.name;
+            if (desc) desc.textContent = activeDesc;
+            if (pan) pan.textContent = inst.pan;
+
+            const eqCut = document.getElementById('eq-cut');
+            const eqSub = document.getElementById('eq-sub');
+            const eqAdd = document.getElementById('eq-add');
+            if (eqCut) eqCut.textContent = inst.eqCut;
+            if (eqSub) eqSub.textContent = inst.eqSub;
+            if (eqAdd) eqAdd.textContent = inst.eqAdd;
+
+            const compPlugin = document.getElementById('comp-plugin');
+            const compGrid = document.getElementById('comp-grid');
+            const compNote = document.getElementById('comp-note');
+            if (compPlugin) {
+                compPlugin.textContent = isVocalLead
+                    ? `${inst.compPlugin} • Cadena Guía (${guideSteps.length} pasos)`
+                    : inst.compPlugin;
             }
-            if (userSetup.pc === 'low_4gb') tips.push('PC 4GB RAM: prioriza plugins nativos y envíos (Sends).');
+            if (compGrid) {
+                compGrid.innerHTML = (inst.compParams || []).map(p => `
+                    <div class="bg-fl-bg border border-fl-border rounded-xl p-2.5">
+                        <div class="text-[10px] font-mono text-slate-400">${p.k}</div>
+                        <div class="text-xs font-mono font-bold text-white mt-0.5">${p.v}</div>
+                    </div>
+                `).join('');
+            }
+            if (compNote) {
+                compNote.textContent = isVocalLead
+                    ? `${inst.compNote || ''} | Fijos: ${guideSteps.filter(s => s.fijo_entre_voces).map(s => s.plugin_fl).join(' • ')}`
+                    : (inst.compNote || '');
+            }
 
-            document.getElementById('setup-banner-text').innerHTML =
-                `<b>[${s.micName} | ${s.monName} | ${s.roomName}]</b> — ` +
-                (tips.length ? tips.join(' ') : 'Aplica la curva base y verifica en volumen moderado.');
+            const spaceEl = document.getElementById('space-details');
+            if (spaceEl) {
+                const spaceList = isVocalLead && guideSteps.length
+                    ? [
+                        ...(inst.space || []),
+                        ...guideSteps.map(s => `Paso ${s.paso} (${s.fijo_entre_voces ? 'Fijo' : 'Emparejar'}): ${s.proceso} → ${s.plugin_fl}`)
+                    ]
+                    : (inst.space || []);
+                spaceEl.innerHTML = spaceList.map(s => `<p class="text-xs text-slate-300">• ${s}</p>`).join('');
+            }
+
+            const clashTitle = document.getElementById('clash-title');
+            const clashSol = document.getElementById('clash-solution');
+            if (clashTitle) clashTitle.textContent = activeClashTitle;
+            if (clashSol) clashSol.textContent = activeClashSol;
+
+            renderEQCurve(inst);
+            updateSetupSmartBanner(inst);
+            updateGuideSourceBadge();
+        }
+
+        const COLLAB_2_VOICES_GUIDE = {
+            id: 'colaboracion_dos_voces',
+            nombre: 'Emparejamiento de 2 voces (FL Studio Nativos)',
+            regla_oro: 'Mezcla primero la voz principal como referencia. Mantén fija la dinámica en ambas y empareja solo el balance tonal.',
+            nota_rendimiento: 'Consolida o exporta en WAV (Bounce/Freeze) la Voz 1 una vez definida su referencia antes de cargar cadenas pesadas en la Voz 2.',
+            sourceLabel: 'Respaldo local',
+            cadena: [
+                { paso: 1, proceso: 'Balance tonal inicial', plugin_fl: 'Fruity Parametric EQ 2 + Waveshaper/Blood Overdrive', fijo_entre_voces: false },
+                { paso: 2, proceso: 'Compresión principal', plugin_fl: 'Fruity Compressor / Fruity Limiter', fijo_entre_voces: true },
+                { paso: 3, proceso: 'EQ correctivo', plugin_fl: 'Fruity Parametric EQ 2', fijo_entre_voces: false },
+                { paso: 4, proceso: 'Autonivelación multibanda', plugin_fl: 'Maximus', fijo_entre_voces: true },
+                { paso: 5, proceso: 'Aire / Brillo armónico', plugin_fl: 'Fruity Parametric EQ 2 (High Shelf 8-10 kHz)', fijo_entre_voces: false },
+                { paso: 6, proceso: 'De-Esser', plugin_fl: 'Maximus (banda aguda)', fijo_entre_voces: true },
+                { paso: 7, proceso: 'Control de resonancias (~8 kHz)', plugin_fl: 'Maximus (ataque/release lento)', fijo_entre_voces: true }
+            ]
+        };
+
+        const GUIDE_CACHE_KEY = 'fl_mixing_logic_guide_cache_v1';
+
+        function updateGuideSourceBadge() {
+            const badge = document.getElementById('guide-source-badge');
+            if (!badge) return;
+            const loadedFromRepo = COLLAB_2_VOICES_GUIDE.sourceLabel !== 'Respaldo local'
+                && COLLAB_2_VOICES_GUIDE.sourceLabel !== 'Respaldo local (file://)';
+            badge.textContent = `Cerebro: ${COLLAB_2_VOICES_GUIDE.sourceLabel}`;
+            badge.className = loadedFromRepo
+                ? 'text-[10px] font-mono px-2 py-0.5 rounded-full bg-fl-green/15 border border-fl-green/40 text-fl-green'
+                : 'text-[10px] font-mono px-2 py-0.5 rounded-full bg-fl-card border border-fl-border text-fl-cyan';
+        }
+
+        function normalizeGuideSteps(cadena) {
+            return cadena.map((item, idx) => ({
+                paso: item.paso ?? (idx + 1),
+                proceso: item.proceso || 'Paso vocal',
+                plugin_fl: item.plugin_fl || 'Fruity Parametric EQ 2',
+                fijo_entre_voces: Boolean(item.fijo_entre_voces ?? item.fijo)
+            }));
+        }
+
+        function parseGuideJsonFromMarkdown(mdText) {
+            const match = mdText.match(/```(?:json)?\s*(\{[\s\S]*?"cadena"\s*:\s*\[[\s\S]*?\]\s*\})\s*```/i)
+                || mdText.match(/(\{[\s\S]*?"cadena"\s*:\s*\[[\s\S]*?\]\s*\})/);
+            if (!match || !match[1]) return null;
+            const parsed = JSON.parse(match[1]);
+            if (!parsed || !Array.isArray(parsed.cadena) || parsed.cadena.length === 0) return null;
+            parsed.cadena = normalizeGuideSteps(parsed.cadena);
+            return parsed;
+        }
+
+        function parseGuideFromHtml(htmlText) {
+            const fromJson = parseGuideJsonFromMarkdown(htmlText);
+            if (fromJson) return fromJson;
+
+            try {
+                const parser = new DOMParser();
+                const doc = parser.parseFromString(htmlText, 'text/html');
+                const jsonScript = doc.querySelector('script[type="application/json"]#guia-mezcla-json, script[data-guide-json]');
+                if (jsonScript && jsonScript.textContent) {
+                    const parsed = JSON.parse(jsonScript.textContent);
+                    if (parsed && Array.isArray(parsed.cadena) && parsed.cadena.length > 0) {
+                        parsed.cadena = normalizeGuideSteps(parsed.cadena);
+                        return parsed;
+                    }
+                }
+                const heading = doc.querySelector('h1, h2')?.textContent?.trim();
+                const rows = Array.from(doc.querySelectorAll('table tr')).slice(1);
+                if (rows.length >= 3) {
+                    const cadena = rows.map((tr, idx) => {
+                        const cells = Array.from(tr.querySelectorAll('td')).map(td => td.textContent.trim());
+                        const fixedText = (cells[3] || '').toLowerCase();
+                        return {
+                            paso: idx + 1,
+                            proceso: cells[1] || `Paso ${idx + 1}`,
+                            plugin_fl: cells[2] || 'Fruity Parametric EQ 2',
+                            fijo_entre_voces: fixedText.includes('no') || fixedText.includes('fijo')
+                        };
+                    });
+                    return {
+                        id: 'colaboracion_dos_voces',
+                        nombre: heading || COLLAB_2_VOICES_GUIDE.nombre,
+                        regla_oro: COLLAB_2_VOICES_GUIDE.regla_oro,
+                        nota_rendimiento: COLLAB_2_VOICES_GUIDE.nota_rendimiento,
+                        cadena
+                    };
+                }
+            } catch (_) {}
+            return null;
+        }
+
+        function applyLoadedGuide(parsed, sourceLabel) {
+            Object.assign(COLLAB_2_VOICES_GUIDE, parsed, { sourceLabel });
+            try {
+                localStorage.setItem(GUIDE_CACHE_KEY, JSON.stringify(COLLAB_2_VOICES_GUIDE));
+            } catch (_) {}
+            updateGuideSourceBadge();
+            renderVocalGuideBox();
+            renderCollabRules();
+            const activeTitle = document.getElementById('inst-title')?.textContent || '';
+            if (activeTitle.includes('Voz Principal')) {
+                selectInstrument('vocal_lead');
+            }
+        }
+
+        let activeVocalGuideMode = 'solo';
+
+        async function loadExternalCollabGuide() {
+            // 1. Revisa caché local previa si existe
+            try {
+                const cachedRaw = localStorage.getItem(GUIDE_CACHE_KEY);
+                if (cachedRaw) {
+                    const cached = JSON.parse(cachedRaw);
+                    if (cached && Array.isArray(cached.cadena) && cached.cadena.length > 0) {
+                        Object.assign(COLLAB_2_VOICES_GUIDE, cached, {
+                            sourceLabel: cached.sourceLabel || 'Caché local'
+                        });
+                        updateGuideSourceBadge();
+                    }
+                }
+            } catch (_) {}
+
+            if (window.location.protocol === 'file:') {
+                if (!COLLAB_2_VOICES_GUIDE.sourceLabel || COLLAB_2_VOICES_GUIDE.sourceLabel === 'Respaldo local') {
+                    COLLAB_2_VOICES_GUIDE.sourceLabel = 'Respaldo local (file://)';
+                }
+                updateGuideSourceBadge();
+                return;
+            }
+
+            // 2. Prioriza el archivo HTML solicitado y luego los respaldos MD/JSON
+            const candidates = [
+                './guia_mezcla_dos_voces.html',
+                './guia_mezcla_2_voces.md',
+                './biblia_mezcla_2_voces.md'
+            ];
+
+            for (const path of candidates) {
+                try {
+                    const res = await fetch(path, { cache: 'no-store' });
+                    if (!res.ok) continue;
+                    const rawText = await res.text();
+                    const parsed = path.endsWith('.html')
+                        ? parseGuideFromHtml(rawText)
+                        : parseGuideJsonFromMarkdown(rawText);
+                    if (parsed) {
+                        applyLoadedGuide(parsed, path.replace('./', ''));
+                        return;
+                    }
+                } catch (_) {
+                    // Continúa con el siguiente candidato
+                }
+            }
+
+            if (!COLLAB_2_VOICES_GUIDE.sourceLabel) {
+                COLLAB_2_VOICES_GUIDE.sourceLabel = 'Respaldo local';
+            }
+            updateGuideSourceBadge();
+        }
+
+        function getSharedCollabChecks() {
+            try {
+                return JSON.parse(localStorage.getItem(SHARED_COLLAB_CHECKLIST_KEY) || '{}');
+            } catch (_) {
+                return {};
+            }
+        }
+
+        function toggleSharedCollabStep(paso, checked) {
+            const checks = getSharedCollabChecks();
+            checks[paso] = Boolean(checked);
+            try {
+                localStorage.setItem(SHARED_COLLAB_CHECKLIST_KEY, JSON.stringify(checks));
+                localStorage.setItem(LOGIC_COLLAB_KEY, JSON.stringify(checks));
+            } catch (_) {}
+        }
+
+        function setVocalGuideMode(mode) {
+            activeVocalGuideMode = mode === 'duo' ? 'duo' : 'solo';
+            try {
+                localStorage.setItem(SHARED_VOCAL_MODE_KEY, activeVocalGuideMode);
+                localStorage.setItem(LOGIC_MODE_KEY, activeVocalGuideMode);
+            } catch (_) {}
+            renderVocalGuideBox();
+        }
+
+        function renderVocalGuideBox() {
+            const box = document.getElementById('collab-guide-box');
+            if (!box) return;
+            const isDuo = activeVocalGuideMode === 'duo';
+            const cadena = Array.isArray(COLLAB_2_VOICES_GUIDE.cadena) ? COLLAB_2_VOICES_GUIDE.cadena : [];
+            const fixedSteps = cadena.filter(c => c.fijo_entre_voces);
+            const matchSteps = cadena.filter(c => !c.fijo_entre_voces);
+            const checks = getSharedCollabChecks();
+
+            box.innerHTML = `
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <div>
+                        <h4 class="text-xs font-mono font-bold uppercase text-fl-cyan">Guía Conectada: ${COLLAB_2_VOICES_GUIDE.nombre}</h4>
+                        <p class="text-xs text-slate-300 mt-0.5">${COLLAB_2_VOICES_GUIDE.regla_oro}</p>
+                    </div>
+                    <div class="flex gap-1.5">
+                        <button type="button" onclick="setVocalGuideMode('solo')" class="px-3 py-1 rounded-lg text-xs font-mono font-bold ${!isDuo ? 'bg-fl-orange text-black' : 'bg-fl-bg text-slate-300 border border-fl-border'}">1 Voz</button>
+                        <button type="button" onclick="setVocalGuideMode('duo')" class="px-3 py-1 rounded-lg text-xs font-mono font-bold ${isDuo ? 'bg-fl-cyan text-black' : 'bg-fl-bg text-slate-300 border border-fl-border'}">2 Voces (Colab)</button>
+                    </div>
+                </div>
+                ${isDuo ? `
+                    <p class="text-[11px] font-mono text-fl-amber bg-fl-bg border border-fl-amber/30 rounded-lg px-3 py-2 mb-3">${COLLAB_2_VOICES_GUIDE.nota_rendimiento}</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                        <div class="bg-fl-bg border border-fl-green/30 rounded-xl p-3 space-y-1.5">
+                            <div class="font-mono font-bold text-fl-green uppercase">Fijos en ambas voces</div>
+                            ${fixedSteps.map(s => `
+                                <label class="flex items-start gap-2 py-1 border-b border-fl-border/50 last:border-0 cursor-pointer">
+                                    <input type="checkbox" ${checks[s.paso] ? 'checked' : ''} onchange="toggleSharedCollabStep(${s.paso}, this.checked)" class="mt-0.5 accent-[#00e676]">
+                                    <span><b>${s.paso}. ${s.proceso}</b> — <span class="text-slate-400">${s.plugin_fl}</span></span>
+                                </label>
+                            `).join('')}
+                        </div>
+                        <div class="bg-fl-bg border border-fl-orange/30 rounded-xl p-3 space-y-1.5">
+                            <div class="font-mono font-bold text-fl-orange uppercase">Emparejar según toma</div>
+                            ${matchSteps.map(s => `
+                                <label class="flex items-start gap-2 py-1 border-b border-fl-border/50 last:border-0 cursor-pointer">
+                                    <input type="checkbox" ${checks[s.paso] ? 'checked' : ''} onchange="toggleSharedCollabStep(${s.paso}, this.checked)" class="mt-0.5 accent-[#ff7b00]">
+                                    <span><b>${s.paso}. ${s.proceso}</b> — <span class="text-slate-400">${s.plugin_fl}</span></span>
+                                </label>
+                            `).join('')}
+                        </div>
+                    </div>
+                ` : `<p class="text-xs text-slate-400">Modo 1 voz activo. Cambia a <b>2 Voces (Colab)</b> para aplicar la cadena de emparejamiento sincronizada con <code>vocal_analyzer.html</code>.</p>`}
+            `;
         }
 
         // ============================================================
@@ -1796,46 +1452,109 @@
         // ============================================================
         function switchTab(tab) {
             ['logic', 'setup', 'bpm', 'checklist', 'levels', 'vocal', 'ai'].forEach(t => {
-                document.getElementById(`view-${t}`).classList.add('hidden');
+                const view = document.getElementById(`view-${t}`);
                 const btn = document.getElementById(`tab-${t}`);
-                btn.classList.remove('bg-fl-orange', 'text-black', 'shadow');
-                btn.classList.add('text-slate-300');
+                if (view) view.classList.add('hidden');
+                if (btn) {
+                    btn.classList.remove('bg-fl-orange', 'text-black', 'shadow');
+                    btn.classList.add('text-slate-300');
+                }
             });
 
-            document.getElementById(`view-${tab}`).classList.remove('hidden');
+            const activeView = document.getElementById(`view-${tab}`);
             const activeBtn = document.getElementById(`tab-${tab}`);
-            activeBtn.classList.add('bg-fl-orange', 'text-black', 'shadow');
-            activeBtn.classList.remove('text-slate-300');
+            if (activeView) activeView.classList.remove('hidden');
+            if (activeBtn) {
+                activeBtn.classList.add('bg-fl-orange', 'text-black', 'shadow');
+                activeBtn.classList.remove('text-slate-300');
+            }
         }
 
         // ============================================================
-        // ANALIZADOR DE VOZ SUBIDA (OFFLINE / WEB AUDIO API)
+        // MODO COLABORACIÓN (1 VOZ VS 2 VOCES) EN VIEW-VOCAL
+        // ============================================================
+        function setVocalMode(mode) {
+            const btnSolo = document.getElementById('logic-mode-solo');
+            const btnDuo = document.getElementById('logic-mode-duo');
+            const panel = document.getElementById('logic-duo-panel');
+            try { localStorage.setItem(LOGIC_MODE_KEY, mode); } catch (e) {}
+
+            if (mode === 'duo') {
+                btnDuo.className = 'px-3 py-1.5 rounded-lg text-xs font-mono font-bold bg-fl-cyan text-black transition';
+                btnSolo.className = 'px-3 py-1.5 rounded-lg text-xs font-mono font-bold text-slate-300 hover:text-white transition';
+                panel.classList.remove('hidden');
+                renderCollabRules();
+            } else {
+                btnSolo.className = 'px-3 py-1.5 rounded-lg text-xs font-mono font-bold bg-fl-orange text-black transition';
+                btnDuo.className = 'px-3 py-1.5 rounded-lg text-xs font-mono font-bold text-slate-300 hover:text-white transition';
+                panel.classList.add('hidden');
+            }
+        }
+
+        function renderCollabRules() {
+            const fixedEl = document.getElementById('logic-fixed-list');
+            const matchEl = document.getElementById('logic-match-list');
+            if (!fixedEl || !matchEl) return;
+
+            const saved = getSharedCollabChecks();
+            const cadena = Array.isArray(COLLAB_2_VOICES_GUIDE.cadena) ? COLLAB_2_VOICES_GUIDE.cadena : [];
+            fixedEl.innerHTML = '';
+            matchEl.innerHTML = '';
+
+            cadena.forEach(r => {
+                const checked = saved[r.paso] ? 'checked' : '';
+                const isFixed = Boolean(r.fijo_entre_voces);
+                const html = `
+                    <label class="flex items-start gap-2 bg-fl-bg border border-fl-border rounded-lg p-2.5 cursor-pointer">
+                        <input type="checkbox" ${checked} onchange="toggleSharedCollabStep(${r.paso}, this.checked)" class="mt-0.5 accent-[#ff7b00]">
+                        <div>
+                            <div class="font-bold text-white">${r.paso}. ${r.proceso}</div>
+                            <div class="text-[10px] font-mono ${isFixed ? 'text-fl-green' : 'text-fl-orange'} mt-0.5">${r.plugin_fl}</div>
+                            <p class="text-[11px] text-slate-300 mt-1">${isFixed ? 'Fijo entre voces (mismo criterio/preset).' : 'Emparejar según toma y micrófono.'}</p>
+                        </div>
+                    </label>
+                `;
+                if (isFixed) fixedEl.innerHTML += html;
+                else matchEl.innerHTML += html;
+            });
+        }
+
+        function toggleLogicCollab(step, isChecked) {
+            toggleSharedCollabStep(step, isChecked);
+        }
+
+        // ============================================================
+        // ANALIZADOR DE VOZ SUBIDA + SIMULADOR A/B
         // ============================================================
         let vocalTabObjectUrl = null;
         let tabAB = { ctx: null, dry: null, wet: null, hpf: null, box: null, sib: null, air: null, sat: null, comp: null, lim: null, wetOn: true };
 
         function ensureTabAB(audioEl) {
             if (tabAB.ctx) return;
-            const AudioCtx = window.AudioContext || window.webkitAudioContext;
-            const ctx = new AudioCtx();
-            const src = ctx.createMediaElementSource(audioEl);
-            const dry = ctx.createGain();
-            const wet = ctx.createGain();
-            const hpf = ctx.createBiquadFilter(); hpf.type = 'highpass'; hpf.frequency.value = 100;
-            const box = ctx.createBiquadFilter(); box.type = 'peaking'; box.frequency.value = 320; box.Q.value = 1.5; box.gain.value = -2.5;
-            const sib = ctx.createBiquadFilter(); sib.type = 'peaking'; sib.frequency.value = 7200; sib.Q.value = 2.0; sib.gain.value = -2;
-            const air = ctx.createBiquadFilter(); air.type = 'highshelf'; air.frequency.value = 11000; air.gain.value = 1.5;
-            const sat = ctx.createWaveShaper();
-            const curve = new Float32Array(256);
-            for (let i = 0; i < 256; i++) { const x = (i * 2) / 256 - 1; curve[i] = Math.tanh(x * 1.6); }
-            sat.curve = curve;
-            const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -20; comp.ratio.value = 3.5;
-            const lim = ctx.createDynamicsCompressor(); lim.threshold.value = -3; lim.ratio.value = 20; lim.attack.value = 0.002;
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                const ctx = new AudioCtx();
+                const src = ctx.createMediaElementSource(audioEl);
+                const dry = ctx.createGain();
+                const wet = ctx.createGain();
+                const hpf = ctx.createBiquadFilter(); hpf.type = 'highpass'; hpf.frequency.value = 100;
+                const box = ctx.createBiquadFilter(); box.type = 'peaking'; box.frequency.value = 320; box.Q.value = 1.5; box.gain.value = -2.5;
+                const sib = ctx.createBiquadFilter(); sib.type = 'peaking'; sib.frequency.value = 7200; sib.Q.value = 2.0; sib.gain.value = -2;
+                const air = ctx.createBiquadFilter(); air.type = 'highshelf'; air.frequency.value = 11000; air.gain.value = 1.5;
+                const sat = ctx.createWaveShaper();
+                const curve = new Float32Array(256);
+                for (let i = 0; i < 256; i++) { const x = (i * 2) / 256 - 1; curve[i] = Math.tanh(x * 1.6); }
+                sat.curve = curve;
+                const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -20; comp.ratio.value = 3.5;
+                const lim = ctx.createDynamicsCompressor(); lim.threshold.value = -3; lim.ratio.value = 20; lim.attack.value = 0.002;
 
-            src.connect(dry); dry.connect(ctx.destination);
-            src.connect(hpf); hpf.connect(box); box.connect(sib); sib.connect(air); air.connect(sat); sat.connect(comp); comp.connect(lim); lim.connect(wet); wet.connect(ctx.destination);
-            dry.gain.value = 0; wet.gain.value = 1;
-            tabAB = { ctx, dry, wet, hpf, box, sib, air, sat, comp, lim, wetOn: true };
+                src.connect(dry); dry.connect(ctx.destination);
+                src.connect(hpf); hpf.connect(box); box.connect(sib); sib.connect(air); air.connect(sat); sat.connect(comp); comp.connect(lim); lim.connect(wet); wet.connect(ctx.destination);
+                dry.gain.value = 0; wet.gain.value = 1;
+                tabAB = { ctx, dry, wet, hpf, box, sib, air, sat, comp, lim, wetOn: true };
+            } catch (e) {
+                console.error('Error en A/B:', e);
+            }
         }
 
         async function toggleTabABPlay() {
@@ -1843,8 +1562,12 @@
             const btn = document.getElementById('vocal-tab-play-btn');
             if (!el || !el.src) return;
             ensureTabAB(el);
-            if (tabAB.ctx.state === 'suspended') await tabAB.ctx.resume();
-            if (el.paused) { await el.play(); btn.textContent = '⏸ Pausar'; } else { el.pause(); btn.textContent = '▶ Escuchar'; }
+            if (tabAB.ctx && tabAB.ctx.state === 'suspended') await tabAB.ctx.resume();
+            if (el.paused) {
+                try { await el.play(); btn.textContent = '⏸ Pausar'; } catch (e) {}
+            } else {
+                el.pause(); btn.textContent = '▶ Escuchar';
+            }
         }
 
         function toggleTabABMode() {
@@ -1859,16 +1582,14 @@
             if (st) st.textContent = tabAB.wetOn ? 'Procesado (EQ + Saturación + Compresión + Limitación)' : 'Original sin efectos';
         }
 
-        async function analyzeUploadedVocal(event) {
+        async function runVocalDiagnosis(event) {
             const file = event.target.files && event.target.files[0];
             if (!file) return;
 
             const playerWrap = document.getElementById('vocal-player-wrap');
             const playerEl = document.getElementById('vocal-tab-player');
             const playerName = document.getElementById('vocal-player-name');
-            if (vocalTabObjectUrl) {
-                URL.revokeObjectURL(vocalTabObjectUrl);
-            }
+            if (vocalTabObjectUrl) URL.revokeObjectURL(vocalTabObjectUrl);
             vocalTabObjectUrl = URL.createObjectURL(file);
             playerEl.src = vocalTabObjectUrl;
             playerName.textContent = file.name;
@@ -1878,18 +1599,17 @@
             statusEl.className = 'text-xs font-mono text-fl-cyan bg-fl-bg border border-fl-cyan/40 rounded-xl px-4 py-3';
             statusEl.textContent = `Analizando "${file.name}" en tu navegador...`;
 
+            let audioCtx = null;
             try {
                 const arrayBuffer = await file.arrayBuffer();
                 const AudioCtx = window.AudioContext || window.webkitAudioContext;
-                const audioCtx = new AudioCtx();
+                audioCtx = new AudioCtx();
                 const audioBuffer = await audioCtx.decodeAudioData(arrayBuffer);
 
                 const channelData = audioBuffer.getChannelData(0);
                 const sampleRate = audioBuffer.sampleRate;
 
-                // 1. Calcular RMS y Pico en dBFS
-                let sumSq = 0;
-                let peak = 0;
+                let sumSq = 0, peak = 0;
                 for (let i = 0; i < channelData.length; i++) {
                     const s = channelData[i];
                     sumSq += s * s;
@@ -1900,76 +1620,40 @@
                 const rmsDb = rms > 1e-6 ? 20 * Math.log10(rms) : -80;
                 const peakDb = peak > 1e-6 ? 20 * Math.log10(peak) : -80;
 
-                // 2. Espectro promedio usando OfflineAudioContext + AnalyserNode
                 const fftSize = 2048;
-                const sampleDuration = Math.min(audioBuffer.duration, 25);
-                const offlineLen = Math.max(fftSize * 4, Math.floor(sampleDuration * sampleRate));
-                const offlineCtx = new OfflineAudioContext(1, offlineLen, sampleRate);
-                const src = offlineCtx.createBufferSource();
-                src.buffer = audioBuffer;
-                const analyser = offlineCtx.createAnalyser();
-                analyser.fftSize = fftSize;
-                analyser.smoothingTimeConstant = 0.2;
-                src.connect(analyser);
-                analyser.connect(offlineCtx.destination);
-                src.start(0);
-
-                // Promedio aproximado por bandas usando segmentos directos del buffer
-                const bins = fftSize / 2;
-                const avgMag = new Float32Array(bins);
-                const step = Math.max(1, Math.floor(channelData.length / 40));
-                let windows = 0;
-
-                // Ventana Hann simple para estimación espectral rápida y estable
                 const hann = new Float32Array(fftSize);
-                for (let i = 0; i < fftSize; i++) {
-                    hann[i] = 0.5 * (1 - Math.cos((2 * Math.PI * i) / (fftSize - 1)));
-                }
+                for (let i = 0; i < fftSize; i++) hann[i] = 0.5 * (1 - Math.cos((2 * Math.PI * i) / (fftSize - 1)));
 
-                // DFT ligera solo en frecuencias clave (20 Hz - 16 kHz) para no congelar 4GB RAM
                 const targetFreqs = [];
-                for (let i = 0; i < 128; i++) {
-                    const f = 20 * Math.pow(16000 / 20, i / 127);
-                    targetFreqs.push(f);
-                }
+                for (let i = 0; i < 128; i++) targetFreqs.push(20 * Math.pow(16000 / 20, i / 127));
                 const bandEnergy = new Float32Array(targetFreqs.length);
 
-                for (let start = 0; start + fftSize < channelData.length; start += step * 8) {
+                const step = Math.max(fftSize, Math.floor(channelData.length / 36));
+                let windows = 0;
+                for (let start = 0; start + fftSize < channelData.length; start += step) {
                     if (rms < 1e-5) break;
-                    // Energía local para saltar silencios largos
                     let winRms = 0;
-                    for (let i = 0; i < fftSize; i += 8) {
-                        const v = channelData[start + i];
-                        winRms += v * v;
-                    }
+                    for (let i = 0; i < fftSize; i += 8) winRms += channelData[start + i] * channelData[start + i];
                     if (Math.sqrt(winRms / (fftSize / 8)) < rms * 0.25) continue;
 
                     for (let b = 0; b < targetFreqs.length; b++) {
-                        const freq = targetFreqs[b];
-                        const omega = (2 * Math.PI * freq) / sampleRate;
+                        const omega = (2 * Math.PI * targetFreqs[b]) / sampleRate;
                         let re = 0, im = 0;
                         for (let n = 0; n < fftSize; n += 4) {
                             const sample = channelData[start + n] * hann[n];
-                            const angle = omega * n;
-                            re += sample * Math.cos(angle);
-                            im -= sample * Math.sin(angle);
+                            re += sample * Math.cos(omega * n);
+                            im -= sample * Math.sin(omega * n);
                         }
                         bandEnergy[b] += Math.sqrt(re * re + im * im);
                     }
                     windows++;
                 }
-
-                if (windows > 0) {
-                    for (let b = 0; b < bandEnergy.length; b++) bandEnergy[b] /= windows;
-                }
+                if (windows > 0) for (let b = 0; b < bandEnergy.length; b++) bandEnergy[b] /= windows;
 
                 const bandAvg = (minHz, maxHz) => {
                     let sum = 0, count = 0;
                     for (let b = 0; b < targetFreqs.length; b++) {
-                        if (targetFreqs[b] >= minHz && targetFreqs[b] <= maxHz) {
-                            sum += bandEnergy[b];
-                            count++;
-                        }
+                        if (targetFreqs[b] >= minHz && targetFreqs[b] <= maxHz) { sum += bandEnergy[b]; count++; }
                     }
                     return count ? sum / count : 0;
                 };
@@ -1980,7 +1664,6 @@
                 const sibE = bandAvg(5500, 9500);
                 const airE = bandAvg(10000, 16000);
 
-                // Frecuencia pico en zona de caja (180 - 650 Hz)
                 let boxPeakHz = 320, boxPeakVal = -1;
                 for (let b = 0; b < targetFreqs.length; b++) {
                     if (targetFreqs[b] >= 180 && targetFreqs[b] <= 650 && bandEnergy[b] > boxPeakVal) {
@@ -1989,7 +1672,6 @@
                     }
                 }
 
-                // Recomendaciones lógicas
                 const hpfHz = subE > boxE * 0.55 ? 120 : 95;
                 const boxCutDb = boxE > midE * 1.15 ? -3.5 : -2.0;
                 const sibRatio = sibE / Math.max(1e-6, midE);
@@ -1998,17 +1680,17 @@
                 const gainDelta = (-18 - rmsDb).toFixed(1);
 
                 document.getElementById('vocal-ab-box').classList.remove('hidden');
-                const playerEl = document.getElementById('vocal-tab-player');
                 if (playerEl && playerEl.src) {
                     ensureTabAB(playerEl);
-                    tabAB.hpf.frequency.value = hpfHz;
-                    tabAB.box.frequency.value = boxPeakHz;
-                    tabAB.box.gain.value = boxCutDb;
-                    tabAB.sib.gain.value = sibCutDb;
-                    tabAB.air.gain.value = airBoostDb;
+                    if (tabAB.ctx) {
+                        tabAB.hpf.frequency.value = hpfHz;
+                        tabAB.box.frequency.value = boxPeakHz;
+                        tabAB.box.gain.value = boxCutDb;
+                        tabAB.sib.gain.value = sibCutDb;
+                        tabAB.air.gain.value = airBoostDb;
+                    }
                 }
 
-                // Dibujar espectro
                 const specBox = document.getElementById('vocal-spectrum-box');
                 const canvas = document.getElementById('vocal-spectrum-canvas');
                 specBox.classList.remove('hidden');
@@ -2020,53 +1702,54 @@
                 const maxE = Math.max(...bandEnergy, 1e-6);
                 const barW = canvas.width / bandEnergy.length;
                 for (let b = 0; b < bandEnergy.length; b++) {
-                    const norm = Math.min(1, bandEnergy[b] / maxE);
-                    const h = norm * (canvas.height - 16);
+                    const h = Math.min(1, bandEnergy[b] / maxE) * (canvas.height - 16);
                     const f = targetFreqs[b];
                     ctx.fillStyle = f < hpfHz ? '#ff4757' : (f < 700 ? '#ffb300' : (f < 9500 ? '#00e5ff' : '#00e676'));
                     ctx.fillRect(b * barW, canvas.height - h, Math.max(1.5, barW - 0.5), h);
                 }
 
                 document.getElementById('vocal-meta').textContent = `${audioBuffer.duration.toFixed(1)}s • ${Math.round(sampleRate / 1000)} kHz`;
-
-                // Poblar tarjetas
                 document.getElementById('vocal-results').classList.remove('hidden');
                 document.getElementById('vocal-level-val').textContent = `${rmsDb.toFixed(1)} / ${peakDb.toFixed(1)} dB`;
                 document.getElementById('vocal-level-tip').textContent =
-                    peakDb > -1 ? 'Pico muy alto: baja ganancia antes de comprimir.' : `Ajusta ganancia aprox. ${gainDelta > 0 ? '+' : ''}${gainDelta} dB hacia -18 dBFS.`;
+                    peakDb > -1 ? 'Pico alto: baja ganancia antes de comprimir.' : `Ajuste estimado: ${gainDelta > 0 ? '+' : ''}${gainDelta} dB hacia -18 dBFS.`;
 
                 document.getElementById('vocal-hpf-val').textContent = `${hpfHz} Hz`;
                 document.getElementById('vocal-hpf-tip').textContent = 'Corte limpio (18 dB/oct) en Fruity Parametric EQ 2.';
 
                 document.getElementById('vocal-mud-val').textContent = `${boxPeakHz} Hz (${boxCutDb} dB)`;
-                document.getElementById('vocal-mud-tip').textContent = 'Atenuación estimada para quitar caja/rebote de cuarto.';
+                document.getElementById('vocal-mud-tip').textContent = 'Atenuación sugerida para caja/rebote.';
 
-                document.getElementById('vocal-air-val').textContent = `Sibil ${sibCutDb} dB / Aire ${airBoostDb > 0 ? '+' : ''}${airBoostDb} dB`;
+                document.getElementById('vocal-air-val').textContent = `Sibil ${sibCutDb} dB / Aire +${airBoostDb} dB`;
                 document.getElementById('vocal-air-tip').textContent =
-                    sibRatio > 0.55 ? 'Sibilancia marcada: controla 6–8 kHz antes de subir agudos.' : 'Brillo moderado; prueba High Shelf suave en 11 kHz.';
+                    sibRatio > 0.55 ? 'Sibilancia marcada en 6–8 kHz.' : 'Brillo equilibrado.';
 
-                // Receta final
-                const recipeBox = document.getElementById('vocal-recipe-box');
-                recipeBox.classList.remove('hidden');
+                document.getElementById('vocal-recipe-box').classList.remove('hidden');
+                const collabNote = activeVocalGuideMode === 'duo'
+                    ? `5. <b>Colaboración 2 Voces (${COLLAB_2_VOICES_GUIDE.nombre}):</b> ${COLLAB_2_VOICES_GUIDE.regla_oro} ${COLLAB_2_VOICES_GUIDE.nota_rendimiento}`
+                    : `5. <b>Modo 1 Voz:</b> Confirma el balance de tu toma seca antes de sumar envíos o duplicar capas.`;
                 document.getElementById('vocal-recipe-list').innerHTML = [
-                    `1. <b>Fruity Limiter (Noise Gate):</b> ${userSetup.roomScan ? `Threshold ~${userSetup.roomScan.gateRecDb} dB (de tu medición de cuarto).` : 'Threshold -42 a -35 dB si hay ruido de fondo.'}`,
-                    `2. <b>Fruity Parametric EQ 2:</b> HPF en <b>${hpfHz} Hz</b>, baja <b>${boxCutDb} dB en ${boxPeakHz} Hz</b>, controla sibilancia <b>${sibCutDb} dB en 7 kHz</b> y aire <b>${airBoostDb > 0 ? '+' : ''}${airBoostDb} dB en 11 kHz</b>.`,
-                    `3. <b>Fruity Compressor:</b> Ratio 3.5:1, Attack 10 ms, Release 80 ms, buscando 3–4 dB de reducción.`,
-                    `4. <b>Fruity Reeverb 2 (Envío):</b> Low Cut en <b>${userSetup.roomScan && userSetup.roomScan.reverbTailMs > 450 ? '400 Hz' : '320 Hz'}</b>, Pre-delay 35 ms.`
+                    `1. <b>Fruity Limiter (Gate):</b> ${userSetup.roomScan ? `Threshold ~${userSetup.roomScan.gateRecDb} dB.` : 'Threshold -42 a -35 dB.'}`,
+                    `2. <b>Fruity Parametric EQ 2:</b> HPF <b>${hpfHz} Hz</b>, corte <b>${boxCutDb} dB en ${boxPeakHz} Hz</b>, sibilancia <b>${sibCutDb} dB en 7 kHz</b>, aire <b>+${airBoostDb} dB en 11 kHz</b>.`,
+                    `3. <b>Fruity Compressor:</b> Ratio 3.5:1, Attack 10 ms, Release 80 ms.`,
+                    `4. <b>Fruity Reeverb 2:</b> Low Cut <b>${userSetup.roomScan && userSetup.roomScan.reverbTailMs > 450 ? '400 Hz' : '320 Hz'}</b>, Pre-delay 35 ms.`,
+                    collabNote
                 ].map(r => `<p>${r}</p>`).join('');
 
                 statusEl.className = 'text-xs font-mono text-fl-green bg-fl-bg border border-fl-green/40 rounded-xl px-4 py-3';
-                statusEl.textContent = `✓ Análisis estimado listo para "${file.name}" (recuerda confirmar siempre de oído en el contexto del beat).`;
-
-                if (audioCtx.state !== 'closed') audioCtx.close();
+                statusEl.textContent = `✓ Análisis listo para "${file.name}".`;
             } catch (err) {
                 statusEl.className = 'text-xs font-mono text-fl-red bg-fl-bg border border-fl-red/40 rounded-xl px-4 py-3';
-                statusEl.textContent = 'No se pudo decodificar el audio. Prueba con un WAV o MP3 estándar.';
+                statusEl.textContent = 'No se pudo decodificar el audio. Prueba con WAV o MP3 estándar.';
+            } finally {
+                if (audioCtx && audioCtx.state !== 'closed') {
+                    try { await audioCtx.close(); } catch (e) {}
+                }
             }
         }
 
         // ============================================================
-        // CALCULADORA DE TIEMPOS POR BPM
+        // CALCULADORA BPM
         // ============================================================
         function setBPM(val) {
             document.getElementById('bpm-input').value = val;
@@ -2088,9 +1771,9 @@
             const delayItems = [
                 { name: 'Delay 1/4 (Negra)', ms: quarter.toFixed(1) },
                 { name: 'Delay 1/8 (Corchea)', ms: (quarter / 2).toFixed(1) },
-                { name: 'Delay 1/8 Tresillo (Triplet)', ms: ((quarter / 2) * (2 / 3)).toFixed(1) },
-                { name: 'Delay 1/16 (Slap / Groove)', ms: (quarter / 4).toFixed(1) },
-                { name: 'Release Compresor (Rápido / Musical)', ms: (quarter / 4).toFixed(1) }
+                { name: 'Delay 1/8 Tresillo', ms: ((quarter / 2) * (2 / 3)).toFixed(1) },
+                { name: 'Delay 1/16 (Slap)', ms: (quarter / 4).toFixed(1) },
+                { name: 'Release Compresor', ms: (quarter / 4).toFixed(1) }
             ];
 
             document.getElementById('bpm-reverb').innerHTML = reverbItems.map(i => `
@@ -2109,102 +1792,32 @@
         }
 
         // ============================================================
-        // ASISTENTE IA CON GEMINI API
+        // CHECKLIST RÁPIDO
         // ============================================================
-        function fillPrompt(text) {
-            document.getElementById('ai-prompt').value = text;
-        }
-
-        async function askGemini() {
-            const promptInput = document.getElementById('ai-prompt').value.trim();
-            if (!promptInput) return;
-
-            const btn = document.getElementById('ai-submit-btn');
-            const box = document.getElementById('ai-response-box');
-            const content = document.getElementById('ai-response-content');
-            box.classList.remove('hidden');
-            content.textContent = 'Analizando tu mezcla con la lógica de FL Studio...';
-            btn.disabled = true;
-            const s = getActiveSetupSummary();
-            const scanInfo = userSetup.roomScan
-                ? `\n- Medición acústica real del cuarto: Piso de ruido ${userSetup.roomScan.noiseDb} dB (Noise Gate sugerido ${userSetup.roomScan.gateRecDb} dB), Cola de eco ${userSetup.roomScan.reverbTailMs} ms, Resonancia dominante ${userSetup.roomScan.dominantHz} Hz.`
-                : '';
-            const systemPrompt = `Eres un ingeniero de mezcla urbano experto en FL Studio (Trap, Reggaeton, Dembow, Rap Dominicano, Afro).
-El usuario tiene el siguiente SETUP FÍSICO REAL (debes adaptar OBLIGATORIAMENTE tus consejos y valores en Hz/dB/ms a esta realidad):
-- Micrófono: ${s.micName}
-- Monitoreo (Cornetas/Audífonos): ${s.monName}
-- Interfaz/Conexión: ${s.intName}
-- Acústica del cuarto: ${s.roomName}
-- Potencia de PC: ${s.pcName}${scanInfo}
-
-Responde siempre en español de forma DIRECTA, LÓGICA y TÉCNICA.
-Usa EXCLUSIVAMENTE plugins nativos de FL Studio: Fruity Parametric EQ 2, Fruity Limiter, Fruity Compressor, Fruity Reeverb 2, Fruity Delay 3, Fruity Stereo Enhancer, Fruity WaveShaper, Fruity Soft Clipper. NUNCA menciones plugins de pago como FabFilter, Waves o Valhalla.
-Entrega valores exactos en Hz, dB y ms en pasos numerados.`;
-
-            const apiKey = "";
-            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
-
-            try {
-                const response = await fetch(apiUrl, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        contents: [{ parts: [{ text: promptInput }] }],
-                        systemInstruction: { parts: [{ text: systemPrompt }] }
-                    })
-                });
-                const result = await response.json();
-                const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
-                if (text) {
-                    content.textContent = text;
-                } else {
-                    content.textContent = 'No se pudo obtener una respuesta en este momento. Intenta de nuevo.';
-                }
-            } catch (err) {
-                content.textContent = 'Error de conexión al consultar la API. El Motor de Lógica y la Calculadora BPM siguen funcionando 100% offline.';
-            } finally {
-                btn.disabled = false;
-                btn.innerHTML = `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg> Analizar con Lógica FL`;
-            }
-        }
-
-        // ============================================================
-        // CHECKLIST RÁPIDO (localStorage)
-        // ============================================================
-        const CHECKLIST_KEY = 'fl_mixing_logic_checklist_v1';
         const checklistSteps = [
-            { id: 'gain', title: 'Gain Staging / Clip Gain', desc: 'Ajusta el volumen de cada clip o canal antes de insertar EQ/compresión (evita rojos).' },
-            { id: 'gate', title: 'Limpieza / Noise Gate', desc: 'En voces con ruido o adaptador directo, pon Fruity Limiter en modo Gate.' },
-            { id: 'hpf', title: 'Cortes de Limpieza (HPF)', desc: 'Limpia graves innecesarios en voces, melodías y percusiones con EQ 2.' },
-            { id: 'clash', title: 'Choque Kick vs 808 / Voz', desc: 'Aplica Sidechain en Fruity Limiter y atenúa frecuencias conflictivas.' },
-            { id: 'comp', title: 'Compresión y Control', desc: 'Estabiliza picos sin aplastar la dinámica natural.' },
-            { id: 'space', title: 'Envíos de Reverb y Delay', desc: 'Usa buses con Low Cut para no ensuciar el centro ni el cuarto.' },
-            { id: 'mono', title: 'Chequeo en Mono y Fase', desc: 'Verifica que el Kick y el 808 no pierdan peso al sumar a mono.' },
-            { id: 'master', title: 'Headroom y Master', desc: 'Deja ~ -6 dB antes de Soft Clipper / Limiter (Ceiling en -0.3 dB).' }
+            { id: 'gain', title: 'Gain Staging / Clip Gain', desc: 'Ajusta volumen antes de insertar efectos.' },
+            { id: 'gate', title: 'Limpieza / Noise Gate', desc: 'Fruity Limiter en modo Gate si hay ruido.' },
+            { id: 'hpf', title: 'Cortes de Limpieza (HPF)', desc: 'Limpia graves innecesarios en EQ 2.' },
+            { id: 'clash', title: 'Choque Kick vs 808 / Voz', desc: 'Sidechain y EQ sustractiva.' },
+            { id: 'comp', title: 'Compresión y Control', desc: 'Dinámica estable sin aplastar.' },
+            { id: 'space', title: 'Envíos de Reverb y Delay', desc: 'Buses con Low Cut.' },
+            { id: 'mono', title: 'Chequeo en Mono y Fase', desc: 'Verifica suma a mono.' },
+            { id: 'master', title: 'Headroom y Master', desc: 'Deja ~ -6 dB antes de Soft Clipper / Limiter.' }
         ];
 
         function loadChecklistState() {
-            try {
-                const raw = localStorage.getItem(CHECKLIST_KEY);
-                return raw ? JSON.parse(raw) : {};
-            } catch (e) {
-                return {};
-            }
+            try { return JSON.parse(localStorage.getItem(CHECKLIST_KEY) || '{}'); } catch (e) { return {}; }
         }
 
         function toggleChecklistItem(id) {
             const state = loadChecklistState();
             state[id] = !state[id];
-            try {
-                localStorage.setItem(CHECKLIST_KEY, JSON.stringify(state));
-            } catch (e) {}
+            try { localStorage.setItem(CHECKLIST_KEY, JSON.stringify(state)); } catch (e) {}
             renderChecklist();
         }
 
         function resetChecklist() {
-            try {
-                localStorage.removeItem(CHECKLIST_KEY);
-            } catch (e) {}
+            try { localStorage.removeItem(CHECKLIST_KEY); } catch (e) {}
             renderChecklist();
         }
 
@@ -2220,9 +1833,7 @@ Entrega valores exactos en Hz, dB y ms en pasos numerados.`;
                 return `
                     <button type="button" onclick="toggleChecklistItem('${step.id}')"
                         class="w-full text-left flex items-start gap-3 p-3.5 rounded-xl border transition ${
-                            checked
-                                ? 'bg-fl-green/10 border-fl-green/40 text-slate-200'
-                                : 'bg-fl-card border-fl-border hover:border-fl-orange text-slate-200'
+                            checked ? 'bg-fl-green/10 border-fl-green/40 text-slate-200' : 'bg-fl-card border-fl-border hover:border-fl-orange text-slate-200'
                         }">
                         <span class="mt-0.5 w-5 h-5 rounded-md flex items-center justify-center text-xs font-mono font-bold shrink-0 ${
                             checked ? 'bg-fl-green text-black' : 'bg-fl-bg border border-fl-border text-slate-400'
@@ -2235,14 +1846,12 @@ Entrega valores exactos en Hz, dB y ms en pasos numerados.`;
             }).join('');
 
             const pct = Math.round((doneCount / checklistSteps.length) * 100);
-            const bar = document.getElementById('checklist-progress-bar');
-            const txt = document.getElementById('checklist-progress-text');
-            if (bar) bar.style.width = `${pct}%`;
-            if (txt) txt.textContent = `${pct}% completado (${doneCount}/${checklistSteps.length})`;
+            document.getElementById('checklist-progress-bar').style.width = `${pct}%`;
+            document.getElementById('checklist-progress-text').textContent = `${pct}% completado (${doneCount}/${checklistSteps.length})`;
         }
 
         // ============================================================
-        // NIVELES OBJETIVO POR GÉNERO
+        // NIVELES OBJETIVO
         // ============================================================
         const levelPresets = {
             trap: [
@@ -2258,32 +1867,26 @@ Entrega valores exactos en Hz, dB y ms en pasos numerados.`;
                 { name: 'Bajo / Sub', range: '-11 a -8 dB', pct: 72, color: 'bg-fl-amber' },
                 { name: 'Voz Principal', range: '-11 a -8 dB', pct: 74, color: 'bg-fl-green' },
                 { name: 'Caja / Snare', range: '-10 a -7 dB', pct: 75, color: 'bg-fl-cyan' },
-                { name: 'Percusiones', range: '-16 a -12 dB', pct: 52, color: 'bg-slate-400' },
                 { name: 'Melodías', range: '-17 a -13 dB', pct: 48, color: 'bg-slate-400' }
             ],
             dembow: [
                 { name: 'Kick', range: '-8 a -6 dB', pct: 85, color: 'bg-fl-orange' },
                 { name: 'Bajo', range: '-11 a -8 dB', pct: 72, color: 'bg-fl-amber' },
                 { name: 'Voz Principal', range: '-10 a -8 dB', pct: 76, color: 'bg-fl-green' },
-                { name: 'Snare / Loops', range: '-10 a -7 dB', pct: 76, color: 'bg-fl-cyan' },
-                { name: 'Ad-libs / FX', range: '-20 a -15 dB', pct: 38, color: 'bg-slate-400' }
+                { name: 'Snare / Loops', range: '-10 a -7 dB', pct: 76, color: 'bg-fl-cyan' }
             ]
         };
 
         function renderLevels(genre = 'trap') {
             const list = document.getElementById('levels-list');
             if (!list) return;
-
             ['trap', 'reggaeton', 'dembow'].forEach(g => {
                 const btn = document.getElementById(`lvl-btn-${g}`);
                 if (!btn) return;
-                if (g === genre) {
-                    btn.className = 'px-3 py-1.5 rounded-lg text-xs font-mono font-bold bg-fl-orange text-black transition';
-                } else {
-                    btn.className = 'px-3 py-1.5 rounded-lg text-xs font-mono font-bold bg-fl-card border border-fl-border text-slate-300 hover:text-white transition';
-                }
+                btn.className = g === genre
+                    ? 'px-3 py-1.5 rounded-lg text-xs font-mono font-bold bg-fl-orange text-black transition'
+                    : 'px-3 py-1.5 rounded-lg text-xs font-mono font-bold bg-fl-card border border-fl-border text-slate-300 hover:text-white transition';
             });
-
             const items = levelPresets[genre] || levelPresets.trap;
             list.innerHTML = items.map(item => `
                 <div class="bg-fl-card border border-fl-border rounded-xl p-3">
@@ -2298,6 +1901,57 @@ Entrega valores exactos en Hz, dB y ms en pasos numerados.`;
             `).join('');
         }
 
+        // ============================================================
+        // ASISTENTE IA (GEMINI)
+        // ============================================================
+        function fillPrompt(text) {
+            document.getElementById('ai-prompt').value = text;
+        }
+
+        async function askGemini() {
+            const promptInput = document.getElementById('ai-prompt').value.trim();
+            if (!promptInput) return;
+
+            const btn = document.getElementById('ai-submit-btn');
+            const box = document.getElementById('ai-response-box');
+            const content = document.getElementById('ai-response-content');
+            box.classList.remove('hidden');
+            content.textContent = 'Analizando tu mezcla con la lógica de FL Studio...';
+            btn.disabled = true;
+
+            const s = getActiveSetupSummary();
+            const scanInfo = userSetup.roomScan
+                ? `\n- Medición acústica: Ruido ${userSetup.roomScan.noiseDb} dB (Gate ${userSetup.roomScan.gateRecDb} dB), Eco ${userSetup.roomScan.reverbTailMs} ms, Resonancia ${userSetup.roomScan.dominantHz} Hz.`
+                : '';
+
+            const systemPrompt = `Eres un ingeniero de mezcla urbano experto en FL Studio.
+Setup real: Micrófono ${s.micName}, Monitoreo ${s.monName}, Interfaz ${s.intName}, Cuarto ${s.roomName}, PC ${s.pcName}.${scanInfo}
+Modo de voz activo: ${activeVocalGuideMode === 'duo' ? '2 Voces (Colaboración)' : '1 Voz (Sola)'}.
+Regla de oro de colaboración: ${COLLAB_2_VOICES_GUIDE.regla_oro}
+Responde en español, directo y usando EXCLUSIVAMENTE plugins nativos de FL Studio (Fruity Parametric EQ 2, Fruity Limiter, Fruity Compressor, Fruity Reeverb 2, Fruity Delay 3, Fruity Stereo Enhancer, Fruity WaveShaper, Fruity Soft Clipper, Maximus).`;
+
+            const apiKey = '';
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+            try {
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: promptInput }] }],
+                        systemInstruction: { parts: [{ text: systemPrompt }] }
+                    })
+                });
+                const result = await response.json();
+                const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+                content.textContent = text || 'No se pudo obtener respuesta en este momento.';
+            } catch (err) {
+                content.textContent = 'Error de conexión al consultar la API. El Motor de Lógica y la Calculadora BPM siguen funcionando 100% offline.';
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
         // Inicialización
         window.onload = function () {
             loadSetup();
@@ -2305,6 +1959,11 @@ Entrega valores exactos en Hz, dB y ms en pasos numerados.`;
             calculateBPM();
             renderChecklist();
             renderLevels('trap');
+            let savedMode = 'solo';
+            try { savedMode = localStorage.getItem(SHARED_VOCAL_MODE_KEY) || localStorage.getItem(LOGIC_MODE_KEY) || 'solo'; } catch (e) {}
+            setVocalMode(savedMode);
+            setVocalGuideMode(savedMode);
+            loadExternalCollabGuide();
         };
     </script>
 </body>
