@@ -1,43 +1,387 @@
-# Guía de Mezcla: Colaboración de 2 Voces (FL Studio Nativos)
-**Proyecto:** FL Mixing Logic — Jaddy INC  
-**Fuente de referencia:** CrivasOficial — *"Cómo mezclé las voces de Maisak y Jay Wheeler en 'Casi Algo'"*  
-**Enfoque:** Plugins nativos de FL Studio (sin depender de cadenas de terceros ni interfaz externa).
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guía de Mezcla — 2 Voces (FL Studio Nativos)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        fl: {
+                            bg: '#111214',
+                            panel: '#1a1c20',
+                            card: '#22252a',
+                            border: '#2f343c',
+                            orange: '#ff7b00',
+                            amber: '#ffb300',
+                            cyan: '#00e5ff',
+                            green: '#00e676',
+                            red: '#ff4757'
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        body { background-color: #111214; color: #e2e8f0; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #141619; }
+        ::-webkit-scrollbar-thumb { background: #353a44; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #ff7b00; }
+    </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col">
+    <!-- Encabezado principal -->
+    <header class="bg-fl-panel border-b border-fl-border sticky top-0 z-20">
+        <div class="max-w-6xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div>
+                <h1 class="text-lg sm:text-xl font-extrabold text-white tracking-tight">
+                    Guía de Mezcla Vocal — <span class="text-fl-orange">2 Voces (FL Studio Nativos)</span>
+                </h1>
+                <p class="text-xs font-mono text-slate-400 mt-0.5">
+                    Lógica de emparejamiento, dinámica fija y optimización para equipos de 4GB RAM
+                </p>
+            </div>
+            <div class="flex items-center gap-2">
+                <button type="button" onclick="copyGuideJson()" id="copy-json-btn"
+                        class="px-3 py-1.5 rounded-lg bg-fl-cyan text-black font-mono font-bold text-xs hover:brightness-110 transition">
+                    Copiar JSON
+                </button>
+                <button type="button" onclick="copyPresetsJson()" id="copy-presets-btn"
+                        class="px-3 py-1.5 rounded-lg bg-fl-orange text-black font-mono font-bold text-xs hover:brightness-110 transition">
+                    Copiar Presets
+                </button>
+                <a href="fl_mixing_logic.html"
+                   class="px-3 py-1.5 rounded-lg bg-fl-card border border-fl-border hover:border-fl-orange text-xs font-mono text-slate-200 transition">
+                    Abrir Motor de Lógica →
+                </a>
+            </div>
+        </div>
+    </header>
 
-## Regla de oro
-1. **Voz de referencia:** Mezcla primero la voz del artista principal.
-2. **Emparejamiento sin borrar identidad:** Acerca la segunda voz al mismo espacio y balance tonal, conservando el timbre propio de cada cantante.
-3. **Qué se mantiene vs. qué cambia:**
-   - **Fijos (mismo criterio/preset en ambas):** Compresión principal, autonivelación multibanda, de-esser y control de resonancias (~8 kHz).
-   - **A emparejar (según toma/micrófono):** Balance tonal inicial (cuerpo/brillo), EQ correctivo (nasal/fundamental) y aire/brillo armónico.
+    <main class="max-w-6xl w-full mx-auto px-4 py-6 space-y-6 flex-1">
+        <!-- 1. Regla de oro -->
+        <section class="bg-fl-panel border border-fl-orange/40 rounded-2xl p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 class="text-sm font-mono font-bold uppercase text-fl-orange">1. Regla de Oro de Colaboración</h2>
+                <span class="text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-fl-card border border-fl-border text-fl-cyan">
+                    100% Plugins Nativos
+                </span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                <div class="bg-fl-bg border border-fl-border rounded-xl p-3.5">
+                    <div class="font-mono font-bold text-white uppercase mb-1">Voz de referencia</div>
+                    <p class="text-slate-300 leading-relaxed">
+                        Mezcla siempre primero la voz del <strong>artista principal (Voz 1)</strong>. Ella define el punto de partida de cuerpo, presencia y espacio.
+                    </p>
+                </div>
+                <div class="bg-fl-bg border border-fl-border rounded-xl p-3.5">
+                    <div class="font-mono font-bold text-fl-green uppercase mb-1">Lo que queda FIJO</div>
+                    <p class="text-slate-300 leading-relaxed">
+                        Compresión principal, autonivelación multibanda, de-esser y control de resonancias (~8 kHz) mantienen el mismo criterio en ambas voces.
+                    </p>
+                </div>
+                <div class="bg-fl-bg border border-fl-border rounded-xl p-3.5">
+                    <div class="font-mono font-bold text-fl-orange uppercase mb-1">Lo que se EMPAREJA</div>
+                    <p class="text-slate-300 leading-relaxed">
+                        Balance tonal inicial, EQ correctivo (nasal/fundamental) y aire/brillo armónico se ajustan según cada toma sin borrar la identidad.
+                    </p>
+                </div>
+            </div>
+        </section>
 
-## Cadena traducida a FL Studio (Nativos)
+        <!-- 2. Cadena vocal en tabla -->
+        <section class="bg-fl-panel border border-fl-border rounded-2xl p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                    <h2 class="text-base font-extrabold text-white">2. Cadena Vocal Traducida a FL Studio Nativos</h2>
+                    <p class="text-xs text-slate-400 mt-0.5">Filtra por rol para ver qué se congela y qué se adapta en la segunda voz.</p>
+                </div>
+                <div class="flex items-center gap-1.5 bg-fl-bg p-1 rounded-xl border border-fl-border text-xs font-mono">
+                    <button type="button" onclick="setStepFilter('all')" id="filter-all"
+                            class="px-2.5 py-1 rounded-lg bg-fl-orange text-black font-bold">Todos (7)</button>
+                    <button type="button" onclick="setStepFilter('fixed')" id="filter-fixed"
+                            class="px-2.5 py-1 rounded-lg text-slate-300 hover:text-white">Fijos (4)</button>
+                    <button type="button" onclick="setStepFilter('match')" id="filter-match"
+                            class="px-2.5 py-1 rounded-lg text-slate-300 hover:text-white">Emparejar (3)</button>
+                </div>
+            </div>
 
-| Paso | Proceso | Equivalente nativo en FL Studio | ¿Varía entre voces? |
-| :--- | :--- | :--- | :--- |
-| 1 | Color y balance tonal inicial | Fruity Parametric EQ 2 + saturación sutil (Waveshaper / Blood Overdrive) | Sí |
-| 2 | Compresión principal | Fruity Compressor / Fruity Limiter (Comp) ajustando ganancia previa | No |
-| 3 | EQ correctivo / quirúrgico | Fruity Parametric EQ 2 (Q estrecha en zona nasal / fundamental) | Sí |
-| 4 | Autonivelación multibanda | Maximus (medias-graves y medias-altas) | No |
-| 5 | Aire / Brillo armónico | Fruity Parametric EQ 2 (High Shelf 8–10 kHz) o Patcher | Sí |
-| 6 | De-Esser | Maximus (banda aguda) | No |
-| 7 | Control de resonancias (~8 kHz) | Maximus (ataque/release lento) | No |
+            <div class="overflow-x-auto bg-fl-bg border border-fl-border rounded-xl">
+                <table class="w-full text-left text-xs border-collapse">
+                    <thead>
+                        <tr class="border-b border-fl-border text-[10px] font-mono uppercase text-slate-400 bg-fl-card/60">
+                            <th class="py-2.5 px-3">Paso</th>
+                            <th class="py-2.5 px-3">Proceso</th>
+                            <th class="py-2.5 px-3">Plugin Nativo FL Studio</th>
+                            <th class="py-2.5 px-3">¿Cambia?</th>
+                            <th class="py-2.5 px-3">Regla Técnica</th>
+                        </tr>
+                    </thead>
+                    <tbody id="guide-table-body" class="divide-y divide-fl-border/60"></tbody>
+                </table>
+            </div>
+        </section>
 
-## Nota de rendimiento (PC de bajo recurso / 4GB RAM)
-- Consolida o exporta en WAV (*Bounce/Freeze*) la Voz 1 una vez definida su referencia antes de cargar cadenas pesadas en la Voz 2.
+        <!-- 3. Optimización para 4GB RAM -->
+        <section class="bg-fl-panel border border-fl-amber/40 rounded-2xl p-5 space-y-3">
+            <h2 class="text-sm font-mono font-bold uppercase text-fl-amber">3. Optimización de CPU (Setup Básico / 4GB RAM)</h2>
+            <ol class="list-decimal list-inside space-y-1.5 text-sm text-slate-200">
+                <li>Mezcla y deja lista la <strong>Voz 1</strong> como referencia principal.</li>
+                <li>Aplica <strong>Consolidate / Render</strong> (congelar pista) para liberar memoria y CPU.</li>
+                <li>Carga la cadena base en la <strong>Voz 2</strong> y ajusta únicamente los pasos <strong>1, 3 y 5</strong>.</li>
+            </ol>
+        </section>
 
-## Bloque JSON para `FL Mixing Logic`
-```json
-{
-  "id": "colaboracion_dos_voces",
-  "nombre": "Emparejamiento de 2 voces (FL Studio Nativos)",
-  "regla_oro": "Mezcla primero la voz principal como referencia. Mantén fija la dinámica en ambas y empareja solo el balance tonal.",
-  "cadena": [
-    { "paso": 1, "proceso": "Balance tonal inicial", "plugin_fl": "Fruity Parametric EQ 2 + saturación sutil", "fijo_entre_voces": false },
-    { "paso": 2, "proceso": "Compresión principal", "plugin_fl": "Fruity Compressor / Fruity Limiter", "fijo_entre_voces": true },
-    { "paso": 3, "proceso": "EQ correctivo", "plugin_fl": "Fruity Parametric EQ 2", "fijo_entre_voces": false },
-    { "paso": 4, "proceso": "Autonivelación multibanda", "plugin_fl": "Maximus", "fijo_entre_voces": true },
-    { "paso": 5, "proceso": "Aire / Brillo armónico", "plugin_fl": "Fruity Parametric EQ 2 (High Shelf 8-10 kHz)", "fijo_entre_voces": false },
-    { "paso": 6, "proceso": "De-Esser", "plugin_fl": "Maximus (banda aguda)", "fijo_entre_voces": true },
-    { "paso": 7, "proceso": "Control de resonancias (~8 kHz)", "plugin_fl": "Maximus (ataque/release lento)", "fijo_entre_voces": true }
-  ]
-}
+        <!-- 4. Bloque JSON estructurado para integración automática -->
+        <section class="bg-fl-panel border border-fl-cyan/40 rounded-2xl p-5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+                <h2 class="text-sm font-mono font-bold uppercase text-fl-cyan">4. Estructura JSON Base (Consumo Automático)</h2>
+                <span id="copy-status" class="text-[11px] font-mono text-fl-green hidden">✓ Copiado</span>
+            </div>
+            <pre id="guide-json-block" class="bg-[#0d0f12] border border-fl-border rounded-xl p-4 text-xs font-mono text-slate-200 overflow-x-auto leading-relaxed"></pre>
+        </section>
+
+        <!-- 5. Plantilla de presets en código (sin cifras no verificadas del video) -->
+        <section class="bg-fl-panel border border-fl-orange/40 rounded-2xl p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 class="text-sm font-mono font-bold uppercase text-fl-orange">5. Plantilla de Presets en Código (Base Editable)</h2>
+                <span class="text-[11px] font-mono text-fl-amber">Valores pendientes de oído / sesión</span>
+            </div>
+            <pre id="presets-json-block" class="bg-[#0d0f12] border border-fl-border rounded-xl p-4 text-xs font-mono text-slate-200 overflow-x-auto leading-relaxed"></pre>
+        </section>
+    </main>
+
+    <script>
+        /**
+         * Estructura de datos principal de la guía de 2 voces.
+         * Se mantiene sincronizada con el bloque JSON visible en pantalla.
+         */
+        const GUIDE_DATA = {
+            id: 'colaboracion_dos_voces',
+            nombre: 'Emparejamiento de 2 voces (FL Studio Nativos)',
+            regla_oro: 'Mezcla primero la voz principal como referencia. Mantén fija la dinámica en ambas y empareja solo el balance tonal (EQ/brillo).',
+            nota_rendimiento: '1) Mezcla Voz 1. 2) Consolidate / Render para liberar CPU. 3) Carga la cadena base en Voz 2 y ajusta solo pasos 1, 3 y 5.',
+            cadena: [
+                {
+                    paso: 1,
+                    proceso: 'Balance tonal inicial (cuerpo/brillo)',
+                    plugin_fl: 'Fruity Parametric EQ 2 + Fruity Waveshaper / Blood Overdrive',
+                    fijo: false,
+                    cambia_texto: 'Sí (Emparejar)',
+                    regla: 'Compara cuerpo y brillo entre Voz 1 y Voz 2; ajusta solo la diferencia de base sin borrar el timbre.'
+                },
+                {
+                    paso: 2,
+                    proceso: 'Compresión principal',
+                    plugin_fl: 'Fruity Compressor / Fruity Limiter (modo Comp)',
+                    fijo: true,
+                    cambia_texto: 'No (Fijo)',
+                    regla: 'Usa el mismo preset en ambas voces y nivela solo la ganancia previa antes del compresor.'
+                },
+                {
+                    paso: 3,
+                    proceso: 'EQ correctivo (nasal / fundamental)',
+                    plugin_fl: 'Fruity Parametric EQ 2 (bandas con Q estrecha)',
+                    fijo: false,
+                    cambia_texto: 'Sí (Emparejar)',
+                    regla: 'Limpia resonancias nasales y refuerza la fundamental solo donde la toma o micrófono lo pida.'
+                },
+                {
+                    paso: 4,
+                    proceso: 'Autonivelación multibanda',
+                    plugin_fl: 'Maximus',
+                    fijo: true,
+                    cambia_texto: 'No (Fijo)',
+                    regla: 'Comprime suavemente medias-graves y medias-altas por separado para estabilizar ambas voces.'
+                },
+                {
+                    paso: 5,
+                    proceso: 'Aire / Brillo armónico',
+                    plugin_fl: 'Fruity Parametric EQ 2 (High Shelf 8–10 kHz) / Patcher',
+                    fijo: false,
+                    cambia_texto: 'Sí (Emparejar)',
+                    regla: 'Aplica realce de aire solo a la voz más apagada arriba de 8 kHz para compensar diferencias de cápsula.'
+                },
+                {
+                    paso: 6,
+                    proceso: 'De-Esser',
+                    plugin_fl: 'Maximus (banda aguda)',
+                    fijo: true,
+                    cambia_texto: 'No (Fijo)',
+                    regla: 'Mantén el mismo control de sibilancias ("S") en ambos artistas para que peguen parejos.'
+                },
+                {
+                    paso: 7,
+                    proceso: 'Control de resonancias (~8 kHz)',
+                    plugin_fl: 'Maximus (ataque y release lentos)',
+                    fijo: true,
+                    cambia_texto: 'No (Fijo)',
+                    regla: 'Doma picos agresivos cerca de 8 kHz con la misma configuración en ambas pistas.'
+                }
+            ]
+        };
+
+        /**
+         * Plantilla de presets nativos en código para rellenar con tus mediciones reales.
+         * No contiene valores extraídos del video porque no tengo acceso visual a la sesión.
+         */
+        const PRESETS_NATIVOS_FL = {
+            verificado_desde_video: false,
+            voz_1_referencia: {
+                gain_staging: { clip_gain_db: null, objetivo: 'entrada estable antes de comprimir' },
+                paso_1_balance: { plugin: 'Fruity Parametric EQ 2 + Waveshaper/Blood Overdrive', fijo: false, parametros: {} },
+                paso_2_compresion: { plugin: 'Fruity Compressor / Fruity Limiter (Comp)', fijo: true, parametros: {} },
+                paso_3_eq_correctivo: { plugin: 'Fruity Parametric EQ 2 (Q estrecha)', fijo: false, parametros: {} },
+                paso_4_multibanda: { plugin: 'Maximus', fijo: true, parametros: {} },
+                paso_5_aire: { plugin: 'Fruity Parametric EQ 2 (High Shelf 8-10 kHz) / Patcher', fijo: false, parametros: {} },
+                paso_6_de_esser: { plugin: 'Maximus (banda aguda)', fijo: true, parametros: {} },
+                paso_7_resonancias_8khz: { plugin: 'Maximus (ataque/release lentos)', fijo: true, parametros: {} }
+            },
+            voz_2_emparejada: {
+                hereda_fijos_de: 'voz_1_referencia',
+                ajustar_solo_pasos: [1, 3, 5]
+            }
+        };
+
+        let currentFilter = 'all';
+
+        /**
+         * Actualiza el estilo de los botones de filtro y vuelve a dibujar la tabla.
+         */
+        function setStepFilter(filter) {
+            currentFilter = filter;
+            ['all', 'fixed', 'match'].forEach(key => {
+                const btn = document.getElementById(`filter-${key}`);
+                if (!btn) return;
+                const active = key === filter;
+                btn.className = active
+                    ? 'px-2.5 py-1 rounded-lg bg-fl-orange text-black font-bold'
+                    : 'px-2.5 py-1 rounded-lg text-slate-300 hover:text-white';
+            });
+            renderGuideTable();
+        }
+
+        /**
+         * Renderiza las filas de la cadena vocal según el filtro seleccionado.
+         */
+        function renderGuideTable() {
+            const tbody = document.getElementById('guide-table-body');
+            if (!tbody) return;
+
+            const rows = GUIDE_DATA.cadena.filter(item => {
+                if (currentFilter === 'fixed') return item.fijo === true;
+                if (currentFilter === 'match') return item.fijo === false;
+                return true;
+            });
+
+            tbody.innerHTML = rows.map(item => `
+                <tr class="hover:bg-fl-card/40 transition">
+                    <td class="py-2.5 px-3 font-mono font-bold text-fl-orange">${item.paso}</td>
+                    <td class="py-2.5 px-3 font-semibold text-white">${item.proceso}</td>
+                    <td class="py-2.5 px-3 font-mono text-fl-cyan">${item.plugin_fl}</td>
+                    <td class="py-2.5 px-3">
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-mono ${
+                            item.fijo
+                                ? 'bg-fl-green/15 text-fl-green border border-fl-green/30'
+                                : 'bg-fl-orange/15 text-fl-orange border border-fl-orange/30'
+                        }">
+                            ${item.cambia_texto}
+                        </span>
+                    </td>
+                    <td class="py-2.5 px-3 text-slate-300 leading-relaxed">${item.regla}</td>
+                </tr>
+            `).join('');
+        }
+
+        /**
+         * Escribe el JSON formateado dentro del bloque de consumo para la app.
+         */
+        function renderJsonBlock() {
+            const pre = document.getElementById('guide-json-block');
+            if (!pre) return;
+            pre.textContent = '```json\n' + JSON.stringify(GUIDE_DATA, null, 2) + '\n```';
+        }
+
+        /**
+         * Renderiza la plantilla de presets en código dentro de la guía.
+         */
+        function renderPresetsBlock() {
+            const pre = document.getElementById('presets-json-block');
+            if (!pre) return;
+            pre.textContent = '```json\n' + JSON.stringify(PRESETS_NATIVOS_FL, null, 2) + '\n```';
+        }
+
+        /**
+         * Copia el JSON de presets al portapapeles.
+         */
+        async function copyPresetsJson() {
+            const jsonText = JSON.stringify(PRESETS_NATIVOS_FL, null, 2);
+            const statusEl = document.getElementById('copy-status');
+            try {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    await navigator.clipboard.writeText(jsonText);
+                } else {
+                    const ta = document.createElement('textarea');
+                    ta.value = jsonText;
+                    document.body.appendChild(ta);
+                    ta.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(ta);
+                }
+                if (statusEl) {
+                    statusEl.textContent = '✓ Presets copiados';
+                    statusEl.classList.remove('hidden');
+                    setTimeout(() => statusEl.classList.add('hidden'), 1800);
+                }
+            } catch (err) {
+                console.error('No se pudieron copiar los presets:', err);
+            }
+        }
+
+        /**
+         * Copia el JSON limpio al portapapeles con respaldo seguro si no hay Clipboard API.
+         */
+        async function copyGuideJson() {
+            const jsonText = JSON.stringify(GUIDE_DATA, null, 2);
+            const statusEl = document.getElementById('copy-status');
+            try {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    await navigator.clipboard.writeText(jsonText);
+                } else {
+                    const ta = document.createElement('textarea');
+                    ta.value = jsonText;
+                    document.body.appendChild(ta);
+                    ta.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(ta);
+                }
+                if (statusEl) {
+                    statusEl.classList.remove('hidden');
+                    setTimeout(() => statusEl.classList.add('hidden'), 1800);
+                }
+            } catch (err) {
+                console.error('No se pudo copiar el JSON:', err);
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            renderGuideTable();
+            renderJsonBlock();
+            renderPresetsBlock();
+        });
+    </script>
+</body>
+</html>
