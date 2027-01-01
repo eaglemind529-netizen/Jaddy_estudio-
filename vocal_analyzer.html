@@ -4,10 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FL Vocal Analyzer — Diagnóstico Completo de Voz</title>
+    <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- Tailwind Theme Configuration matching FL Studio native aesthetic -->
     <script>
         tailwind.config = {
             darkMode: 'class',
@@ -35,14 +38,33 @@
         }
     </script>
     <style>
-        body { background-color: #111214; color: #e2e8f0; }
+        body {
+            background-color: #111214;
+            color: #e2e8f0;
+        }
+        /* Subtle custom scrollbar for dense technical views */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #141619;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #353a44;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #ff7b00;
+        }
     </style>
 </head>
 <body class="font-sans antialiased min-h-screen flex flex-col">
+    <!-- Top Header -->
     <header class="bg-fl-panel border-b border-fl-border sticky top-0 z-30">
         <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-3">
-                <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-fl-orange to-fl-amber flex items-center justify-center font-extrabold text-black">
+                <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-fl-orange to-fl-amber flex items-center justify-center font-extrabold text-black shadow">
                     VA
                 </div>
                 <div>
@@ -58,14 +80,15 @@
         </div>
     </header>
 
+    <!-- Main Workspace -->
     <main class="max-w-6xl w-full mx-auto px-4 py-6 space-y-5 flex-1">
-        <!-- Carga de archivo -->
+        <!-- Audio Upload & Real-Time A/B Simulator -->
         <section class="bg-fl-panel border border-fl-border rounded-2xl p-6">
             <div class="flex flex-wrap items-center justify-between gap-4">
                 <div>
                     <h2 class="text-xl font-extrabold text-white">Sube tu toma de voz para diagnóstico lógico</h2>
                     <p class="text-sm text-slate-400 mt-1">
-                        Acepta cualquier archivo de audio soportado por tu navegador (WAV, MP3, OGG, M4A, WEBM). Todo se analiza en tu PC sin subir nada.
+                        Acepta WAV, MP3, OGG, M4A o WEBM. Todo el análisis y el simulador A/B se ejecutan 100% en tu navegador.
                     </p>
                 </div>
                 <label class="px-4 py-2.5 rounded-xl bg-fl-orange text-black font-bold text-sm cursor-pointer hover:brightness-110 transition">
@@ -78,7 +101,7 @@
                 Listo. Tip: si vas a decidir si subir o bajar ganancia en el clip de FL Studio, exporta la voz sin limitador en el Master.
             </div>
 
-            <!-- Reproductor del archivo subido -->
+            <!-- Native Audio Player -->
             <div id="player-wrap" class="hidden mt-4 bg-fl-bg border border-fl-border rounded-xl p-3 flex flex-wrap items-center justify-between gap-3">
                 <div class="text-xs font-mono text-slate-300">
                     <span class="text-fl-cyan font-bold">Escuchar toma:</span>
@@ -87,13 +110,13 @@
                 <audio id="vocal-audio-player" controls preload="metadata" class="w-full sm:w-96 h-9"></audio>
             </div>
 
-            <!-- Simulador A/B en tiempo real (Original vs Procesado) -->
+            <!-- A/B Real-Time Simulator -->
             <div id="ab-preview-box" class="hidden mt-4 bg-fl-card border border-fl-cyan/40 rounded-2xl p-4 space-y-3">
                 <div class="flex flex-wrap items-center justify-between gap-3">
                     <div>
                         <h3 class="text-xs font-mono font-bold uppercase text-fl-cyan">Simulador A/B en Tiempo Real (Estimación de Cadena)</h3>
                         <p class="text-[11px] text-slate-400 mt-0.5">
-                            Usa el audio cargado para escuchar cómo suena con la receta calculada (HPF + Caja + Sibilancia + Aire + Saturación + Compresión + Limitación).
+                            Compara Original (A) vs. Procesado (B) con HPF, caja, sibilancia, aire, saturación, compresión y limitación.
                         </p>
                     </div>
                     <div class="flex items-center gap-2">
@@ -108,7 +131,7 @@
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs font-mono">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs font-mono">
                     <label class="bg-fl-bg border border-fl-border rounded-xl p-2.5 flex flex-col gap-1">
                         <span class="text-slate-400">EQ (HPF/Caja/Aire)</span>
                         <input id="fx-eq-mix" type="range" min="0" max="100" value="100" oninput="updateFXChainParams()" class="accent-fl-orange">
@@ -128,6 +151,7 @@
                 </div>
             </div>
 
+            <!-- 128-Band Spectrum Canvas -->
             <div id="spectrum-wrap" class="hidden mt-4">
                 <div class="flex items-center justify-between text-[11px] font-mono text-slate-400 mb-1.5">
                     <span>Espectro promedio (20 Hz – 16 kHz)</span>
@@ -137,7 +161,7 @@
             </div>
         </section>
 
-        <!-- Métricas clave -->
+        <!-- 4-Card Metrics Grid -->
         <section id="metrics-grid" class="hidden grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div class="bg-fl-card border border-fl-border rounded-2xl p-4">
                 <div class="text-[10px] font-mono uppercase text-slate-400">Decisión en el Clip</div>
@@ -161,7 +185,7 @@
             </div>
         </section>
 
-        <!-- Diagnóstico completo paso a paso -->
+        <!-- Step-by-Step FL Studio Action Plan -->
         <section id="diagnosis-card" class="hidden bg-fl-panel border border-fl-orange/40 rounded-2xl p-6 space-y-3">
             <h3 class="text-xs font-mono font-bold uppercase text-fl-orange">Plan de Acción en FL Studio (Orden Lógico)</h3>
             <div id="diagnosis-steps" class="space-y-2 text-sm text-slate-200 leading-relaxed"></div>
@@ -169,11 +193,60 @@
                 Nota de honestidad técnica: esto mide tu archivo con precisión matemática (pico, clipping, RMS y bandas), pero el corte final siempre se confirma de oído encima del beat.
             </p>
         </section>
+
+        <!-- Collaboration Mode: 1 Voz vs 2 Voces (CrivasOficial -> FL Studio Natives) -->
+        <section class="bg-fl-panel border border-fl-cyan/40 rounded-2xl p-6 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h3 class="text-base font-extrabold text-white flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-fl-cyan"></span>
+                        Modo Colaboración (2 Voces en FL Studio)
+                    </h3>
+                    <p class="text-xs text-slate-400 mt-1">
+                        Basado en el flujo de emparejamiento de CrivasOficial traducido a plugins nativos: usa la <strong class="text-white">Voz 1</strong> como referencia, fija la dinámica y empareja solo el balance tonal de la <strong class="text-fl-orange">Voz 2</strong>.
+                    </p>
+                </div>
+                <div class="flex items-center gap-1.5 bg-fl-bg p-1 rounded-xl border border-fl-border">
+                    <button id="va-mode-solo" type="button" onclick="setAnalyzerVocalMode('solo')"
+                            class="px-3 py-1.5 rounded-lg text-xs font-mono font-bold bg-fl-orange text-black transition">
+                        1 Voz
+                    </button>
+                    <button id="va-mode-duo" type="button" onclick="setAnalyzerVocalMode('duo')"
+                            class="px-3 py-1.5 rounded-lg text-xs font-mono font-bold text-slate-300 hover:text-white transition">
+                        2 Voces (Colab)
+                    </button>
+                </div>
+            </div>
+
+            <div id="va-duo-panel" class="hidden space-y-4">
+                <div class="bg-fl-bg border border-fl-orange/40 rounded-xl p-3 text-xs text-slate-200 leading-relaxed">
+                    <span class="text-fl-orange font-mono font-bold uppercase">Nota de rendimiento (4GB RAM):</span>
+                    Consolida o exporta en WAV (<em>Bounce/Freeze</em>) la Voz 1 una vez definida su referencia antes de cargar cadenas pesadas en la Voz 2.
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="bg-fl-card border border-fl-green/30 rounded-xl p-4 space-y-2">
+                        <h4 class="text-xs font-mono font-bold uppercase text-fl-green">Fijos (Mismo preset en ambas)</h4>
+                        <div id="va-fixed-list" class="space-y-2 text-xs text-slate-200"></div>
+                    </div>
+                    <div class="bg-fl-card border border-fl-orange/30 rounded-xl p-4 space-y-2">
+                        <h4 class="text-xs font-mono font-bold uppercase text-fl-orange">A Emparejar (Según toma/micrófono)</h4>
+                        <div id="va-match-list" class="space-y-2 text-xs text-slate-200"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
     </main>
 
     <script>
+        // Storage keys for setup integration and collaboration checklist persistence
         const SETUP_STORAGE_KEY = 'fl_mixing_logic_setup_v1';
+        const VA_COLLAB_KEY = 'fl_vocal_analyzer_collab_v1';
+        const VA_MODE_KEY = 'fl_vocal_analyzer_mode_v1';
+
         let activeObjectUrl = null;
+
+        // Real-time Web Audio API A/B processing graph state
         let abState = {
             audioEl: null,
             ctx: null,
@@ -191,6 +264,62 @@
             recipe: { hpfHz: 100, boxHz: 320, boxCut: -2.5, sibCut: -2, airBoostDb: 1.5 }
         };
 
+        // Dual-vocal pairing rules translated to native FL Studio plugins
+        const VA_COLLAB_RULES = [
+            {
+                step: 1,
+                name: 'Balance tonal inicial (Cuerpo / Brillo)',
+                plugin: 'Fruity Parametric EQ 2 + Waveshaper / Blood Overdrive',
+                fixed: false,
+                tip: 'Compara Voz 1 y Voz 2; empareja cuerpo y brillo sin borrar el timbre de cada cantante.'
+            },
+            {
+                step: 2,
+                name: 'Compresión principal',
+                plugin: 'Fruity Compressor / Fruity Limiter (Comp)',
+                fixed: true,
+                tip: 'Mismo preset en ambas; ajusta solo la ganancia previa antes de entrar al compresor.'
+            },
+            {
+                step: 3,
+                name: 'EQ correctivo / quirúrgico',
+                plugin: 'Fruity Parametric EQ 2 (Q estrecha)',
+                fixed: false,
+                tip: 'Limpia zona nasal y refuerza la fundamental solo donde la toma lo pida.'
+            },
+            {
+                step: 4,
+                name: 'Autonivelación multibanda',
+                plugin: 'Maximus',
+                fixed: true,
+                tip: 'Comprime medias-graves y medias-altas por separado para nivelar ambas voces.'
+            },
+            {
+                step: 5,
+                name: 'Aire / Brillo armónico',
+                plugin: 'Fruity Parametric EQ 2 (High Shelf 8–10 kHz)',
+                fixed: false,
+                tip: 'Sube brillo solo a la voz más apagada para suavizar el cambio de micrófono.'
+            },
+            {
+                step: 6,
+                name: 'De-Esser',
+                plugin: 'Maximus (banda aguda)',
+                fixed: true,
+                tip: 'Mantén el mismo control de "S" en ambas voces.'
+            },
+            {
+                step: 7,
+                name: 'Control de resonancias (~8 kHz)',
+                plugin: 'Maximus (ataque/release lento)',
+                fixed: true,
+                tip: 'Doma picos agresivos cerca de 8 kHz de forma pareja.'
+            }
+        ];
+
+        /**
+         * Generates a soft-clipping transfer curve for the Web Audio WaveShaper node.
+         */
         function makeSaturationCurve(amount) {
             const k = Math.max(0, amount) * 2.2;
             const nSamples = 44100;
@@ -206,65 +335,79 @@
             return curve;
         }
 
+        /**
+         * Lazily initializes the dry/wet Web Audio processing graph once.
+         */
         function ensureABGraph(audioEl) {
             if (abState.ctx) return;
-            const AudioCtx = window.AudioContext || window.webkitAudioContext;
-            const ctx = new AudioCtx();
-            const source = ctx.createMediaElementSource(audioEl);
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                const ctx = new AudioCtx();
+                const source = ctx.createMediaElementSource(audioEl);
 
-            const dryGain = ctx.createGain();
-            const wetGain = ctx.createGain();
+                const dryGain = ctx.createGain();
+                const wetGain = ctx.createGain();
 
-            const hpf = ctx.createBiquadFilter();
-            hpf.type = 'highpass';
-            hpf.Q.value = 0.707;
+                const hpf = ctx.createBiquadFilter();
+                hpf.type = 'highpass';
+                hpf.Q.value = 0.707;
 
-            const boxDip = ctx.createBiquadFilter();
-            boxDip.type = 'peaking';
-            boxDip.Q.value = 1.6;
+                const boxDip = ctx.createBiquadFilter();
+                boxDip.type = 'peaking';
+                boxDip.Q.value = 1.6;
 
-            const sibDip = ctx.createBiquadFilter();
-            sibDip.type = 'peaking';
-            sibDip.frequency.value = 7200;
-            sibDip.Q.value = 2.2;
+                const sibDip = ctx.createBiquadFilter();
+                sibDip.type = 'peaking';
+                sibDip.frequency.value = 7200;
+                sibDip.Q.value = 2.2;
 
-            const airShelf = ctx.createBiquadFilter();
-            airShelf.type = 'highshelf';
-            airShelf.frequency.value = 11000;
+                const airShelf = ctx.createBiquadFilter();
+                airShelf.type = 'highshelf';
+                airShelf.frequency.value = 11000;
 
-            const saturator = ctx.createWaveShaper();
-            saturator.oversample = '2x';
+                const saturator = ctx.createWaveShaper();
+                saturator.oversample = '2x';
 
-            const compressor = ctx.createDynamicsCompressor();
-            compressor.ratio.value = 3.5;
-            compressor.attack.value = 0.01;
-            compressor.release.value = 0.09;
+                const compressor = ctx.createDynamicsCompressor();
+                compressor.ratio.value = 3.5;
+                compressor.attack.value = 0.01;
+                compressor.release.value = 0.09;
 
-            const limiter = ctx.createDynamicsCompressor();
-            limiter.ratio.value = 20;
-            limiter.attack.value = 0.002;
-            limiter.release.value = 0.05;
-            limiter.knee.value = 0;
+                const limiter = ctx.createDynamicsCompressor();
+                limiter.ratio.value = 20;
+                limiter.attack.value = 0.002;
+                limiter.release.value = 0.05;
+                limiter.knee.value = 0;
 
-            // Ruta seca (A)
-            source.connect(dryGain);
-            dryGain.connect(ctx.destination);
+                // Dry path (A)
+                source.connect(dryGain);
+                dryGain.connect(ctx.destination);
 
-            // Ruta procesada (B)
-            source.connect(hpf);
-            hpf.connect(boxDip);
-            boxDip.connect(sibDip);
-            sibDip.connect(airShelf);
-            airShelf.connect(saturator);
-            saturator.connect(compressor);
-            compressor.connect(limiter);
-            limiter.connect(wetGain);
-            wetGain.connect(ctx.destination);
+                // Processed path (B)
+                source.connect(hpf);
+                hpf.connect(boxDip);
+                boxDip.connect(sibDip);
+                sibDip.connect(airShelf);
+                airShelf.connect(saturator);
+                saturator.connect(compressor);
+                compressor.connect(limiter);
+                limiter.connect(wetGain);
+                wetGain.connect(ctx.destination);
 
-            abState = { ...abState, audioEl, ctx, source, dryGain, wetGain, hpf, boxDip, sibDip, airShelf, saturator, compressor, limiter };
-            updateFXChainParams();
+                abState = {
+                    ...abState,
+                    audioEl, ctx, source, dryGain, wetGain,
+                    hpf, boxDip, sibDip, airShelf, saturator, compressor, limiter
+                };
+                updateFXChainParams();
+            } catch (e) {
+                console.error('Error inicializando Web Audio A/B:', e);
+            }
         }
 
+        /**
+         * Updates filter, saturation, dynamics, and dry/wet crossfade parameters.
+         */
         function updateFXChainParams() {
             if (!abState.ctx) return;
             const eqMix = (Number(document.getElementById('fx-eq-mix')?.value ?? 100)) / 100;
@@ -289,6 +432,9 @@
             abState.wetGain.gain.setTargetAtTime(wetVal, abState.ctx.currentTime, 0.02);
         }
 
+        /**
+         * Toggles between Original (A) and Processed (B).
+         */
         function toggleABMode() {
             abState.isProcessed = !abState.isProcessed;
             const btn = document.getElementById('ab-mode-btn');
@@ -304,24 +450,35 @@
             updateFXChainParams();
         }
 
+        /**
+         * Plays or pauses the uploaded vocal through the A/B graph.
+         */
         async function toggleABPlayback() {
             const audioEl = document.getElementById('vocal-audio-player');
             const playBtn = document.getElementById('ab-play-btn');
             if (!audioEl || !audioEl.src) return;
+
             ensureABGraph(audioEl);
-            if (abState.ctx.state === 'suspended') await abState.ctx.resume();
+            if (abState.ctx && abState.ctx.state === 'suspended') {
+                await abState.ctx.resume();
+            }
 
             if (audioEl.paused) {
                 try {
                     await audioEl.play();
                     if (playBtn) playBtn.textContent = '⏸ Pausar';
-                } catch (e) {}
+                } catch (e) {
+                    console.error('Error al reproducir audio:', e);
+                }
             } else {
                 audioEl.pause();
                 if (playBtn) playBtn.textContent = '▶ Reproducir';
             }
         }
 
+        /**
+         * Reads shared setup data (including room scan metrics) from localStorage.
+         */
         function getSetupFromStorage() {
             try {
                 const raw = localStorage.getItem(SETUP_STORAGE_KEY);
@@ -331,35 +488,114 @@
             }
         }
 
+        /**
+         * Switches between single-vocal and dual-vocal collaboration mode.
+         */
+        function setAnalyzerVocalMode(mode) {
+            const btnSolo = document.getElementById('va-mode-solo');
+            const btnDuo = document.getElementById('va-mode-duo');
+            const panel = document.getElementById('va-duo-panel');
+
+            try {
+                localStorage.setItem(VA_MODE_KEY, mode);
+            } catch (e) {}
+
+            if (mode === 'duo') {
+                btnDuo.className = 'px-3 py-1.5 rounded-lg text-xs font-mono font-bold bg-fl-cyan text-black transition';
+                btnSolo.className = 'px-3 py-1.5 rounded-lg text-xs font-mono font-bold text-slate-300 hover:text-white transition';
+                panel.classList.remove('hidden');
+                renderAnalyzerCollabRules();
+            } else {
+                btnSolo.className = 'px-3 py-1.5 rounded-lg text-xs font-mono font-bold bg-fl-orange text-black transition';
+                btnDuo.className = 'px-3 py-1.5 rounded-lg text-xs font-mono font-bold text-slate-300 hover:text-white transition';
+                panel.classList.add('hidden');
+            }
+        }
+
+        /**
+         * Renders the fixed vs. matchable dual-vocal checklist with localStorage state.
+         */
+        function renderAnalyzerCollabRules() {
+            const fixedEl = document.getElementById('va-fixed-list');
+            const matchEl = document.getElementById('va-match-list');
+            if (!fixedEl || !matchEl) return;
+
+            let saved = {};
+            try {
+                saved = JSON.parse(localStorage.getItem(VA_COLLAB_KEY) || '{}');
+            } catch (e) {
+                saved = {};
+            }
+
+            fixedEl.innerHTML = '';
+            matchEl.innerHTML = '';
+
+            VA_COLLAB_RULES.forEach(rule => {
+                const checked = saved[rule.step] ? 'checked' : '';
+                const item = `
+                    <label class="flex items-start gap-2 bg-fl-bg border border-fl-border rounded-lg p-2.5 cursor-pointer hover:border-slate-500 transition">
+                        <input type="checkbox" ${checked} onchange="toggleVACollab(${rule.step}, this.checked)" class="mt-0.5 accent-[#ff7b00]">
+                        <div>
+                            <div class="font-bold text-white">${rule.step}. ${rule.name}</div>
+                            <div class="text-[10px] font-mono ${rule.fixed ? 'text-fl-green' : 'text-fl-orange'} mt-0.5">${rule.plugin}</div>
+                            <p class="text-[11px] text-slate-300 mt-1 leading-relaxed">${rule.tip}</p>
+                        </div>
+                    </label>
+                `;
+                if (rule.fixed) fixedEl.innerHTML += item;
+                else matchEl.innerHTML += item;
+            });
+        }
+
+        /**
+         * Persists a single checklist toggle for collaboration mode.
+         */
+        function toggleVACollab(step, isChecked) {
+            let saved = {};
+            try {
+                saved = JSON.parse(localStorage.getItem(VA_COLLAB_KEY) || '{}');
+            } catch (e) {
+                saved = {};
+            }
+            saved[step] = isChecked;
+            try {
+                localStorage.setItem(VA_COLLAB_KEY, JSON.stringify(saved));
+            } catch (e) {}
+        }
+
+        /**
+         * Decodes and analyzes an uploaded vocal file locally using Web Audio API.
+         */
         async function runVocalDiagnosis(event) {
             const file = event.target.files && event.target.files[0];
             if (!file) return;
 
-            // Crear/actualizar reproductor local para escuchar el archivo subido
             const playerWrap = document.getElementById('player-wrap');
             const playerEl = document.getElementById('vocal-audio-player');
             const playerFilename = document.getElementById('player-filename');
-            if (activeObjectUrl) {
-                URL.revokeObjectURL(activeObjectUrl);
-            }
+            if (activeObjectUrl) URL.revokeObjectURL(activeObjectUrl);
             activeObjectUrl = URL.createObjectURL(file);
             playerEl.src = activeObjectUrl;
             playerFilename.textContent = file.name;
             playerWrap.classList.remove('hidden');
 
+            const playBtn = document.getElementById('ab-play-btn');
+            if (playBtn) playBtn.textContent = '▶ Reproducir';
+
             const statusBar = document.getElementById('status-bar');
             statusBar.className = 'mt-4 text-xs font-mono text-fl-cyan bg-fl-bg border border-fl-cyan/40 rounded-xl px-4 py-3';
             statusBar.textContent = `Decodificando y analizando "${file.name}"...`;
 
+            let ctx = null;
             try {
                 const buf = await file.arrayBuffer();
                 const AudioCtx = window.AudioContext || window.webkitAudioContext;
-                const ctx = new AudioCtx();
+                ctx = new AudioCtx();
                 const audioBuffer = await ctx.decodeAudioData(buf);
                 const data = audioBuffer.getChannelData(0);
                 const sr = audioBuffer.sampleRate;
 
-                // 1. RMS, Pico y muestras cerca de clipping
+                // 1. RMS, Peak, and Clipping %
                 let sumSq = 0, peak = 0, clippedSamples = 0;
                 for (let i = 0; i < data.length; i++) {
                     const s = data[i];
@@ -373,20 +609,26 @@
                 const peakDb = peak > 1e-6 ? 20 * Math.log10(peak) : -80;
                 const clipPct = (clippedSamples / Math.max(1, data.length)) * 100;
 
-                // 2. Espectro logarítmico (20 Hz - 16 kHz)
+                // 2. 128-band logarithmic DFT average (20 Hz - 16 kHz)
                 const fftSize = 2048;
                 const hann = new Float32Array(fftSize);
-                for (let i = 0; i < fftSize; i++) hann[i] = 0.5 * (1 - Math.cos((2 * Math.PI * i) / (fftSize - 1)));
+                for (let i = 0; i < fftSize; i++) {
+                    hann[i] = 0.5 * (1 - Math.cos((2 * Math.PI * i) / (fftSize - 1)));
+                }
 
                 const freqs = [];
-                for (let i = 0; i < 128; i++) freqs.push(20 * Math.pow(16000 / 20, i / 127));
+                for (let i = 0; i < 128; i++) {
+                    freqs.push(20 * Math.pow(16000 / 20, i / 127));
+                }
                 const energy = new Float32Array(freqs.length);
 
                 const stride = Math.max(fftSize, Math.floor(data.length / 36));
                 let frames = 0;
                 for (let start = 0; start + fftSize < data.length; start += stride) {
                     let wSum = 0;
-                    for (let i = 0; i < fftSize; i += 8) wSum += data[start + i] * data[start + i];
+                    for (let i = 0; i < fftSize; i += 8) {
+                        wSum += data[start + i] * data[start + i];
+                    }
                     if (Math.sqrt(wSum / (fftSize / 8)) < rms * 0.25) continue;
 
                     for (let b = 0; b < freqs.length; b++) {
@@ -401,7 +643,9 @@
                     }
                     frames++;
                 }
-                if (frames > 0) for (let b = 0; b < energy.length; b++) energy[b] /= frames;
+                if (frames > 0) {
+                    for (let b = 0; b < energy.length; b++) energy[b] /= frames;
+                }
 
                 const bandAvg = (minHz, maxHz) => {
                     let sum = 0, c = 0;
@@ -425,7 +669,7 @@
                     }
                 }
 
-                // 3. Lógica de decisión para el clip
+                // 3. Actionable FL Studio decisions
                 const targetRms = -18;
                 const deltaGain = Number((targetRms - rmsDb).toFixed(1));
                 let clipTitle, clipText;
@@ -447,11 +691,12 @@
                 const airBoost = airE < midE * 0.2 ? '+2.5 dB' : '+1.0 dB';
                 const airBoostDb = airE < midE * 0.2 ? 2.5 : 1.0;
 
+                // Sync recipe into A/B simulator
                 abState.recipe = { hpfHz, boxHz, boxCut, sibCut, airBoostDb };
                 document.getElementById('ab-preview-box').classList.remove('hidden');
                 updateFXChainParams();
 
-                // Dibujar espectro
+                // Draw spectrum canvas
                 const wrap = document.getElementById('spectrum-wrap');
                 const canvas = document.getElementById('spectrum-canvas');
                 wrap.classList.remove('hidden');
@@ -471,8 +716,9 @@
 
                 document.getElementById('file-meta').textContent = `${audioBuffer.duration.toFixed(1)}s • ${Math.round(sr / 1000)} kHz • Pico ${peakDb.toFixed(1)} dB`;
 
-                document.getElementById('metrics-grid').classList.remove('hidden');
-                document.getElementById('metrics-grid').classList.add('grid');
+                const metricsGrid = document.getElementById('metrics-grid');
+                metricsGrid.classList.remove('hidden');
+                metricsGrid.classList.add('grid');
                 document.getElementById('clip-decision').textContent = clipTitle;
                 document.getElementById('clip-reason').textContent = clipText;
 
@@ -501,13 +747,31 @@
 
                 statusBar.className = 'mt-4 text-xs font-mono text-fl-green bg-fl-bg border border-fl-green/40 rounded-xl px-4 py-3';
                 statusBar.textContent = `✓ Diagnóstico completado para "${file.name}".`;
-
-                if (ctx.state !== 'closed') await ctx.close();
             } catch (e) {
                 statusBar.className = 'mt-4 text-xs font-mono text-fl-red bg-fl-bg border border-fl-red/40 rounded-xl px-4 py-3';
                 statusBar.textContent = 'No se pudo leer el archivo de audio. Intenta con WAV o MP3 estándar.';
+            } finally {
+                if (ctx && ctx.state !== 'closed') {
+                    try { await ctx.close(); } catch (e) {}
+                }
             }
         }
+
+        // Restore persisted collaboration mode on load
+        window.addEventListener('DOMContentLoaded', () => {
+            const audioEl = document.getElementById('vocal-audio-player');
+            const playBtn = document.getElementById('ab-play-btn');
+            if (audioEl && playBtn) {
+                audioEl.addEventListener('pause', () => { playBtn.textContent = '▶ Reproducir'; });
+                audioEl.addEventListener('play', () => { playBtn.textContent = '⏸ Pausar'; });
+            }
+
+            let savedMode = 'solo';
+            try {
+                savedMode = localStorage.getItem(VA_MODE_KEY) || 'solo';
+            } catch (e) {}
+            setAnalyzerVocalMode(savedMode);
+        });
     </script>
 </body>
 </html>
