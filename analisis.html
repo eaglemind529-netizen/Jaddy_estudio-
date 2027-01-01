@@ -3,14 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FL Mixing Logic — Lógica de Mezcla para FL Studio</title>
-    <!-- Tailwind CSS -->
+    <title>FL Vocal Analyzer — Diagnóstico Completo de Voz</title>
+    <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Inter & JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
-    <!-- Tailwind Custom Config -->
+    <!-- Tailwind Theme Configuration matching FL Studio native aesthetic -->
     <script>
         tailwind.config = {
             darkMode: 'class',
@@ -42,7 +42,7 @@
             background-color: #111214;
             color: #e2e8f0;
         }
-        /* Scrollbar personalizada estilo DAW */
+        /* Subtle custom scrollbar for dense technical views */
         ::-webkit-scrollbar {
             width: 6px;
             height: 6px;
@@ -57,1433 +57,806 @@
         ::-webkit-scrollbar-thumb:hover {
             background: #ff7b00;
         }
-        .eq-grid-line {
-            stroke: #2c313a;
-            stroke-width: 1;
-            stroke-dasharray: 2, 2;
-        }
-        .glow-orange {
-            box-shadow: 0 0 15px rgba(255, 123, 0, 0.2);
-        }
-        .glow-cyan {
-            box-shadow: 0 0 15px rgba(0, 229, 255, 0.15);
-        }
     </style>
 </head>
 <body class="font-sans antialiased min-h-screen flex flex-col">
-
-    <!-- Header / Barra Superior -->
+    <!-- Top Header -->
     <header class="bg-fl-panel border-b border-fl-border sticky top-0 z-30">
-        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-3">
-                <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-fl-orange to-fl-amber flex items-center justify-center shadow-lg glow-orange">
-                    <svg class="w-5 h-5 text-black" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v-4m4 4V8m4 8v-6m4 6V6m4 10v-3"/>
-                    </svg>
+                <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-fl-orange to-fl-amber flex items-center justify-center font-extrabold text-black shadow">
+                    VA
                 </div>
                 <div>
-                    <h1 class="text-lg font-extrabold tracking-tight text-white leading-none">
-                        FL <span class="text-fl-orange">Mixing Logic</span>
+                    <h1 class="text-lg font-extrabold text-white leading-none">
+                        FL <span class="text-fl-orange">Vocal Analyzer</span>
                     </h1>
-                    <p class="text-[11px] text-slate-400 font-mono mt-0.5">Trap • Reggaeton • Dembow • Rap RD • Afro</p>
+                    <p class="text-[11px] font-mono text-slate-400 mt-0.5">Diagnóstico local de clips de voz • Lógica nativa FL Studio</p>
                 </div>
             </div>
-
-            <!-- Navegación por pestañas -->
-            <nav class="flex items-center gap-1.5 bg-fl-bg p-1 rounded-xl border border-fl-border overflow-x-auto">
-                <button type="button" onclick="switchTab('logic')" id="tab-logic" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-fl-orange text-black shadow whitespace-nowrap">
-                    Motor de Lógica
-                </button>
-                <button type="button" onclick="switchTab('setup')" id="tab-setup" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-300 hover:text-white whitespace-nowrap flex items-center gap-1.5">
-                    <span class="w-2 h-2 rounded-full bg-fl-green"></span>
-                    Mi Setup & Acústica
-                </button>
-                <button type="button" onclick="switchTab('bpm')" id="tab-bpm" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-300 hover:text-white whitespace-nowrap">
-                    Calculadora BPM
-                </button>
-                <button type="button" onclick="switchTab('checklist')" id="tab-checklist" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-300 hover:text-white whitespace-nowrap">
-                    Checklist Rápido
-                </button>
-                <button type="button" onclick="switchTab('levels')" id="tab-levels" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-300 hover:text-white whitespace-nowrap">
-                    Niveles y Master
-                </button>
-                <button type="button" onclick="switchTab('vocal')" id="tab-vocal" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-300 hover:text-white whitespace-nowrap flex items-center gap-1.5">
-                    <span class="w-2 h-2 rounded-full bg-fl-orange"></span>
-                    Analizar Voz
-                </button>
-                <button type="button" onclick="switchTab('ai')" id="tab-ai" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-300 hover:text-white whitespace-nowrap flex items-center gap-1.5">
-                    <span class="w-2 h-2 rounded-full bg-fl-cyan animate-pulse"></span>
-                    Asistente IA
-                </button>
-            </nav>
+            <a href="fl_mixing_logic.html" class="px-3 py-1.5 rounded-lg bg-fl-card border border-fl-border hover:border-fl-orange text-xs font-mono text-slate-200 transition">
+                ← Volver a FL Mixing Logic
+            </a>
         </div>
     </header>
 
-    <!-- Contenedor Principal -->
-    <main class="max-w-7xl w-full mx-auto px-4 py-5 flex-1">
-
-        <!-- ========================================== -->
-        <!-- VISTA 1: MOTOR DE LÓGICA DE MEZCLA         -->
-        <!-- ========================================== -->
-        <div id="view-logic" class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-            <!-- Sidebar Izquierda: Selector de Instrumento -->
-            <aside class="lg:col-span-3 space-y-4">
-                <div class="bg-fl-panel border border-fl-border rounded-2xl p-4">
-                    <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3 flex items-center gap-2">
-                        <svg class="w-4 h-4 text-fl-orange" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z"/>
-                        </svg>
-                        Selecciona Elemento
-                    </h2>
-                    <div id="instrument-selector" class="space-y-4 max-h-[70vh] overflow-y-auto pr-1"></div>
-                </div>
-            </aside>
-
-            <!-- Panel Central/Derecho: Detalle Técnico & EQ -->
-            <section class="lg:col-span-9 space-y-5">
-                <!-- Aviso Inteligente Adaptado a "Mi Setup" -->
-                <div id="setup-smart-banner" class="bg-fl-panel border border-fl-green/40 rounded-2xl p-4 flex flex-wrap items-start gap-3">
-                    <div class="p-2 rounded-lg bg-fl-green/15 text-fl-green shrink-0">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                        </svg>
-                    </div>
-                    <div class="flex-1 min-w-[200px]">
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                        <h4 class="text-xs font-mono font-bold uppercase tracking-wider text-fl-green">Adaptación a tu Setup y Acústica</h4>
-                        <div class="flex items-center gap-3">
-                            <span id="guide-source-badge" class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-fl-card border border-fl-border text-fl-cyan">
-                                Cerebro: Respaldo local
-                            </span>
-                            <button type="button" onclick="switchTab('setup')" class="text-[11px] font-mono text-fl-cyan hover:underline">Editar Mi Setup →</button>
-                        </div>
-                    </div>
-                    <p id="setup-banner-text" class="text-xs text-slate-300 mt-1 leading-relaxed"></p>
-                    </div>
-                </div>
-
-                <!-- Tarjeta de Título del Instrumento -->
-                <div class="bg-fl-panel border border-fl-border rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
-                    <div>
-                        <span id="inst-category-badge" class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold uppercase bg-fl-orange/15 text-fl-orange border border-fl-orange/30 mb-2">
-                            Melodías
-                        </span>
-                        <h2 id="inst-title" class="text-2xl font-extrabold text-white">Piano Principal</h2>
-                        <p id="inst-desc" class="text-sm text-slate-400 mt-1">
-                            Elemento armónico principal. Debe sonar presente sin comerse el espacio de la voz principal.
-                        </p>
-                    </div>
-                    <div class="flex flex-col items-end">
-                        <span class="text-[11px] font-mono text-slate-400 uppercase">Paneo Recomendado</span>
-                        <span id="inst-pan" class="text-sm font-bold text-fl-cyan bg-fl-cyan/10 border border-fl-cyan/30 px-3 py-1 rounded-lg mt-1">
-                            Estéreo
-                        </span>
-                    </div>
-                </div>
-
-                <!-- Mapa Visual de EQ (Fruity Parametric EQ 2 Style) -->
-                <div class="bg-fl-panel border border-fl-border rounded-2xl p-5">
-                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                        <h3 class="text-sm font-bold text-white flex items-center gap-2">
-                            <span class="w-2.5 h-2.5 rounded-full bg-fl-green"></span>
-                            Mapa Visual — <span class="text-fl-orange font-mono">Fruity Parametric EQ 2</span>
-                        </h3>
-                        <div class="flex items-center gap-3 text-[11px] font-mono">
-                            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-fl-red inline-block"></span> Corte/HPF</span>
-                            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-fl-amber inline-block"></span> Atenuar (Quitar)</span>
-                            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-fl-green inline-block"></span> Realce (Brillo/Cuerpo)</span>
-                        </div>
-                    </div>
-
-                    <div class="bg-[#0d0f12] border border-fl-border rounded-xl p-2 overflow-hidden">
-                        <svg id="eq-svg" viewBox="0 0 800 240" class="w-full h-auto block select-none"></svg>
-                    </div>
-                </div>
-
-                <!-- Receta Paso a Paso de Frecuencias -->
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <div class="bg-fl-card border border-fl-border rounded-2xl p-4">
-                        <div class="flex items-center gap-2 mb-2">
-                            <span class="w-6 h-6 rounded-md bg-fl-red/20 text-fl-red flex items-center justify-center text-xs font-bold">1</span>
-                            <h4 class="text-xs font-bold uppercase tracking-wider text-fl-red">Corte Limpio (HPF/LPF)</h4>
-                        </div>
-                        <p id="eq-cut" class="text-sm text-slate-200 leading-relaxed font-medium"></p>
-                    </div>
-
-                    <div class="bg-fl-card border border-fl-border rounded-2xl p-4">
-                        <div class="flex items-center gap-2 mb-2">
-                            <span class="w-6 h-6 rounded-md bg-fl-amber/20 text-fl-amber flex items-center justify-center text-xs font-bold">2</span>
-                            <h4 class="text-xs font-bold uppercase tracking-wider text-fl-amber">Quitar / Sustractiva</h4>
-                        </div>
-                        <p id="eq-sub" class="text-sm text-slate-200 leading-relaxed font-medium"></p>
-                    </div>
-
-                    <div class="bg-fl-card border border-fl-border rounded-2xl p-4">
-                        <div class="flex items-center gap-2 mb-2">
-                            <span class="w-6 h-6 rounded-md bg-fl-green/20 text-fl-green flex items-center justify-center text-xs font-bold">3</span>
-                            <h4 class="text-xs font-bold uppercase tracking-wider text-fl-green">Presencia / Aditiva</h4>
-                        </div>
-                        <p id="eq-add" class="text-sm text-slate-200 leading-relaxed font-medium"></p>
-                    </div>
-                </div>
-
-                <!-- Dinámica y Espacio -->
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div class="bg-fl-panel border border-fl-border rounded-2xl p-5">
-                        <h3 class="text-sm font-bold text-white mb-3 flex items-center gap-2">
-                            <svg class="w-4 h-4 text-fl-cyan" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
-                            </svg>
-                            Dinámica y Compresión
-                        </h3>
-                        <p id="comp-plugin" class="text-xs font-mono text-fl-orange mb-3"></p>
-                        <div id="comp-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
-                        <p id="comp-note" class="text-xs text-slate-400 mt-3 leading-relaxed"></p>
-                    </div>
-
-                    <div class="bg-fl-panel border border-fl-border rounded-2xl p-5">
-                        <h3 class="text-sm font-bold text-white mb-3 flex items-center gap-2">
-                            <svg class="w-4 h-4 text-fl-cyan" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064"/>
-                            </svg>
-                            Espacio y Efectos Nativos
-                        </h3>
-                        <div id="space-details" class="space-y-2.5 text-sm text-slate-200"></div>
-                    </div>
-                </div>
-
-                <!-- Regla de Oro de Choque -->
-                <div class="bg-gradient-to-r from-fl-orange/15 via-fl-card to-fl-panel border border-fl-orange/40 rounded-2xl p-5 glow-orange">
-                    <div class="flex items-start gap-3">
-                        <div class="p-2 rounded-lg bg-fl-orange text-black shrink-0">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
-                            </svg>
-                        </div>
-                        <div>
-                            <h4 class="text-xs font-mono font-bold uppercase tracking-wider text-fl-orange">Regla de Oro de Choque</h4>
-                            <p id="clash-title" class="text-base font-bold text-white mt-0.5"></p>
-                            <p id="clash-solution" class="text-sm text-slate-300 mt-1 leading-relaxed"></p>
-                        </div>
-                    </div>
-                </div>
-            </section>
+    <!-- Índice de Navegación Rápida (Index) -->
+    <nav class="bg-fl-panel/90 border-b border-fl-border sticky top-[61px] z-20">
+        <div class="max-w-6xl mx-auto px-4 py-2 flex items-center gap-1.5 overflow-x-auto text-xs font-mono">
+            <button type="button" onclick="switchIndexSection('analyzer')" id="idx-btn-analyzer"
+                    class="px-3 py-1.5 rounded-lg bg-fl-orange text-black font-bold whitespace-nowrap transition">
+                1. Analizar Voz
+            </button>
+            <button type="button" onclick="switchIndexSection('logic')" id="idx-btn-logic"
+                    class="px-3 py-1.5 rounded-lg bg-fl-card border border-fl-border text-slate-200 hover:border-fl-orange whitespace-nowrap transition">
+                2. Motor de Lógica (Todos los Sonidos)
+            </button>
+            <button type="button" onclick="switchIndexSection('bpm')" id="idx-btn-bpm"
+                    class="px-3 py-1.5 rounded-lg bg-fl-card border border-fl-border text-slate-200 hover:border-fl-orange whitespace-nowrap transition">
+                3. Calculadora BPM
+            </button>
+            <button type="button" onclick="switchIndexSection('ai')" id="idx-btn-ai"
+                    class="px-3 py-1.5 rounded-lg bg-fl-card border border-fl-border text-slate-200 hover:border-fl-cyan whitespace-nowrap transition flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-fl-cyan"></span>
+                4. Asistente IA
+            </button>
         </div>
+    </nav>
 
-        <!-- ========================================== -->
-        <!-- VISTA 2: MI SETUP & ACÚSTICA               -->
-        <!-- ========================================== -->
-        <div id="view-setup" class="hidden space-y-5">
-            <div class="bg-fl-panel border border-fl-border rounded-2xl p-6">
-                <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-                    <div>
-                        <h2 class="text-xl font-extrabold text-white">Perfil de Estudio y Acústica <span class="text-fl-green">(Mi Setup)</span></h2>
-                        <p class="text-sm text-slate-400 mt-1">Configura tu equipo real. Se guarda automáticamente en tu navegador y adapta todo el Motor de Lógica y el Asistente IA.</p>
-                    </div>
-                    <span id="setup-saved-badge" class="hidden px-3 py-1 rounded-full text-xs font-mono font-bold bg-fl-green/15 text-fl-green border border-fl-green/30">
-                        ✓ Guardado en localStorage
-                    </span>
+    <!-- Main Workspace -->
+    <main class="max-w-6xl w-full mx-auto px-4 py-6 space-y-5 flex-1">
+        <!-- SECCIÓN 1: ANALIZADOR DE VOZ -->
+        <div id="section-analyzer" class="space-y-5">
+        <!-- Audio Upload & Real-Time A/B Simulator -->
+        <section class="bg-fl-panel border border-fl-border rounded-2xl p-6">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-xl font-extrabold text-white">Sube tu toma de voz para diagnóstico lógico</h2>
+                    <p class="text-sm text-slate-400 mt-1">
+                        Acepta WAV, MP3, OGG, M4A o WEBM. Todo el análisis y el simulador A/B se ejecutan 100% en tu navegador.
+                    </p>
                 </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                    <!-- Micrófono -->
-                    <div class="bg-fl-card border border-fl-border rounded-xl p-4 space-y-2">
-                        <label class="text-xs font-mono font-bold uppercase text-fl-orange">Micrófono</label>
-                        <select id="setup-mic" onchange="saveAndApplySetup()" class="w-full bg-fl-bg border border-fl-border rounded-lg px-3 py-2 text-sm text-white focus:border-fl-orange focus:outline-none">
-                            <option value="bm800">BM-800 Condensador</option>
-                            <option value="dynamic">Micrófono Dinámico Básico</option>
-                            <option value="phone">Micrófono de Teléfono</option>
-                            <option value="condenser_pro">Condensador de Estudio (Gama Media/Alta)</option>
-                            <option value="custom">Otro (Personalizado)</option>
-                        </select>
-                        <input id="setup-mic-custom" type="text" placeholder="Ej: Behringer C-1, Shure SM58..." oninput="saveAndApplySetup()"
-                               class="hidden w-full bg-fl-bg border border-fl-border rounded-lg px-3 py-1.5 text-xs text-white focus:border-fl-orange focus:outline-none">
-                    </div>
-
-                    <!-- Monitoreo -->
-                    <div class="bg-fl-card border border-fl-border rounded-xl p-4 space-y-2">
-                        <label class="text-xs font-mono font-bold uppercase text-fl-orange">Cornetas / Audífonos</label>
-                        <select id="setup-monitor" onchange="saveAndApplySetup()" class="w-full bg-fl-bg border border-fl-border rounded-lg px-3 py-2 text-sm text-white focus:border-fl-orange focus:outline-none">
-                            <option value="corn_eb40">Audífonos In-Ear / CORN EB40</option>
-                            <option value="pc_speakers">Cornetas de PC / Estándar</option>
-                            <option value="studio_monitors">Monitores de Estudio</option>
-                            <option value="headphones_closed">Audífonos Cerrados de Estudio</option>
-                            <option value="custom">Otro (Personalizado)</option>
-                        </select>
-                        <input id="setup-monitor-custom" type="text" placeholder="Ej: KRK Rokit 5, Sony MDR..." oninput="saveAndApplySetup()"
-                               class="hidden w-full bg-fl-bg border border-fl-border rounded-lg px-3 py-1.5 text-xs text-white focus:border-fl-orange focus:outline-none">
-                    </div>
-
-                    <!-- Interfaz / Conexión -->
-                    <div class="bg-fl-card border border-fl-border rounded-xl p-4 space-y-2">
-                        <label class="text-xs font-mono font-bold uppercase text-fl-orange">Interfaz / Conexión</label>
-                        <select id="setup-interface" onchange="saveAndApplySetup()" class="w-full bg-fl-bg border border-fl-border rounded-lg px-3 py-2 text-sm text-white focus:border-fl-orange focus:outline-none">
-                            <option value="adapter">Conector / Adaptador directo (Sin interfaz)</option>
-                            <option value="usb_basic">Interfaz USB Básica (Phantom 48V)</option>
-                            <option value="pro_interface">Interfaz Profesional</option>
-                        </select>
-                    </div>
-
-                    <!-- Acústica del cuarto -->
-                    <div class="bg-fl-card border border-fl-border rounded-xl p-4 space-y-2 md:col-span-2">
-                        <label class="text-xs font-mono font-bold uppercase text-fl-cyan">Acústica de tu Cuarto</label>
-                        <select id="setup-room" onchange="saveAndApplySetup()" class="w-full bg-fl-bg border border-fl-border rounded-lg px-3 py-2 text-sm text-white focus:border-fl-cyan focus:outline-none">
-                            <option value="untreated">Cuarto pequeño sin tratar (eco / paredes desnudas)</option>
-                            <option value="soft_room">Cuarto con cama / ropa / cortinas</option>
-                            <option value="corner_bass">Esquina con exceso de bajos</option>
-                            <option value="noisy">Ruido de calle / ventilador constante</option>
-                        </select>
-                    </div>
-
-                    <!-- Potencia PC -->
-                    <div class="bg-fl-card border border-fl-border rounded-xl p-4 space-y-2">
-                        <label class="text-xs font-mono font-bold uppercase text-fl-green">Potencia de PC</label>
-                        <select id="setup-pc" onchange="saveAndApplySetup()" class="w-full bg-fl-bg border border-fl-border rounded-lg px-3 py-2 text-sm text-white focus:border-fl-green focus:outline-none">
-                            <option value="low_4gb">Básico / 4GB RAM (Optimizar CPU)</option>
-                            <option value="mid">Media (8GB-16GB RAM)</option>
-                            <option value="high">Alta (16GB+ RAM)</option>
-                        </select>
-                    </div>
-                </div>
+                <label class="px-4 py-2.5 rounded-xl bg-fl-orange text-black font-bold text-sm cursor-pointer hover:brightness-110 transition">
+                    Seleccionar Audio
+                    <input id="audio-file" type="file" accept="audio/*" onchange="runVocalDiagnosis(event)" class="hidden">
+                </label>
             </div>
 
-            <!-- Hoja de Ruta de Compensación Lógica -->
-            <div class="bg-fl-panel border border-fl-border rounded-2xl p-6">
-                <h3 class="text-sm font-bold uppercase tracking-wider text-white mb-4 flex items-center gap-2">
-                    <span class="w-2.5 h-2.5 rounded-full bg-fl-orange"></span>
-                    Hoja de Ruta de Compensación Lógica (100% Local)
-                </h3>
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <div class="bg-fl-card border border-fl-border rounded-xl p-4">
-                        <h4 class="text-xs font-mono font-bold uppercase text-fl-red mb-2">1. Defecto Físico del Equipo</h4>
-                        <div id="comp-defect" class="text-xs text-slate-200 leading-relaxed space-y-1.5"></div>
-                    </div>
-                    <div class="bg-fl-card border border-fl-border rounded-xl p-4">
-                        <h4 class="text-xs font-mono font-bold uppercase text-fl-amber mb-2">2. Qué te Miente tu Cuarto/Monitoreo</h4>
-                        <div id="comp-lie" class="text-xs text-slate-200 leading-relaxed space-y-1.5"></div>
-                    </div>
-                    <div class="bg-fl-card border border-fl-border rounded-xl p-4">
-                        <h4 class="text-xs font-mono font-bold uppercase text-fl-green mb-2">3. Ajustes Exactos en FL Studio</h4>
-                        <div id="comp-fl-fix" class="text-xs text-slate-200 leading-relaxed space-y-1.5"></div>
-                    </div>
-                </div>
+            <div id="status-bar" class="mt-4 text-xs font-mono text-slate-300 bg-fl-bg border border-fl-border rounded-xl px-4 py-3">
+                Listo. Tip: si vas a decidir si subir o bajar ganancia en el clip de FL Studio, exporta la voz sin limitador en el Master.
             </div>
 
-            <!-- Medidor Acústico Real del Cuarto (Web Audio API) -->
-            <div class="bg-fl-panel border border-fl-cyan/40 rounded-2xl p-6 glow-cyan">
-                <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <!-- Native Audio Player -->
+            <div id="player-wrap" class="hidden mt-4 bg-fl-bg border border-fl-border rounded-xl p-3 flex flex-wrap items-center justify-between gap-3">
+                <div class="text-xs font-mono text-slate-300">
+                    <span class="text-fl-cyan font-bold">Escuchar toma:</span>
+                    <span id="player-filename" class="text-white">--</span>
+                </div>
+                <audio id="vocal-audio-player" controls preload="metadata" class="w-full sm:w-96 h-9"></audio>
+            </div>
+
+            <!-- A/B Real-Time Simulator -->
+            <div id="ab-preview-box" class="hidden mt-4 bg-fl-card border border-fl-cyan/40 rounded-2xl p-4 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                        <div class="flex items-center gap-2">
-                            <span class="w-2.5 h-2.5 rounded-full bg-fl-cyan animate-pulse"></span>
-                            <h3 class="text-sm font-bold uppercase tracking-wider text-white">Medidor Acústico Real de Cuarto (5 seg)</h3>
-                        </div>
-                        <p class="text-xs text-slate-400 mt-1">
-                            Usa tu micrófono (100% local en el navegador). <strong class="text-slate-200">Paso 1:</strong> quédate en silencio 2s. <strong class="text-slate-200">Paso 2:</strong> da <span class="text-fl-orange font-semibold">1 aplauso fuerte</span> frente al mic.
+                        <h3 class="text-xs font-mono font-bold uppercase text-fl-cyan">Simulador A/B en Tiempo Real (Estimación de Cadena)</h3>
+                        <p class="text-[11px] text-slate-400 mt-0.5">
+                            Compara Original (A) vs. Procesado (B) con HPF, caja, sibilancia, aire, saturación, compresión y limitación.
                         </p>
                     </div>
                     <div class="flex items-center gap-2">
-                        <button id="room-scan-btn" type="button" onclick="startRoomAcousticScan()"
-                            class="px-4 py-2 rounded-xl bg-fl-cyan text-black font-bold text-xs hover:brightness-110 transition flex items-center gap-2">
-                            Iniciar Prueba (5s)
+                        <button id="ab-play-btn" type="button" onclick="toggleABPlayback()"
+                                class="px-3.5 py-1.5 rounded-lg bg-fl-green text-black font-bold text-xs hover:brightness-110 transition">
+                            ▶ Reproducir
                         </button>
-                        <button id="room-clear-btn" type="button" onclick="clearRoomMeasurement()" class="hidden px-3 py-2 rounded-xl bg-fl-card border border-fl-border text-xs text-slate-300 hover:text-white transition">
-                            Borrar
+                        <button id="ab-mode-btn" type="button" onclick="toggleABMode()"
+                                class="px-3.5 py-1.5 rounded-lg bg-fl-orange text-black font-bold text-xs hover:brightness-110 transition">
+                            Modo: PROCESADO (B)
                         </button>
                     </div>
                 </div>
 
-                <div id="room-scan-status-box" class="hidden mb-4">
-                    <div class="flex items-center justify-between text-xs font-mono mb-1.5">
-                        <span id="room-scan-instruction" class="text-fl-cyan font-bold">Preparando micrófono...</span>
-                        <span id="room-scan-timer" class="text-white">5.0s</span>
-                    </div>
-                    <div class="w-full h-2.5 bg-fl-bg rounded-full overflow-hidden border border-fl-border">
-                        <div id="room-scan-progress" class="h-full bg-gradient-to-r from-fl-cyan to-fl-orange transition-all duration-100" style="width: 0%"></div>
-                    </div>
-                    <canvas id="room-scan-meter" class="w-full h-14 mt-3 bg-fl-bg rounded-xl border border-fl-border block"></canvas>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs font-mono">
+                    <label class="bg-fl-bg border border-fl-border rounded-xl p-2.5 flex flex-col gap-1">
+                        <span class="text-slate-400">EQ (HPF/Caja/Aire)</span>
+                        <input id="fx-eq-mix" type="range" min="0" max="100" value="100" oninput="updateFXChainParams()" class="accent-fl-orange">
+                    </label>
+                    <label class="bg-fl-bg border border-fl-border rounded-xl p-2.5 flex flex-col gap-1">
+                        <span class="text-slate-400">Saturación (Drive)</span>
+                        <input id="fx-sat-drive" type="range" min="0" max="100" value="28" oninput="updateFXChainParams()" class="accent-fl-amber">
+                    </label>
+                    <label class="bg-fl-bg border border-fl-border rounded-xl p-2.5 flex flex-col gap-1">
+                        <span class="text-slate-400">Compresión</span>
+                        <input id="fx-comp-amt" type="range" min="0" max="100" value="65" oninput="updateFXChainParams()" class="accent-fl-cyan">
+                    </label>
+                    <label class="bg-fl-bg border border-fl-border rounded-xl p-2.5 flex flex-col gap-1">
+                        <span class="text-slate-400">Limitación (Ceiling)</span>
+                        <input id="fx-lim-amt" type="range" min="0" max="100" value="55" oninput="updateFXChainParams()" class="accent-fl-green">
+                    </label>
+                </div>
+            </div>
+
+            <!-- 128-Band Spectrum Canvas -->
+            <div id="spectrum-wrap" class="hidden mt-4">
+                <div class="flex items-center justify-between text-[11px] font-mono text-slate-400 mb-1.5">
+                    <span>Espectro promedio (20 Hz – 16 kHz)</span>
+                    <span id="file-meta" class="text-fl-cyan"></span>
+                </div>
+                <canvas id="spectrum-canvas" class="w-full h-44 bg-[#0d0f12] border border-fl-border rounded-xl block"></canvas>
+            </div>
+        </section>
+
+        <!-- 4-Card Metrics Grid -->
+        <section id="metrics-grid" class="hidden grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-fl-card border border-fl-border rounded-2xl p-4">
+                <div class="text-[10px] font-mono uppercase text-slate-400">Decisión en el Clip</div>
+                <div id="clip-decision" class="text-lg font-extrabold font-mono text-fl-green mt-1">--</div>
+                <p id="clip-reason" class="text-xs text-slate-300 mt-1.5 leading-relaxed"></p>
+            </div>
+            <div class="bg-fl-card border border-fl-border rounded-2xl p-4">
+                <div class="text-[10px] font-mono uppercase text-fl-red">Corte HPF / Ruido</div>
+                <div id="hpf-decision" class="text-lg font-extrabold font-mono text-fl-red mt-1">--</div>
+                <p id="hpf-reason" class="text-xs text-slate-300 mt-1.5 leading-relaxed"></p>
+            </div>
+            <div class="bg-fl-card border border-fl-border rounded-2xl p-4">
+                <div class="text-[10px] font-mono uppercase text-fl-amber">Caja / Rebote</div>
+                <div id="box-decision" class="text-lg font-extrabold font-mono text-fl-amber mt-1">--</div>
+                <p id="box-reason" class="text-xs text-slate-300 mt-1.5 leading-relaxed"></p>
+            </div>
+            <div class="bg-fl-card border border-fl-border rounded-2xl p-4">
+                <div class="text-[10px] font-mono uppercase text-fl-cyan">Sibilancia & Aire</div>
+                <div id="air-decision" class="text-lg font-extrabold font-mono text-fl-cyan mt-1">--</div>
+                <p id="air-reason" class="text-xs text-slate-300 mt-1.5 leading-relaxed"></p>
+            </div>
+        </section>
+
+        <!-- Step-by-Step FL Studio Action Plan -->
+        <section id="diagnosis-card" class="hidden bg-fl-panel border border-fl-orange/40 rounded-2xl p-6 space-y-3">
+            <h3 class="text-xs font-mono font-bold uppercase text-fl-orange">Plan de Acción en FL Studio (Orden Lógico)</h3>
+            <div id="diagnosis-steps" class="space-y-2 text-sm text-slate-200 leading-relaxed"></div>
+            <p class="text-xs text-slate-400 pt-2 border-t border-fl-border">
+                Nota de honestidad técnica: esto mide tu archivo con precisión matemática (pico, clipping, RMS y bandas), pero el corte final siempre se confirma de oído encima del beat.
+            </p>
+        </section>
+
+        <!-- Collaboration Mode: 1 Voz vs 2 Voces (CrivasOficial -> FL Studio Natives) -->
+        <section class="bg-fl-panel border border-fl-cyan/40 rounded-2xl p-6 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h3 class="text-base font-extrabold text-white flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-fl-cyan"></span>
+                        Modo Colaboración (2 Voces en FL Studio)
+                    </h3>
+                    <p class="text-xs text-slate-400 mt-1">
+                        Basado en el flujo de emparejamiento de CrivasOficial traducido a plugins nativos: usa la <strong class="text-white">Voz 1</strong> como referencia, fija la dinámica y empareja solo el balance tonal de la <strong class="text-fl-orange">Voz 2</strong>.
+                    </p>
+                </div>
+                <div class="flex items-center gap-1.5 bg-fl-bg p-1 rounded-xl border border-fl-border">
+                    <button id="va-mode-solo" type="button" onclick="setAnalyzerVocalMode('solo')"
+                            class="px-3 py-1.5 rounded-lg text-xs font-mono font-bold bg-fl-orange text-black transition">
+                        1 Voz
+                    </button>
+                    <button id="va-mode-duo" type="button" onclick="setAnalyzerVocalMode('duo')"
+                            class="px-3 py-1.5 rounded-lg text-xs font-mono font-bold text-slate-300 hover:text-white transition">
+                        2 Voces (Colab)
+                    </button>
+                </div>
+            </div>
+
+            <div id="va-duo-panel" class="hidden space-y-4">
+                <div class="bg-fl-bg border border-fl-orange/40 rounded-xl p-3 text-xs text-slate-200 leading-relaxed">
+                    <span class="text-fl-orange font-mono font-bold uppercase">Nota de rendimiento (4GB RAM):</span>
+                    Consolida o exporta en WAV (<em>Bounce/Freeze</em>) la Voz 1 una vez definida su referencia antes de cargar cadenas pesadas en la Voz 2.
                 </div>
 
-                <div id="room-scan-results" class="hidden grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <div class="bg-fl-card border border-fl-border rounded-xl p-4">
-                        <div class="text-[11px] font-mono uppercase text-slate-400">Piso de Ruido (Silencio)</div>
-                        <div id="res-noise-db" class="text-xl font-extrabold font-mono text-fl-orange mt-1">-- dB</div>
-                        <div id="res-noise-tip" class="text-[11px] text-slate-300 mt-1.5 leading-relaxed"></div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="bg-fl-card border border-fl-green/30 rounded-xl p-4 space-y-2">
+                        <h4 class="text-xs font-mono font-bold uppercase text-fl-green">Fijos (Mismo preset en ambas)</h4>
+                        <div id="va-fixed-list" class="space-y-2 text-xs text-slate-200"></div>
                     </div>
-                    <div class="bg-fl-card border border-fl-border rounded-xl p-4">
-                        <div class="text-[11px] font-mono uppercase text-slate-400">Eco / Cola de Rebote</div>
-                        <div id="res-reverb-ms" class="text-xl font-extrabold font-mono text-fl-cyan mt-1">-- ms</div>
-                        <div id="res-reverb-tip" class="text-[11px] text-slate-300 mt-1.5 leading-relaxed"></div>
-                    </div>
-                    <div class="bg-fl-card border border-fl-border rounded-xl p-4">
-                        <div class="text-[11px] font-mono uppercase text-slate-400">Resonancia Dominante</div>
-                        <div id="res-res-freq" class="text-xl font-extrabold font-mono text-fl-green mt-1">-- Hz</div>
-                        <div id="res-res-tip" class="text-[11px] text-slate-300 mt-1.5 leading-relaxed"></div>
+                    <div class="bg-fl-card border border-fl-orange/30 rounded-xl p-4 space-y-2">
+                        <h4 class="text-xs font-mono font-bold uppercase text-fl-orange">A Emparejar (Según toma/micrófono)</h4>
+                        <div id="va-match-list" class="space-y-2 text-xs text-slate-200"></div>
                     </div>
                 </div>
             </div>
+        </section>
         </div>
 
-        <!-- ========================================== -->
-        <!-- VISTA 3: CALCULADORA DE TIEMPOS POR BPM    -->
-        <!-- ========================================== -->
-        <div id="view-bpm" class="hidden max-w-4xl mx-auto space-y-5">
+        <!-- SECCIÓN 2: MOTOR DE LÓGICA (TODOS LOS SONIDOS + BOTÓN VOZ -> GUÍA 2 VOCES) -->
+        <div id="section-logic" class="hidden space-y-5">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                <aside class="lg:col-span-3 space-y-4">
+                    <div class="bg-fl-panel border border-fl-border rounded-2xl p-4">
+                        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">
+                            Todos los Sonidos
+                        </h2>
+                        <div id="idx-sound-selector" class="space-y-4 max-h-[68vh] overflow-y-auto pr-1"></div>
+                    </div>
+                </aside>
+
+                <section class="lg:col-span-9 space-y-5">
+                    <div class="bg-fl-panel border border-fl-border rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
+                        <div>
+                            <span id="idx-sound-cat" class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold uppercase bg-fl-orange/15 text-fl-orange border border-fl-orange/30 mb-2">
+                                Voces
+                            </span>
+                            <h2 id="idx-sound-title" class="text-2xl font-extrabold text-white">Voz (Guía 2 Voces)</h2>
+                            <p id="idx-sound-desc" class="text-sm text-slate-400 mt-1"></p>
+                        </div>
+                        <div class="flex flex-col items-end gap-1">
+                            <span class="text-[11px] font-mono text-slate-400 uppercase">Paneo</span>
+                            <span id="idx-sound-pan" class="text-sm font-bold text-fl-cyan bg-fl-cyan/10 border border-fl-cyan/30 px-3 py-1 rounded-lg"></span>
+                        </div>
+                    </div>
+
+                    <!-- Panel especial cuando se selecciona Voz: muestra la lógica de guia_mezcla_2_voces.html -->
+                    <div id="idx-vocal-guide-panel" class="bg-fl-panel border border-fl-cyan/40 rounded-2xl p-5 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-fl-cyan"></span>
+                                    Lógica de Voz — <span id="idx-guide-name" class="text-fl-cyan">Emparejamiento de 2 voces (FL Studio Nativos)</span>
+                                </h3>
+                                <p id="idx-guide-rule" class="text-xs text-slate-300 mt-1"></p>
+                            </div>
+                            <span id="idx-guide-source" class="text-[10px] font-mono px-2.5 py-1 rounded-full bg-fl-bg border border-fl-border text-fl-orange">
+                                Fuente: guia_mezcla_2_voces.html
+                            </span>
+                        </div>
+
+                        <div class="overflow-x-auto bg-fl-bg border border-fl-border rounded-xl">
+                            <table class="w-full text-left text-xs border-collapse">
+                                <thead>
+                                    <tr class="border-b border-fl-border text-[10px] font-mono uppercase text-slate-400 bg-fl-card/60">
+                                        <th class="py-2.5 px-3">Paso</th>
+                                        <th class="py-2.5 px-3">Proceso</th>
+                                        <th class="py-2.5 px-3">Plugin Nativo FL Studio</th>
+                                        <th class="py-2.5 px-3">¿Cambia?</th>
+                                        <th class="py-2.5 px-3">Regla Técnica</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="idx-guide-table-body" class="divide-y divide-fl-border/60"></tbody>
+                            </table>
+                        </div>
+
+                        <div id="idx-guide-ram-note" class="text-xs font-mono text-fl-amber bg-fl-bg border border-fl-amber/30 rounded-xl px-3.5 py-2.5"></div>
+                    </div>
+
+                    <!-- Ficha técnica para cualquier sonido seleccionado -->
+                    <div id="idx-sound-detail-card" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="bg-fl-card border border-fl-border rounded-2xl p-4">
+                            <h4 class="text-xs font-bold uppercase text-fl-red mb-1.5">Corte (HPF/LPF)</h4>
+                            <p id="idx-sound-cut" class="text-sm text-slate-200"></p>
+                        </div>
+                        <div class="bg-fl-card border border-fl-border rounded-2xl p-4">
+                            <h4 class="text-xs font-bold uppercase text-fl-amber mb-1.5">Sustractiva / Control</h4>
+                            <p id="idx-sound-sub" class="text-sm text-slate-200"></p>
+                        </div>
+                        <div class="bg-fl-card border border-fl-border rounded-2xl p-4">
+                            <h4 class="text-xs font-bold uppercase text-fl-green mb-1.5">Presencia / Compresión</h4>
+                            <p id="idx-sound-add" class="text-sm text-slate-200"></p>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+
+        <!-- SECCIÓN 3: CALCULADORA BPM -->
+        <div id="section-bpm" class="hidden max-w-4xl mx-auto space-y-5">
             <div class="bg-fl-panel border border-fl-border rounded-2xl p-6">
                 <div class="flex flex-wrap items-center justify-between gap-4 mb-5">
                     <div>
                         <h2 class="text-xl font-extrabold text-white">Calculadora de Tiempos por BPM</h2>
-                        <p class="text-sm text-slate-400 mt-1">
-                            Milisegundos exactos para <span class="text-fl-orange font-mono">Fruity Reeverb 2</span>, <span class="text-fl-cyan font-mono">Fruity Delay 3</span> y el Release de tu compresor.
-                        </p>
+                        <p class="text-sm text-slate-400 mt-1">Milisegundos para Reverb, Delay y Release en FL Studio.</p>
                     </div>
                     <div class="flex items-center gap-2 bg-fl-bg border border-fl-border rounded-xl px-3 py-2">
                         <span class="text-xs font-mono font-bold text-slate-400">BPM:</span>
-                        <input id="bpm-input" type="number" min="40" max="240" value="95" oninput="calculateBPM()"
-                               class="w-20 bg-transparent text-lg font-mono font-extrabold text-fl-orange focus:outline-none text-center">
+                        <input id="idx-bpm-input" type="number" min="40" max="240" value="95" oninput="calculateIndexBPM()"
+                               class="w-20 bg-transparent text-lg font-mono font-extrabold text-fl-orange text-center">
                     </div>
                 </div>
-
-                <div class="flex flex-wrap gap-2 mb-6">
-                    <button type="button" onclick="setBPM(90)" class="px-3 py-1.5 rounded-lg bg-fl-card hover:border-fl-orange border border-fl-border text-xs font-mono text-slate-300 transition">Reggaeton (90)</button>
-                    <button type="button" onclick="setBPM(100)" class="px-3 py-1.5 rounded-lg bg-fl-card hover:border-fl-orange border border-fl-border text-xs font-mono text-slate-300 transition">Afro (100)</button>
-                    <button type="button" onclick="setBPM(118)" class="px-3 py-1.5 rounded-lg bg-fl-card hover:border-fl-orange border border-fl-border text-xs font-mono text-slate-300 transition">Dembow (118)</button>
-                    <button type="button" onclick="setBPM(130)" class="px-3 py-1.5 rounded-lg bg-fl-card hover:border-fl-orange border border-fl-border text-xs font-mono text-slate-300 transition">Rap RD (130)</button>
-                    <button type="button" onclick="setBPM(140)" class="px-3 py-1.5 rounded-lg bg-fl-card hover:border-fl-orange border border-fl-border text-xs font-mono text-slate-300 transition">Trap / Drill (140)</button>
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div class="bg-fl-card border border-fl-border rounded-2xl p-4">
-                        <h3 class="text-xs font-mono font-bold uppercase text-fl-orange mb-3">Reverb (Pre-delay y Decay)</h3>
-                        <div id="bpm-reverb" class="space-y-2"></div>
-                    </div>
-                    <div class="bg-fl-card border border-fl-border rounded-2xl p-4">
-                        <h3 class="text-xs font-mono font-bold uppercase text-fl-cyan mb-3">Delay y Release del Compresor</h3>
-                        <div id="bpm-delay" class="space-y-2"></div>
-                    </div>
-                </div>
+                <div id="idx-bpm-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs font-mono"></div>
             </div>
         </div>
 
-        <!-- ========================================== -->
-        <!-- VISTA 4: CHECKLIST RÁPIDO INFALIBLE        -->
-        <!-- ========================================== -->
-        <div id="view-checklist" class="hidden max-w-4xl mx-auto space-y-5">
-            <div class="bg-fl-panel border border-fl-border rounded-2xl p-6">
-                <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-                    <div>
-                        <h2 class="text-xl font-extrabold text-white">Flujo de Mezcla Rápido <span class="text-fl-orange">(Cero Fallos)</span></h2>
-                        <p class="text-sm text-slate-400 mt-1">Sigue este orden lógico para no atrasarte ni dar vueltas en círculos. Tu progreso se guarda solo.</p>
-                    </div>
-                    <button type="button" onclick="resetChecklist()" class="px-3 py-1.5 rounded-lg bg-fl-card border border-fl-border hover:border-fl-red text-xs font-mono text-slate-300 hover:text-fl-red transition">
-                        Reiniciar Pista
-                    </button>
-                </div>
-
-                <div class="mb-5">
-                    <div class="flex items-center justify-between text-xs font-mono mb-1.5">
-                        <span class="text-slate-400">Progreso de tu mezcla</span>
-                        <span id="checklist-progress-text" class="text-fl-green font-bold">0% completado</span>
-                    </div>
-                    <div class="w-full h-2.5 bg-fl-bg rounded-full overflow-hidden border border-fl-border">
-                        <div id="checklist-progress-bar" class="h-full bg-gradient-to-r from-fl-orange to-fl-green transition-all duration-300" style="width: 0%"></div>
-                    </div>
-                </div>
-
-                <div id="checklist-container" class="space-y-2.5"></div>
-            </div>
-        </div>
-
-        <!-- ========================================== -->
-        <!-- VISTA 5: NIVELES, HEADROOM Y FASE          -->
-        <!-- ========================================== -->
-        <div id="view-levels" class="hidden max-w-5xl mx-auto space-y-5">
-            <div class="bg-fl-panel border border-fl-border rounded-2xl p-6">
-                <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-                    <div>
-                        <h2 class="text-xl font-extrabold text-white">Niveles de Volumen <span class="text-fl-orange">(Gain Staging & Headroom)</span></h2>
-                        <p class="text-sm text-slate-400 mt-1">
-                            La lógica para masterizar a <strong class="text-white">volumen alto sin saturar</strong> es que el pico del Master llegue a <span class="text-fl-green font-mono font-bold">-6 dB</span> antes de poner el limitador.
-                        </p>
-                    </div>
-                    <div class="flex flex-wrap gap-1.5">
-                        <button type="button" onclick="renderLevels('trap')" id="lvl-btn-trap" class="px-3 py-1.5 rounded-lg text-xs font-mono font-bold bg-fl-orange text-black transition">Trap / Drill</button>
-                        <button type="button" onclick="renderLevels('reggaeton')" id="lvl-btn-reggaeton" class="px-3 py-1.5 rounded-lg text-xs font-mono font-bold bg-fl-card border border-fl-border text-slate-300 hover:text-white transition">Reggaeton / Afro</button>
-                        <button type="button" onclick="renderLevels('dembow')" id="lvl-btn-dembow" class="px-3 py-1.5 rounded-lg text-xs font-mono font-bold bg-fl-card border border-fl-border text-slate-300 hover:text-white transition">Dembow / Rap RD</button>
-                    </div>
-                </div>
-
-                <div id="levels-list" class="space-y-2.5"></div>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div class="bg-fl-panel border border-fl-green/40 rounded-2xl p-5">
-                    <h3 class="text-sm font-bold text-white mb-2 flex items-center gap-2">
-                        <span class="w-2.5 h-2.5 rounded-full bg-fl-green"></span>
-                        Cómo llegar a Volumen Alto sin Saturar
-                    </h3>
-                    <div class="space-y-2 text-xs text-slate-300 leading-relaxed">
-                        <p>• <b class="text-white">Paso 1 (Balance):</b> Con los niveles de arriba, tu Master debe picar entre <span class="text-fl-green font-mono">-6 dB y -3 dB</span>.</p>
-                        <p>• <b class="text-white">Paso 2 (Soft Clipper):</b> En el Master pon <span class="text-fl-orange font-mono">Fruity Soft Clipper</span> para redondear picos del Kick y Snare.</p>
-                        <p>• <b class="text-white">Paso 3 (Fruity Limiter):</b> Sube <span class="text-fl-cyan font-mono">Gain</span> hasta ganar +3 a +6 dB con <span class="text-fl-cyan font-mono">Ceiling en -0.3 dB</span>.</p>
-                        <p>• <b class="text-white">Regla de oro:</b> Si suena aplastado, baja el Kick o el 808 en la mezcla antes de forzar el Master.</p>
-                    </div>
-                </div>
-
-                <div class="bg-fl-panel border border-fl-cyan/40 rounded-2xl p-5">
-                    <h3 class="text-sm font-bold text-white mb-2 flex items-center gap-2">
-                        <span class="w-2.5 h-2.5 rounded-full bg-fl-cyan"></span>
-                        Cero Desfase (Regla de Mono y Fase)
-                    </h3>
-                    <div class="space-y-2 text-xs text-slate-300 leading-relaxed">
-                        <p>• <b class="text-white">100% Mono abajo de 120 Hz:</b> Kick, 808 y Bajo siempre al centro.</p>
-                        <p>• <b class="text-white">Cuidado con Stereo Enhancer:</b> Evita Phase Offset extremo en la voz principal.</p>
-                        <p>• <b class="text-white">Kick vs 808 en fase:</b> Prueba <span class="text-fl-orange font-mono">Reverse Polarity</span> si pierden pegada al sumar.</p>
-                        <p>• <b class="text-white">Prueba final:</b> Pon el Master en 100% Mono 3 segundos para confirmar que nada desaparece.</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- ========================================== -->
-        <!-- VISTA 6: ANALIZADOR DE VOZ + 2 VOCES COLAB -->
-        <!-- ========================================== -->
-        <div id="view-vocal" class="hidden max-w-5xl mx-auto space-y-5">
-            <div class="bg-fl-panel border border-fl-border rounded-2xl p-6">
-                <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-                    <div>
-                        <h2 class="text-xl font-extrabold text-white">Analizador de Voz Exportada <span class="text-fl-orange">(WAV / MP3 / OGG)</span></h2>
-                        <p class="text-sm text-slate-400 mt-1">
-                            Sube tu toma de voz (100% local en tu navegador). Incluye diagnóstico espectral, simulador A/B y lógica de colaboración de 2 voces.
-                        </p>
-                    </div>
-                    <label class="px-4 py-2.5 rounded-xl bg-fl-orange text-black font-bold text-xs cursor-pointer hover:brightness-110 transition">
-                        Subir Audio de Voz
-                        <input id="vocal-file-input" type="file" accept="audio/*" onchange="runVocalDiagnosis(event)" class="hidden">
-                    </label>
-                </div>
-
-                <div id="vocal-status" class="text-xs font-mono text-slate-400 bg-fl-bg border border-fl-border rounded-xl px-4 py-3">
-                    Esperando archivo... Tip: exporta tu voz seca (sin reverb ni delay) para una lectura más limpia.
-                </div>
-
-                <!-- Reproductor -->
-                <div id="vocal-player-wrap" class="hidden mt-3 bg-fl-bg border border-fl-border rounded-xl p-3 flex flex-wrap items-center justify-between gap-3">
-                    <div class="text-xs font-mono text-slate-300">
-                        <span class="text-fl-cyan font-bold">Escuchar voz:</span>
-                        <span id="vocal-player-name" class="text-white">--</span>
-                    </div>
-                    <audio id="vocal-tab-player" controls preload="metadata" class="w-full sm:w-96 h-9"></audio>
-                </div>
-
-                <!-- Simulador A/B -->
-                <div id="vocal-ab-box" class="hidden mt-3 bg-fl-card border border-fl-cyan/40 rounded-xl p-3 flex flex-wrap items-center justify-between gap-3">
-                    <div class="text-xs font-mono text-slate-300">
-                        <span class="text-fl-cyan font-bold">Simulador A/B:</span>
-                        <span id="vocal-ab-status" class="text-white">Procesado (EQ + Saturación + Compresión + Limitación)</span>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <button type="button" onclick="toggleTabABPlay()" id="vocal-tab-play-btn"
-                                class="px-3 py-1.5 rounded-lg bg-fl-green text-black font-bold text-xs">▶ Escuchar</button>
-                        <button type="button" onclick="toggleTabABMode()" id="vocal-tab-mode-btn"
-                                class="px-3 py-1.5 rounded-lg bg-fl-orange text-black font-bold text-xs">Ver: B (Procesado)</button>
-                    </div>
-                </div>
-
-                <!-- Espectro -->
-                <div id="vocal-spectrum-box" class="hidden mt-4">
-                    <div class="flex items-center justify-between text-[11px] font-mono text-slate-400 mb-1.5">
-                        <span>Espectro Promedio de tu Toma (20 Hz – 16 kHz)</span>
-                        <span id="vocal-meta" class="text-fl-cyan"></span>
-                    </div>
-                    <canvas id="vocal-spectrum-canvas" class="w-full h-40 bg-[#0d0f12] rounded-xl border border-fl-border block"></canvas>
-                </div>
-            </div>
-
-            <!-- Tarjetas de diagnóstico -->
-            <div id="vocal-results" class="hidden grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div class="bg-fl-card border border-fl-border rounded-xl p-4">
-                    <div class="text-[10px] font-mono uppercase text-slate-400">Nivel RMS / Pico</div>
-                    <div id="vocal-level-val" class="text-lg font-extrabold font-mono text-white mt-1">--</div>
-                    <p id="vocal-level-tip" class="text-xs text-slate-300 mt-1.5 leading-relaxed"></p>
-                </div>
-                <div class="bg-fl-card border border-fl-border rounded-xl p-4">
-                    <div class="text-[10px] font-mono uppercase text-fl-red">Corte HPF Sugerido</div>
-                    <div id="vocal-hpf-val" class="text-lg font-extrabold font-mono text-fl-red mt-1">--</div>
-                    <p id="vocal-hpf-tip" class="text-xs text-slate-300 mt-1.5 leading-relaxed"></p>
-                </div>
-                <div class="bg-fl-card border border-fl-border rounded-xl p-4">
-                    <div class="text-[10px] font-mono uppercase text-fl-amber">Zona de Caja / Pico</div>
-                    <div id="vocal-mud-val" class="text-lg font-extrabold font-mono text-fl-amber mt-1">--</div>
-                    <p id="vocal-mud-tip" class="text-xs text-slate-300 mt-1.5 leading-relaxed"></p>
-                </div>
-                <div class="bg-fl-card border border-fl-border rounded-xl p-4">
-                    <div class="text-[10px] font-mono uppercase text-fl-green">Brillo / Sibilancia</div>
-                    <div id="vocal-air-val" class="text-lg font-extrabold font-mono text-fl-green mt-1">--</div>
-                    <p id="vocal-air-tip" class="text-xs text-slate-300 mt-1.5 leading-relaxed"></p>
-                </div>
-            </div>
-
-            <!-- Receta final -->
-            <div id="vocal-recipe-box" class="hidden bg-fl-panel border border-fl-orange/40 rounded-2xl p-5">
-                <h3 class="text-xs font-mono font-bold uppercase text-fl-orange mb-2">Guía Rápida para tu Mixer en FL Studio</h3>
-                <div id="vocal-recipe-list" class="space-y-1.5 text-xs text-slate-200 leading-relaxed"></div>
-            </div>
-
-            <!-- Guía Conectada de Colaboración (guia_mezcla_2_voces.md) -->
-            <div id="collab-guide-box" class="bg-fl-panel border border-fl-cyan/40 rounded-2xl p-5"></div>
-
-            <!-- Modo Colaboración: 1 Voz vs 2 Voces (FL Studio Nativos) -->
+        <!-- SECCIÓN 4: ASISTENTE IA -->
+        <div id="section-ai" class="hidden max-w-4xl mx-auto space-y-5">
             <div class="bg-fl-panel border border-fl-cyan/40 rounded-2xl p-6 space-y-4">
-                <div class="flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                        <h3 class="text-base font-extrabold text-white flex items-center gap-2">
-                            <span class="w-2.5 h-2.5 rounded-full bg-fl-cyan"></span>
-                            Modo Colaboración (2 Voces en FL Studio)
-                        </h3>
-                        <p class="text-xs text-slate-400 mt-1">
-                            Mezcla primero la <strong class="text-white">Voz 1 (referencia)</strong>. Mantén fijos los procesos dinámicos y empareja solo el balance tonal de la <strong class="text-fl-orange">Voz 2</strong>.
-                        </p>
-                    </div>
-                    <div class="flex items-center gap-1.5 bg-fl-bg p-1 rounded-xl border border-fl-border">
-                        <button id="logic-mode-solo" type="button" onclick="setVocalMode('solo')"
-                                class="px-3 py-1.5 rounded-lg text-xs font-mono font-bold bg-fl-orange text-black transition">
-                            1 Voz (Sola)
-                        </button>
-                        <button id="logic-mode-duo" type="button" onclick="setVocalMode('duo')"
-                                class="px-3 py-1.5 rounded-lg text-xs font-mono font-bold text-slate-300 hover:text-white transition">
-                            2 Voces (Colab)
-                        </button>
-                    </div>
+                <div>
+                    <h2 class="text-xl font-extrabold text-white">Asistente IA de Mezcla (FL Studio)</h2>
+                    <p class="text-sm text-slate-400 mt-1">
+                        Pregunta por emparejamiento de 2 voces, gain staging, EQ o resolución de choques con la lógica cargada.
+                    </p>
                 </div>
-
-                <div id="logic-duo-panel" class="hidden space-y-4">
-                    <div class="bg-fl-bg border border-fl-orange/40 rounded-xl p-3 text-xs text-slate-200 leading-relaxed">
-                        <span class="text-fl-orange font-mono font-bold uppercase">Nota de rendimiento (4GB RAM):</span>
-                        Consolida o exporta en WAV la Voz 1 una vez definida su referencia antes de cargar cadenas pesadas en la Voz 2.
-                    </div>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div class="bg-fl-card border border-fl-green/30 rounded-xl p-4 space-y-2">
-                            <h4 class="text-xs font-mono font-bold uppercase text-fl-green">Fijos (Mismo preset en ambas)</h4>
-                            <div id="logic-fixed-list" class="space-y-2 text-xs text-slate-200"></div>
-                        </div>
-                        <div class="bg-fl-card border border-fl-orange/30 rounded-xl p-4 space-y-2">
-                            <h4 class="text-xs font-mono font-bold uppercase text-fl-orange">A Emparejar (Según toma/micrófono)</h4>
-                            <div id="logic-match-list" class="space-y-2 text-xs text-slate-200"></div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- ========================================== -->
-        <!-- VISTA 7: ASISTENTE INTELIGENTE (GEMINI)    -->
-        <!-- ========================================== -->
-        <div id="view-ai" class="hidden max-w-4xl mx-auto space-y-5">
-            <div class="bg-fl-panel border border-fl-border rounded-2xl p-6 glow-cyan">
-                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-                    <div class="flex items-center gap-3">
-                        <span class="w-3 h-3 rounded-full bg-fl-cyan animate-pulse"></span>
-                        <h2 class="text-xl font-extrabold text-white">Consultar Lógica Específica (IA)</h2>
-                    </div>
-                    <span id="ai-setup-indicator" class="text-[11px] font-mono bg-fl-green/15 text-fl-green border border-fl-green/30 px-2.5 py-1 rounded-full">
-                        Setup conectado
-                    </span>
-                </div>
-                <p class="text-sm text-slate-400">
-                    Describe tu problema exacto. La IA leerá automáticamente tu <span class="text-fl-green font-semibold">Mi Setup & Acústica</span> y responderá con valores en <span class="font-mono text-white">Hz, dB y ms</span> usando <span class="text-fl-orange font-semibold">exclusivamente plugins nativos de FL Studio</span>.
-                </p>
-
-                <div class="mt-4 flex flex-wrap gap-2">
-                    <button type="button" onclick="fillPrompt('Tengo un piano principal en Re menor que está chocando con mi voz en un trap, ¿qué hago exactamente en FL Studio?')"
-                            class="text-left text-xs bg-fl-card hover:border-fl-cyan border border-fl-border rounded-lg px-3 py-1.5 text-slate-300 transition">
-                        "Piano chocando con voz en trap..."
-                    </button>
-                    <button type="button" onclick="fillPrompt('¿Cómo hago que el 808 no tape el kick en un beat de dembow usando solo plugins nativos de FL Studio?')"
-                            class="text-left text-xs bg-fl-card hover:border-fl-cyan border border-fl-border rounded-lg px-3 py-1.5 text-slate-300 transition">
-                        "808 tapando el kick en dembow..."
-                    </button>
-                    <button type="button" onclick="fillPrompt('Mi voz principal suena encajonada y sin brillo grabada con un micrófono económico, dame la cadena exacta en FL Studio.')"
-                            class="text-left text-xs bg-fl-card hover:border-fl-cyan border border-fl-border rounded-lg px-3 py-1.5 text-slate-300 transition">
-                        "Voz encajonada y sin brillo..."
+                <textarea id="idx-ai-prompt" rows="3" placeholder="Ej: ¿Cómo emparejo Voz 2 si suena más delgada que Voz 1 en 4GB RAM?"
+                          class="w-full bg-fl-bg border border-fl-border rounded-xl p-3 text-sm text-white"></textarea>
+                <div class="flex justify-end">
+                    <button type="button" onclick="runIndexAIAssistant()"
+                            class="px-5 py-2.5 rounded-xl bg-fl-cyan text-black font-bold text-sm hover:brightness-110 transition">
+                        Consultar Asistente IA
                     </button>
                 </div>
-
-                <textarea id="ai-prompt" rows="3"
-                          placeholder="Ej: Tengo un snare muy flaco en un reggaeton a 90 BPM y quiero que pegue más sin saturar el master..."
-                          class="mt-4 w-full bg-fl-bg border border-fl-border focus:border-fl-cyan rounded-xl p-3 text-sm text-white placeholder-slate-500 focus:outline-none"></textarea>
-
-                <div class="mt-3 flex justify-end">
-                    <button id="ai-submit-btn" type="button" onclick="askGemini()"
-                            class="px-5 py-2.5 rounded-xl bg-fl-cyan text-black font-bold text-sm hover:brightness-110 transition flex items-center gap-2">
-                        Analizar con Lógica FL
-                    </button>
-                </div>
-            </div>
-
-            <div id="ai-response-box" class="hidden bg-fl-panel border border-fl-border rounded-2xl p-6">
-                <div class="flex items-center justify-between mb-3">
-                    <h3 class="text-xs font-mono font-bold uppercase text-fl-cyan">Diagnóstico Técnico (FL Studio Nativo)</h3>
-                </div>
-                <div id="ai-response-content" class="text-sm text-slate-200 leading-relaxed whitespace-pre-wrap"></div>
+                <div id="idx-ai-output" class="hidden bg-fl-bg border border-fl-border rounded-xl p-4 text-sm text-slate-200 whitespace-pre-wrap leading-relaxed"></div>
             </div>
         </div>
     </main>
 
-    <footer class="text-center py-4 text-[11px] font-mono text-slate-500 border-t border-fl-border mt-8">
-        FL Mixing Logic — Jaddy INC • Optimizado para plugins nativos de FL Studio
-    </footer>
-
     <script>
-        // ============================================================
-        // BASE DE DATOS DEL MOTOR DE LÓGICA DE MEZCLA (100% LOCAL)
-        // ============================================================
-        const mixingData = [
+        // Storage keys for setup integration and collaboration checklist persistence
+        const SETUP_STORAGE_KEY = 'fl_mixing_logic_setup_v1';
+        const VA_COLLAB_KEY = 'fl_vocal_analyzer_collab_v1';
+        const VA_MODE_KEY = 'fl_vocal_analyzer_mode_v1';
+        const IDX_GUIDE_CACHE_KEY = 'fl_vocal_analyzer_guide_cache_v1';
+        let activeObjectUrl = null;
+        let selectedSoundId = 'voz_2voces';
+        let abState = {
+            ctx: null,
+            source: null,
+            dryGain: null,
+            wetGain: null,
+            hpf: null,
+            boxDip: null,
+            sibDip: null,
+            airShelf: null,
+            saturator: null,
+            compressor: null,
+            limiter: null,
+            isProcessed: true,
+            recipe: { hpfHz: 105, boxHz: 320, boxCut: -2.5, sibCut: -2.0, airBoostDb: 1.5 }
+        };
+
+        // Reglas de colaboración para 2 voces en FL Studio (fijos vs. emparejar)
+        const VA_COLLAB_RULES = [
             {
-                id: 'kick', category: 'Batería', name: 'Kick (Bombo)',
-                desc: 'El motor rítmico y el golpe físico del beat.', pan: 'Centro (Mono 100%)',
-                eqCut: 'HPF suave en 25–30 Hz (12 dB/oct).',
-                eqSub: 'Atenúa -2 a -4 dB en 250–400 Hz para quitar caja.',
-                eqAdd: 'Realce +2 dB en 55–80 Hz y +2 dB en 3–5 kHz.',
-                eqPoints: [
-                    { freq: 28, db: -6, type: 'cut', label: 'HPF 28Hz' },
-                    { freq: 65, db: 2.5, type: 'add', label: '65Hz +2dB' },
-                    { freq: 320, db: -3, type: 'sub', label: '320Hz -3dB' },
-                    { freq: 4000, db: 2, type: 'add', label: '4kHz +2dB' }
-                ],
-                compPlugin: 'Fruity Soft Clipper / Fruity Limiter',
-                compParams: [
-                    { k: 'Threshold', v: '-10 a -6 dB' }, { k: 'Ratio', v: '4:1' },
-                    { k: 'Attack', v: '15–30 ms' }, { k: 'Release', v: '50–100 ms' }, { k: 'Knee', v: 'Media' }
-                ],
-                compNote: 'Deja pasar el transiente inicial antes de comprimir.',
-                space: ['Reverb: 0%.', 'Delay: Ninguno.', 'Estéreo: 100% Mono.'],
-                clashTitle: 'Kick vs 808 / Bajo',
-                clashSolution: 'Sidechain desde Kick al 808 en Fruity Limiter (Attack 0.5 ms, Release 60–120 ms).'
+                step: 1,
+                name: 'Balance tonal inicial',
+                plugin: 'Fruity Parametric EQ 2 + Waveshaper / Blood Overdrive',
+                fixed: false,
+                tip: 'Compara cuerpo y brillo entre Voz 1 y Voz 2; ajusta solo la diferencia de base.'
             },
             {
-                id: 'snare', category: 'Batería', name: 'Snare / Caja',
-                desc: 'Marca el contratiempo y da cuerpo en medios-bajos.', pan: 'Centro (Mono)',
-                eqCut: 'HPF en 100–130 Hz.',
-                eqSub: 'Atenúa -2 a -3 dB en 400–600 Hz.',
-                eqAdd: 'Realce +2 dB en 200 Hz y +2.5 dB en 4–8 kHz.',
-                eqPoints: [
-                    { freq: 115, db: -6, type: 'cut', label: 'HPF 115Hz' },
-                    { freq: 200, db: 2.5, type: 'add', label: '200Hz +2dB' },
-                    { freq: 500, db: -2.5, type: 'sub', label: '500Hz -2.5dB' },
-                    { freq: 6000, db: 2.5, type: 'add', label: '6kHz +2.5dB' }
-                ],
-                compPlugin: 'Fruity Compressor / Fruity Soft Clipper',
-                compParams: [
-                    { k: 'Threshold', v: '-12 dB' }, { k: 'Ratio', v: '3:1 a 4:1' },
-                    { k: 'Attack', v: '10–20 ms' }, { k: 'Release', v: '60–120 ms' }, { k: 'Gain', v: '+2 dB' }
-                ],
-                compNote: 'Controla picos sin apagar el golpe.',
-                space: ['Reverb (Fruity Reeverb 2): Decay 0.8–1.4 s, Low Cut 300 Hz.', 'Delay: Opcional 1/8 bajo.'],
-                clashTitle: 'Snare vs Voz Principal',
-                clashSolution: 'Atenúa -1.5 dB en 2.5 kHz del Snare si compite con la voz.'
+                step: 2,
+                name: 'Compresión principal',
+                plugin: 'Fruity Compressor / Fruity Limiter (modo Comp)',
+                fixed: true,
+                tip: 'Usa el mismo preset en ambas voces y nivela solo la ganancia previa.'
             },
             {
-                id: 'hihat', category: 'Batería', name: 'Hi-Hats Cerrados',
-                desc: 'Groove y energía de agudos.', pan: '10–25% L o R',
-                eqCut: 'HPF en 300–500 Hz.',
-                eqSub: 'Baja -3 a -5 dB en 6–9 kHz si hay resonancia metálica.',
-                eqAdd: 'High Shelf +1.5 dB en 12–14 kHz.',
-                eqPoints: [
-                    { freq: 450, db: -6, type: 'cut', label: 'HPF 450Hz' },
-                    { freq: 7500, db: -3.5, type: 'sub', label: '7.5kHz -3.5dB' },
-                    { freq: 13000, db: 1.5, type: 'add', label: '13kHz +1.5dB' }
-                ],
-                compPlugin: 'Fruity Limiter (opcional)',
-                compParams: [
-                    { k: 'Threshold', v: '-14 dB' }, { k: 'Ratio', v: '2:1' },
-                    { k: 'Attack', v: '5 ms' }, { k: 'Release', v: '40 ms' }, { k: 'Knee', v: 'Media' }
-                ],
-                compNote: 'Ajusta el groove principalmente con velocity.',
-                space: ['Reverb: Muy corta (0.3–0.6 s).', 'Paneo: Ligero L/R.'],
-                clashTitle: 'Hi-Hats vs Sibilancia',
-                clashSolution: 'Evita exceso en 6–8 kHz para no chocar con las "S" de la voz.'
+                step: 3,
+                name: 'EQ correctivo / quirúrgico',
+                plugin: 'Fruity Parametric EQ 2 (bandas con Q estrecha)',
+                fixed: false,
+                tip: 'Limpia resonancias nasales o de caja solo en la toma que lo necesite.'
             },
             {
-                id: '808', category: 'Bajos', name: '808',
-                desc: 'Peso sub-grave del Trap, Drill y Reggaeton.', pan: 'Centro (Mono 100%)',
-                eqCut: 'HPF en 25–30 Hz; LPF suave si hay ruido alto.',
-                eqSub: 'Atenúa -2 a -4 dB en la fundamental del Kick.',
-                eqAdd: 'Armónicos en 150–400 Hz con Fruity WaveShaper.',
-                eqPoints: [
-                    { freq: 28, db: -6, type: 'cut', label: 'HPF 28Hz' },
-                    { freq: 60, db: -2.5, type: 'sub', label: '60Hz -2.5dB' },
-                    { freq: 250, db: 2, type: 'add', label: '250Hz +2dB' },
-                    { freq: 3500, db: -5, type: 'cut', label: 'LPF 3.5kHz' }
-                ],
-                compPlugin: 'Fruity Limiter (Sidechain) + WaveShaper',
-                compParams: [
-                    { k: 'Threshold', v: '-18 dB (SC)' }, { k: 'Ratio', v: '4:1' },
-                    { k: 'Attack', v: '0.5 ms' }, { k: 'Release', v: '80–130 ms' }, { k: 'Knee', v: 'Media' }
-                ],
-                compNote: 'Saturación sutil para que se escuche en móviles.',
-                space: ['Reverb: 0% en sub-graves.', 'Estéreo: 100% Mono < 120 Hz.'],
-                clashTitle: '808 vs Kick',
-                clashSolution: 'Aplica Sidechain en Fruity Limiter para abrir paso al Kick.'
+                step: 4,
+                name: 'Autonivelación multibanda',
+                plugin: 'Maximus',
+                fixed: true,
+                tip: 'Mantén la misma calibración multibanda de Voz 1 para estabilizar picos.'
             },
             {
-                id: 'bass', category: 'Bajos', name: 'Bajo (Sub / Synth)',
-                desc: 'Base armónica continua.', pan: 'Centro (Mono < 150 Hz)',
-                eqCut: 'HPF en 30 Hz.',
-                eqSub: 'Atenúa -2 a -3 dB en 200–350 Hz.',
-                eqAdd: 'Realce +2 dB en 100 Hz y +1.5 dB en 900 Hz.',
-                eqPoints: [
-                    { freq: 30, db: -6, type: 'cut', label: 'HPF 30Hz' },
-                    { freq: 100, db: 2, type: 'add', label: '100Hz +2dB' },
-                    { freq: 280, db: -2.5, type: 'sub', label: '280Hz -2.5dB' },
-                    { freq: 900, db: 1.5, type: 'add', label: '900Hz +1.5dB' }
-                ],
-                compPlugin: 'Fruity Compressor',
-                compParams: [
-                    { k: 'Threshold', v: '-16 dB' }, { k: 'Ratio', v: '4:1' },
-                    { k: 'Attack', v: '15 ms' }, { k: 'Release', v: '100–160 ms' }, { k: 'Gain', v: '+2 dB' }
-                ],
-                compNote: 'Reducción estable de 3–5 dB.',
-                space: ['Reverb: Ninguna en sub-graves.', 'Estéreo: Mono abajo.'],
-                clashTitle: 'Bajo vs Kick',
-                clashSolution: 'Sidechain suave (-3 dB) disparado por el Kick.'
+                step: 5,
+                name: 'Aire / Brillo armónico',
+                plugin: 'Fruity Parametric EQ 2 (High Shelf 8–10 kHz) / Patcher',
+                fixed: false,
+                tip: 'Realza aire solo en la voz más apagada arriba de 8 kHz.'
             },
             {
-                id: 'piano', category: 'Melodías', name: 'Piano Principal',
-                desc: 'Elemento armónico protagonista.', pan: 'Estéreo (15–25% L/R)',
-                eqCut: 'HPF en 100–150 Hz.',
-                eqSub: 'Atenúa -3 dB en 320 Hz y -2.5 dB en 2.2 kHz (hueco para voz).',
-                eqAdd: 'Realce +1.5 dB en 6.5 kHz.',
-                eqPoints: [
-                    { freq: 130, db: -6, type: 'cut', label: 'HPF 130Hz' },
-                    { freq: 320, db: -3, type: 'sub', label: '320Hz -3dB' },
-                    { freq: 2200, db: -2.5, type: 'sub', label: '2.2kHz -2.5dB' },
-                    { freq: 6500, db: 1.5, type: 'add', label: '6.5kHz +1.5dB' }
-                ],
-                compPlugin: 'Fruity Compressor',
-                compParams: [
-                    { k: 'Threshold', v: '-14 dB' }, { k: 'Ratio', v: '3:1' },
-                    { k: 'Attack', v: '20–30 ms' }, { k: 'Release', v: '120–200 ms' }, { k: 'Knee', v: 'Suave' }
-                ],
-                compNote: 'Compresión suave de 2–3 dB.',
-                space: ['Reverb (Fruity Reeverb 2): Low Cut 300 Hz, Wet 15–25%.', 'Stereo Enhancer sutil.'],
-                clashTitle: 'Piano vs Voz Principal',
-                clashSolution: 'Abre el piano a los lados y atenúa -2.5 dB en 2 kHz.'
+                step: 6,
+                name: 'De-Esser',
+                plugin: 'Maximus (banda aguda)',
+                fixed: true,
+                tip: 'Conserva el mismo control de sibilancias ("S") en ambos artistas.'
             },
             {
-                id: 'pad', category: 'Melodías', name: 'Pads / Atmósferas',
-                desc: 'Fondo armónico sin robar protagonismo.', pan: 'Estéreo ancho',
-                eqCut: 'HPF en 200–350 Hz y LPF en 8–10 kHz.',
-                eqSub: 'Atenúa -3 dB en 500 Hz y -2 dB en 2.2 kHz.',
-                eqAdd: 'Sin realces agresivos.',
-                eqPoints: [
-                    { freq: 280, db: -6, type: 'cut', label: 'HPF 280Hz' },
-                    { freq: 500, db: -3, type: 'sub', label: '500Hz -3dB' },
-                    { freq: 2200, db: -2, type: 'sub', label: '2.2kHz -2dB' },
-                    { freq: 9000, db: -4, type: 'cut', label: 'LPF 9kHz' }
-                ],
-                compPlugin: 'Fruity Compressor',
-                compParams: [
-                    { k: 'Threshold', v: '-16 dB' }, { k: 'Ratio', v: '2.5:1' },
-                    { k: 'Attack', v: '25 ms' }, { k: 'Release', v: '180 ms' }, { k: 'Knee', v: 'Suave' }
-                ],
-                compNote: 'Mantén el colchón estable detrás de la voz.',
-                space: ['Reverb: Decay largo con Low Cut 400 Hz.'],
-                clashTitle: 'Pads vs Voz',
-                clashSolution: 'Aplica Sidechain suave desde la voz para que el colchón baje al cantar.'
-            },
-            {
-                id: 'vocal_lead', category: 'Voces', name: 'Voz Principal (Lead)',
-                desc: 'Centro emocional y narrativo del track.', pan: 'Centro (Mono)',
-                eqCut: 'HPF en 95–120 Hz (18 dB/oct).',
-                eqSub: 'Atenúa -2.5 a -4 dB en 250–400 Hz y controla "S" en 6.5–8 kHz.',
-                eqAdd: 'Realce +1.5 a +2.5 dB en 10–12 kHz (aire).',
-                eqPoints: [
-                    { freq: 105, db: -6, type: 'cut', label: 'HPF 105Hz' },
-                    { freq: 320, db: -3, type: 'sub', label: '320Hz -3dB' },
-                    { freq: 7200, db: -2.5, type: 'sub', label: '7.2kHz -2.5dB' },
-                    { freq: 11000, db: 2, type: 'add', label: '11kHz +2dB' }
-                ],
-                compPlugin: 'Fruity Limiter (Gate) + Fruity Compressor',
-                compParams: [
-                    { k: 'Threshold', v: '-20 dB' }, { k: 'Ratio', v: '3.5:1' },
-                    { k: 'Attack', v: '10 ms' }, { k: 'Release', v: '80 ms' }, { k: 'Gate', v: '-40 dB' }
-                ],
-                compNote: 'Busca 3–4 dB de reducción constante.',
-                space: ['Reverb (Envío): Pre-delay 35 ms, Low Cut 350 Hz.', 'Delay 3: 1/4 o 1/8 ping-pong.'],
-                clashTitle: 'Voz Lead vs Beat',
-                clashSolution: 'Mezcla primero la Voz 1 como referencia antes de emparejar una Voz 2.'
+                step: 7,
+                name: 'Control de resonancias (~8 kHz)',
+                plugin: 'Maximus (ataque y release lentos)',
+                fixed: true,
+                tip: 'Doma picos agresivos cerca de 8 kHz con la misma configuración.'
             }
         ];
 
-        // ============================================================
-        // ESTADO DE SETUP (localStorage)
-        // ============================================================
-        const SETUP_STORAGE_KEY = 'fl_mixing_logic_setup_v1';
-        const CHECKLIST_KEY = 'fl_mixing_logic_checklist_v1';
-        const LOGIC_COLLAB_KEY = 'fl_mixing_logic_collab_v1';
-        const LOGIC_MODE_KEY = 'fl_mixing_logic_mode_v1';
-        const SHARED_COLLAB_CHECKLIST_KEY = 'fl_vocal_analyzer_collab_v1';
-        const SHARED_VOCAL_MODE_KEY = 'fl_vocal_analyzer_mode_v1';
+        // Catálogo completo de sonidos para el Motor de Lógica del índice
+        const SOUND_CATALOG = [
+            {
+                id: 'voz_2voces', category: 'Voces', name: 'Voz (Guía 2 Voces)', isVocalGuide: true,
+                desc: 'Abre la lógica completa de guia_mezcla_2_voces.html: Voz 1 de referencia, dinámicas fijas y pasos 1, 3 y 5 para emparejar.',
+                pan: 'Centro (Mono)', cut: 'HPF 95–120 Hz en EQ 2.', sub: 'EQ correctivo Q estrecha (paso 3) + De-Esser Maximus (paso 6).',
+                add: 'Compresión fija (paso 2) + Maximus multibanda (paso 4) + Aire 8–10 kHz (paso 5).'
+            },
+            {
+                id: 'hihat', category: 'Batería', name: 'Hi-Hat',
+                desc: 'Brillo rítmico y movimiento en agudos.', pan: 'Leve L/R (10–30%)',
+                cut: 'HPF 300–500 Hz.', sub: 'Atenúa picos metálicos en 6–8 kHz.', add: 'Realce sutil en 10–14 kHz; evita saturar el bus vocal.'
+            },
+            {
+                id: 'kick', category: 'Batería', name: 'Kick (Bombo)',
+                desc: 'Golpe principal del beat.', pan: 'Centro (Mono)',
+                cut: 'HPF 25–30 Hz.', sub: 'Limpia 250–400 Hz si hay caja.', add: 'Golpe en 55–80 Hz + Soft Clipper.'
+            },
+            {
+                id: 'snare_clap', category: 'Batería', name: 'Snare / Clap',
+                desc: 'Chasquido y backbeat.', pan: 'Centro / Apertura leve',
+                cut: 'HPF 140–200 Hz.', sub: 'Controla 400–600 Hz.', add: 'Cuerpo en 180–240 Hz y ataque en 2–5 kHz.'
+            },
+            {
+                id: 'sub_808', category: 'Bajos', name: '808 / Sub-Bass',
+                desc: 'Peso grave continuo.', pan: 'Centro (Mono < 120 Hz)',
+                cut: 'HPF 25–30 Hz.', sub: 'Sidechain con el Kick.', add: 'Armónicos suaves en Waveshaper para audífonos pequeños.'
+            },
+            {
+                id: 'melodia_piano', category: 'Melodías', name: 'Melodía / Piano',
+                desc: 'Base armónica de la canción.', pan: 'Estéreo (15–35% L/R)',
+                cut: 'HPF 120–180 Hz.', sub: 'Atenúa -2 a -3 dB en 2–3 kHz para dejar sitio a la voz.', add: 'Reverb con Low Cut en el retorno.'
+            },
+            {
+                id: 'pad_synth', category: 'Melodías', name: 'Synth / Pad / Atmos',
+                desc: 'Colchón ambiental de fondo.', pan: 'Abierto (L/R)',
+                cut: 'HPF 200–350 Hz.', sub: 'Recorta resonancias medias.', add: 'Envío largo con ducking suave.'
+            }
+        ];
 
-        // Estado compartido del setup físico y acústico del usuario
-        let userSetup = {
-            mic: 'bm800',
-            micCustom: '',
-            monitor: 'corn_eb40',
-            monitorCustom: '',
-            interface: 'adapter',
-            room: 'untreated',
-            pc: 'low_4gb',
-            roomScan: null
+        // Lógica de respaldo sincronizada con guia_mezcla_2_voces.html
+        let VOCAL_2VOICES_GUIDE = {
+            id: 'colaboracion_dos_voces',
+            nombre: 'Emparejamiento de 2 voces (FL Studio Nativos)',
+            regla_oro: 'Mezcla primero la voz principal como referencia. Mantén fija la dinámica en ambas y empareja solo el balance tonal (EQ/brillo).',
+            nota_rendimiento: '1) Mezcla Voz 1. 2) Consolidate / Render para liberar CPU. 3) Carga la cadena base en Voz 2 y ajusta solo pasos 1, 3 y 5.',
+            sourceLabel: 'guia_mezcla_2_voces.html (respaldo local)',
+            cadena: [
+                { paso: 1, proceso: 'Balance tonal inicial (cuerpo/brillo)', plugin_fl: 'Fruity Parametric EQ 2 + Waveshaper / Blood Overdrive', fijo: false, regla: 'Compara cuerpo y brillo entre Voz 1 y Voz 2; ajusta solo la diferencia de base.' },
+                { paso: 2, proceso: 'Compresión principal', plugin_fl: 'Fruity Compressor / Fruity Limiter (modo Comp)', fijo: true, regla: 'Usa el mismo preset en ambas voces y nivela solo la ganancia previa.' },
+                { paso: 3, proceso: 'EQ correctivo (nasal / fundamental)', plugin_fl: 'Fruity Parametric EQ 2 (bandas con Q estrecha)', fijo: false, regla: 'Limpia resonancias nasales y refuerza la fundamental solo donde la toma lo pida.' },
+                { paso: 4, proceso: 'Autonivelación multibanda', plugin_fl: 'Maximus', fijo: true, regla: 'Comprime suavemente medias-graves y medias-altas por separado.' },
+                { paso: 5, proceso: 'Aire / Brillo armónico', plugin_fl: 'Fruity Parametric EQ 2 (High Shelf 8–10 kHz) / Patcher', fijo: false, regla: 'Realce de aire solo en la voz más apagada arriba de 8 kHz.' },
+                { paso: 6, proceso: 'De-Esser', plugin_fl: 'Maximus (banda aguda)', fijo: true, regla: 'Mantén el mismo control de sibilancias ("S") en ambos artistas.' },
+                { paso: 7, proceso: 'Control de resonancias (~8 kHz)', plugin_fl: 'Maximus (ataque y release lentos)', fijo: true, regla: 'Doma picos agresivos cerca de 8 kHz con la misma configuración.' }
+            ]
         };
 
-        const SETUP_LABELS = {
-            mic: {
-                bm800: 'BM-800',
-                dynamic: 'Dinámico Básico',
-                phone: 'Teléfono',
-                condenser_pro: 'Condensador Pro',
-                custom: 'Personalizado'
-            },
-            monitor: {
-                corn_eb40: 'Audífonos / CORN EB40',
-                pc_speakers: 'Cornetas PC',
-                studio_monitors: 'Monitores Estudio',
-                headphones_closed: 'Audífonos Cerrados',
-                custom: 'Personalizado'
-            },
-            interface: {
-                adapter: 'Adaptador Directo',
-                usb_basic: 'Interfaz USB Básica',
-                pro_interface: 'Interfaz Pro'
-            },
-            room: {
-                untreated: 'Cuarto sin tratar',
-                soft_room: 'Cuarto con cama/cortinas',
-                corner_bass: 'Esquina con bajos',
-                noisy: 'Ruido constante'
-            },
-            pc: {
-                low_4gb: '4GB RAM',
-                mid: '8–16GB RAM',
-                high: '16GB+ RAM'
-            }
-        };
-
-        function getActiveSetupSummary() {
-            const micName = userSetup.mic === 'custom' && userSetup.micCustom
-                ? userSetup.micCustom
-                : (SETUP_LABELS.mic[userSetup.mic] || userSetup.mic);
-            const monName = userSetup.monitor === 'custom' && userSetup.monitorCustom
-                ? userSetup.monitorCustom
-                : (SETUP_LABELS.monitor[userSetup.monitor] || userSetup.monitor);
-            const intName = SETUP_LABELS.interface[userSetup.interface] || userSetup.interface;
-            const roomName = SETUP_LABELS.room[userSetup.room] || userSetup.room;
-            const pcName = SETUP_LABELS.pc[userSetup.pc] || userSetup.pc;
-            return { micName, monName, intName, roomName, pcName };
-        }
-
-        function updateSetupSmartBanner(inst) {
-            const banner = document.getElementById('setup-banner-text');
-            if (!banner) return;
-            const s = getActiveSetupSummary();
-            const tips = [];
-            if (inst && inst.category === 'Voces') {
-                if (userSetup.mic === 'bm800') tips.push('Con BM-800: atenúa -3 dB en 320 Hz y controla sibilancia en 7.5 kHz.');
-                if (userSetup.interface === 'adapter') tips.push('Adaptador directo: usa Noise Gate en Fruity Limiter (-42 a -35 dB).');
-                if (userSetup.room === 'untreated') tips.push('Cuarto sin tratar: Low Cut en 350–450 Hz en Reverb.');
-            }
-            if (userSetup.pc === 'low_4gb') tips.push('4GB RAM: prioriza plugins nativos y consolida Voz 1.');
-            banner.innerHTML = `<b>[${s.micName} | ${s.monName} | ${s.roomName}]</b> — ` +
-                (tips.length ? tips.join(' ') : 'Aplica la curva base y confirma de oído.');
-        }
-
-        function renderCompensationRoadmap() {
-            const s = getActiveSetupSummary();
-            const defectEl = document.getElementById('comp-defect');
-            const lieEl = document.getElementById('comp-lie');
-            const fixEl = document.getElementById('comp-fl-fix');
-            if (defectEl) defectEl.innerHTML = `<p>Micrófono: <b>${s.micName}</b></p><p>Conexión: <b>${s.intName}</b></p>`;
-            if (lieEl) lieEl.innerHTML = `<p>Cuarto: <b>${s.roomName}</b></p><p>Monitoreo: <b>${s.monName}</b></p>`;
-            if (fixEl) fixEl.innerHTML = `<p>PC: <b>${s.pcName}</b></p><p>Usa EQ 2 + Maximus/Limiter nativos.</p>`;
-        }
-
-        function renderRoomScanResults() {
-            const scan = userSetup.roomScan;
-            const resultsBox = document.getElementById('room-scan-results');
-            const clearBtn = document.getElementById('room-clear-btn');
-            if (!scan || !resultsBox) return;
-            resultsBox.classList.remove('hidden');
-            if (clearBtn) clearBtn.classList.remove('hidden');
-            const noiseEl = document.getElementById('res-noise-db');
-            const reverbEl = document.getElementById('res-reverb-ms');
-            const resEl = document.getElementById('res-res-freq');
-            if (noiseEl) noiseEl.textContent = `${scan.noiseDb} dB`;
-            if (reverbEl) reverbEl.textContent = `${scan.reverbTailMs} ms`;
-            if (resEl) resEl.textContent = `${scan.dominantHz} Hz`;
-        }
-
-        function loadSetup() {
-            try {
-                const raw = localStorage.getItem(SETUP_STORAGE_KEY);
-                if (raw) {
-                    const parsed = JSON.parse(raw);
-                    userSetup = { ...userSetup, ...parsed };
+        /**
+         * Cambia entre las secciones del índice principal.
+         */
+        function switchIndexSection(sectionId) {
+            ['analyzer', 'logic', 'bpm', 'ai'].forEach(id => {
+                document.getElementById(`section-${id}`)?.classList.toggle('hidden', id !== sectionId);
+                const btn = document.getElementById(`idx-btn-${id}`);
+                if (!btn) return;
+                if (id === sectionId) {
+                    btn.className = 'px-3 py-1.5 rounded-lg bg-fl-orange text-black font-bold whitespace-nowrap transition';
+                } else {
+                    btn.className = 'px-3 py-1.5 rounded-lg bg-fl-card border border-fl-border text-slate-200 hover:border-fl-orange whitespace-nowrap transition';
                 }
-            } catch (_) {}
-
-            const setVal = (id, val) => {
-                const el = document.getElementById(id);
-                if (el && val !== undefined && val !== null) el.value = val;
-            };
-            setVal('setup-mic', userSetup.mic);
-            setVal('setup-mic-custom', userSetup.micCustom);
-            setVal('setup-monitor', userSetup.monitor);
-            setVal('setup-monitor-custom', userSetup.monitorCustom);
-            setVal('setup-interface', userSetup.interface);
-            setVal('setup-room', userSetup.room);
-            setVal('setup-pc', userSetup.pc);
-
-            const micCustom = document.getElementById('setup-mic-custom');
-            const monCustom = document.getElementById('setup-monitor-custom');
-            if (micCustom) micCustom.classList.toggle('hidden', userSetup.mic !== 'custom');
-            if (monCustom) monCustom.classList.toggle('hidden', userSetup.monitor !== 'custom');
-
-            renderCompensationRoadmap();
-            renderRoomScanResults();
-            updateSetupSmartBanner(mixingData.find(i => i.id === 'piano') || mixingData[0]);
+            });
+            if (sectionId === 'logic') renderSoundCatalog(selectedSoundId);
+            if (sectionId === 'bpm') calculateIndexBPM();
         }
 
-        function saveAndApplySetup() {
-            userSetup.mic = document.getElementById('setup-mic')?.value || 'bm800';
-            userSetup.micCustom = document.getElementById('setup-mic-custom')?.value || '';
-            userSetup.monitor = document.getElementById('setup-monitor')?.value || 'corn_eb40';
-            userSetup.monitorCustom = document.getElementById('setup-monitor-custom')?.value || '';
-            userSetup.interface = document.getElementById('setup-interface')?.value || 'adapter';
-            userSetup.room = document.getElementById('setup-room')?.value || 'untreated';
-            userSetup.pc = document.getElementById('setup-pc')?.value || 'low_4gb';
-
-            const micCustom = document.getElementById('setup-mic-custom');
-            const monCustom = document.getElementById('setup-monitor-custom');
-            if (micCustom) micCustom.classList.toggle('hidden', userSetup.mic !== 'custom');
-            if (monCustom) monCustom.classList.toggle('hidden', userSetup.monitor !== 'custom');
-
-            try {
-                localStorage.setItem(SETUP_STORAGE_KEY, JSON.stringify(userSetup));
-            } catch (_) {}
-
-            const badge = document.getElementById('setup-saved-badge');
-            if (badge) badge.classList.remove('hidden');
-            renderCompensationRoadmap();
-            updateSetupSmartBanner(mixingData.find(i => i.id === 'piano') || mixingData[0]);
+        /**
+         * Intenta cargar el JSON embebido de guia_mezcla_2_voces.html cuando se sirve por HTTP/HTTPS.
+         */
+        async function loadGuideFromHtmlFile() {
+            if (window.location.protocol !== 'file:') {
+                for (const url of ['./guia_mezcla_2_voces.html', './guia_mezcla_dos_voces.html']) {
+                    try {
+                        const res = await fetch(url, { cache: 'no-store' });
+                        if (!res.ok) continue;
+                        const text = await res.text();
+                        const match = text.match(/```json\s*([\s\S]*?)```/i) || text.match(/(\{[\s\S]*"cadena"\s*:\s*\[[\s\S]*\][\s\S]*\})/);
+                        if (!match || !match[1]) continue;
+                        const parsed = JSON.parse(match[1]);
+                        if (parsed && Array.isArray(parsed.cadena) && parsed.cadena.length) {
+                            VOCAL_2VOICES_GUIDE = {
+                                ...VOCAL_2VOICES_GUIDE,
+                                ...parsed,
+                                sourceLabel: url.replace('./', '')
+                            };
+                            try { localStorage.setItem(IDX_GUIDE_CACHE_KEY, JSON.stringify(VOCAL_2VOICES_GUIDE)); } catch (_) {}
+                            break;
+                        }
+                    } catch (_) {}
+                }
+            }
+            renderVocal2VoicesGuideTable();
         }
 
-        function clearRoomMeasurement() {
-            userSetup.roomScan = null;
-            try { localStorage.setItem(SETUP_STORAGE_KEY, JSON.stringify(userSetup)); } catch (_) {}
-            document.getElementById('room-scan-results')?.classList.add('hidden');
-            document.getElementById('room-clear-btn')?.classList.add('hidden');
+        /**
+         * Renderiza la tabla de 7 pasos de guia_mezcla_2_voces.html dentro del botón Voz.
+         */
+        function renderVocal2VoicesGuideTable() {
+            const nameEl = document.getElementById('idx-guide-name');
+            const ruleEl = document.getElementById('idx-guide-rule');
+            const srcEl = document.getElementById('idx-guide-source');
+            const ramEl = document.getElementById('idx-guide-ram-note');
+            const tbody = document.getElementById('idx-guide-table-body');
+            if (!tbody) return;
+
+            if (nameEl) nameEl.textContent = VOCAL_2VOICES_GUIDE.nombre;
+            if (ruleEl) ruleEl.textContent = VOCAL_2VOICES_GUIDE.regla_oro;
+            if (srcEl) srcEl.textContent = `Fuente: ${VOCAL_2VOICES_GUIDE.sourceLabel}`;
+            if (ramEl) ramEl.textContent = `Optimización 4GB RAM: ${VOCAL_2VOICES_GUIDE.nota_rendimiento}`;
+
+            tbody.innerHTML = (VOCAL_2VOICES_GUIDE.cadena || []).map(row => `
+                <tr class="hover:bg-fl-card/40">
+                    <td class="py-2.5 px-3 font-mono font-bold text-fl-orange">${row.paso}</td>
+                    <td class="py-2.5 px-3 font-semibold text-white">${row.proceso}</td>
+                    <td class="py-2.5 px-3 font-mono text-fl-cyan">${row.plugin_fl}</td>
+                    <td class="py-2.5 px-3">
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-mono ${
+                            row.fijo ? 'bg-fl-green/15 text-fl-green' : 'bg-fl-orange/15 text-fl-orange'
+                        }">
+                            ${row.fijo ? 'No (Fijo)' : 'Sí (Emparejar)'}
+                        </span>
+                    </td>
+                    <td class="py-2.5 px-3 text-slate-300">${row.regla || row.regla_tecnica || ''}</td>
+                </tr>
+            `).join('');
         }
 
-        function renderInstrumentSelector(activeId) {
-            const container = document.getElementById('instrument-selector');
+        /**
+         * Renderiza el selector lateral con todos los sonidos y actualiza la ficha activa.
+         */
+        function renderSoundCatalog(activeId) {
+            selectedSoundId = activeId || 'voz_2voces';
+            const container = document.getElementById('idx-sound-selector');
             if (!container) return;
-            const groups = {};
-            mixingData.forEach(item => {
-                if (!groups[item.category]) groups[item.category] = [];
-                groups[item.category].push(item);
+
+            const grouped = {};
+            SOUND_CATALOG.forEach(item => {
+                if (!grouped[item.category]) grouped[item.category] = [];
+                grouped[item.category].push(item);
             });
 
-            container.innerHTML = Object.entries(groups).map(([cat, items]) => `
+            container.innerHTML = Object.entries(grouped).map(([cat, items]) => `
                 <div class="space-y-1.5">
                     <div class="text-[10px] font-mono font-bold uppercase text-slate-400 px-1">${cat}</div>
                     ${items.map(item => `
-                        <button type="button" onclick="selectInstrument('${item.id}')"
-                            class="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold border transition ${
-                                item.id === activeId
-                                    ? 'bg-fl-orange text-black border-fl-orange'
-                                    : 'bg-fl-card text-slate-200 border-fl-border hover:border-fl-orange'
-                            }">${item.name}</button>
+                        <button type="button" onclick="selectIndexSound('${item.id}')"
+                                class="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold border transition ${
+                                    item.id === selectedSoundId
+                                        ? 'bg-fl-orange text-black border-fl-orange'
+                                        : 'bg-fl-card text-slate-200 border-fl-border hover:border-fl-orange'
+                                }">
+                            ${item.name}
+                        </button>
                     `).join('')}
+                </div>
+            `).join('');
+
+            const activeItem = SOUND_CATALOG.find(item => item.id === selectedSoundId) || SOUND_CATALOG[0];
+            document.getElementById('idx-sound-cat').textContent = activeItem.category;
+            document.getElementById('idx-sound-title').textContent = activeItem.name;
+            document.getElementById('idx-sound-desc').textContent = activeItem.desc;
+            document.getElementById('idx-sound-pan').textContent = activeItem.pan;
+            document.getElementById('idx-sound-cut').textContent = activeItem.cut;
+            document.getElementById('idx-sound-sub').textContent = activeItem.sub;
+            document.getElementById('idx-sound-add').textContent = activeItem.add;
+
+            const guidePanel = document.getElementById('idx-vocal-guide-panel');
+            if (guidePanel) {
+                guidePanel.classList.toggle('hidden', !activeItem.isVocalGuide);
+            }
+            if (activeItem.isVocalGuide) {
+                renderVocal2VoicesGuideTable();
+            }
+        }
+
+        function selectIndexSound(soundId) {
+            renderSoundCatalog(soundId);
+        }
+
+        function calculateIndexBPM() {
+            const input = document.getElementById('idx-bpm-input');
+            const grid = document.getElementById('idx-bpm-grid');
+            if (!input || !grid) return;
+
+            const bpm = Math.max(40, Math.min(240, parseFloat(input.value) || 95));
+            const quarterMs = 60000 / bpm;
+            const divisions = [
+                { label: '1/1 (Compás)', ms: quarterMs * 4 },
+                { label: '1/2 (Blanca)', ms: quarterMs * 2 },
+                { label: '1/4 (Negra)', ms: quarterMs },
+                { label: '1/8 (Corchea)', ms: quarterMs / 2 },
+                { label: '1/16 (Semicorchea)', ms: quarterMs / 4 },
+                { label: 'Delay Dotted 1/8', ms: (quarterMs / 2) * 1.5 }
+            ];
+
+            grid.innerHTML = divisions.map(d => `
+                <div class="bg-fl-bg border border-fl-border rounded-xl p-3 flex items-center justify-between">
+                    <span class="text-slate-300">${d.label}</span>
+                    <span class="font-bold text-fl-cyan">${d.ms.toFixed(1)} ms</span>
                 </div>
             `).join('');
         }
 
-        function renderEQCurve(inst) {
-            const svg = document.getElementById('eq-svg');
-            if (!svg) return;
-            const width = 800, height = 240;
-            const freqToX = (f) => {
-                const minLog = Math.log10(20);
-                const maxLog = Math.log10(20000);
-                return ((Math.log10(Math.max(20, Math.min(20000, f))) - minLog) / (maxLog - minLog)) * width;
-            };
-            const dbToY = (db) => height / 2 - (db / 12) * (height * 0.4);
+        function runIndexAIAssistant() {
+            const promptEl = document.getElementById('idx-ai-prompt');
+            const outputEl = document.getElementById('idx-ai-output');
+            if (!promptEl || !outputEl) return;
 
-            const gridFreqs = [30, 60, 120, 250, 500, 1000, 2000, 5000, 10000, 16000];
-            const gridLines = gridFreqs.map(f => {
-                const x = freqToX(f);
-                return `<line x1="${x}" y1="0" x2="${x}" y2="${height}" class="eq-grid-line" />
-                        <text x="${x + 3}" y="${height - 6}" fill="#64748b" font-size="10" font-family="JetBrains Mono">${f >= 1000 ? (f / 1000) + 'k' : f}</text>`;
-            }).join('');
+            const query = (promptEl.value || '').trim();
+            const fixedSteps = (VOCAL_2VOICES_GUIDE.cadena || []).filter(s => s.fijo).map(s => `${s.paso}. ${s.proceso}`);
+            const matchSteps = (VOCAL_2VOICES_GUIDE.cadena || []).filter(s => !s.fijo).map(s => `${s.paso}. ${s.proceso}`);
 
-            const pts = (inst.eqPoints || []).map(p => {
-                const cx = freqToX(p.freq);
-                const cy = dbToY(p.db);
-                const color = p.type === 'cut' ? '#ff4757' : (p.type === 'sub' ? '#ffb300' : '#00e676');
-                return `<circle cx="${cx}" cy="${cy}" r="6" fill="${color}" stroke="#111214" stroke-width="2" />
-                        <text x="${cx}" y="${Math.max(16, cy - 11)}" text-anchor="middle" fill="${color}" font-size="10" font-family="JetBrains Mono">${p.label}</text>`;
-            }).join('');
-
-            svg.innerHTML = `
-                <line x1="0" y1="${height / 2}" x2="${width}" y2="${height / 2}" stroke="#334155" stroke-width="1.5" />
-                ${gridLines}
-                ${pts}
-            `;
+            outputEl.classList.remove('hidden');
+            outputEl.textContent = [
+                query ? `Consulta: "${query}"` : 'Consulta general sobre 2 voces en FL Studio:',
+                `Regla de oro: ${VOCAL_2VOICES_GUIDE.regla_oro}`,
+                `Pasos FIJOS (misma referencia): ${fixedSteps.join(' | ')}.`,
+                `Pasos a EMPAREJAR en Voz 2: ${matchSteps.join(' | ')}.`,
+                `Rendimiento (4GB RAM): ${VOCAL_2VOICES_GUIDE.nota_rendimiento}`
+            ].join('\n\n');
         }
 
-        function selectInstrument(id) {
-            const inst = mixingData.find(i => i.id === id) || mixingData[0];
-            if (!inst) return;
-            renderInstrumentSelector(inst.id);
-
-            const isVocalLead = inst.id === 'vocal_lead';
-            const guideSteps = Array.isArray(COLLAB_2_VOICES_GUIDE.cadena) ? COLLAB_2_VOICES_GUIDE.cadena : [];
-            const activeDesc = isVocalLead
-                ? `${inst.desc} — Regla de oro: ${COLLAB_2_VOICES_GUIDE.regla_oro}`
-                : inst.desc;
-            const activeClashTitle = isVocalLead
-                ? `Voz Lead vs Beat • ${COLLAB_2_VOICES_GUIDE.nombre}`
-                : (inst.clashTitle || '');
-            const activeClashSol = isVocalLead
-                ? `${COLLAB_2_VOICES_GUIDE.regla_oro} ${COLLAB_2_VOICES_GUIDE.nota_rendimiento}`
-                : (inst.clashSolution || '');
-
-            const badge = document.getElementById('inst-category-badge');
-            const title = document.getElementById('inst-title');
-            const desc = document.getElementById('inst-desc');
-            const pan = document.getElementById('inst-pan');
-            if (badge) badge.textContent = inst.category;
-            if (title) title.textContent = inst.name;
-            if (desc) desc.textContent = activeDesc;
-            if (pan) pan.textContent = inst.pan;
-
-            const eqCut = document.getElementById('eq-cut');
-            const eqSub = document.getElementById('eq-sub');
-            const eqAdd = document.getElementById('eq-add');
-            if (eqCut) eqCut.textContent = inst.eqCut;
-            if (eqSub) eqSub.textContent = inst.eqSub;
-            if (eqAdd) eqAdd.textContent = inst.eqAdd;
-
-            const compPlugin = document.getElementById('comp-plugin');
-            const compGrid = document.getElementById('comp-grid');
-            const compNote = document.getElementById('comp-note');
-            if (compPlugin) {
-                compPlugin.textContent = isVocalLead
-                    ? `${inst.compPlugin} • Cadena Guía (${guideSteps.length} pasos)`
-                    : inst.compPlugin;
+        function makeSaturationCurve(amount = 10) {
+            const k = Math.max(0, amount);
+            const samples = 256;
+            const curve = new Float32Array(samples);
+            for (let i = 0; i < samples; i++) {
+                const x = (i * 2) / samples - 1;
+                curve[i] = k === 0 ? x : ((3 + k) * x * 20 * (Math.PI / 180)) / (Math.PI + k * Math.abs(x));
             }
-            if (compGrid) {
-                compGrid.innerHTML = (inst.compParams || []).map(p => `
-                    <div class="bg-fl-bg border border-fl-border rounded-xl p-2.5">
-                        <div class="text-[10px] font-mono text-slate-400">${p.k}</div>
-                        <div class="text-xs font-mono font-bold text-white mt-0.5">${p.v}</div>
-                    </div>
-                `).join('');
-            }
-            if (compNote) {
-                compNote.textContent = isVocalLead
-                    ? `${inst.compNote || ''} | Fijos: ${guideSteps.filter(s => s.fijo_entre_voces).map(s => s.plugin_fl).join(' • ')}`
-                    : (inst.compNote || '');
-            }
-
-            const spaceEl = document.getElementById('space-details');
-            if (spaceEl) {
-                const spaceList = isVocalLead && guideSteps.length
-                    ? [
-                        ...(inst.space || []),
-                        ...guideSteps.map(s => `Paso ${s.paso} (${s.fijo_entre_voces ? 'Fijo' : 'Emparejar'}): ${s.proceso} → ${s.plugin_fl}`)
-                    ]
-                    : (inst.space || []);
-                spaceEl.innerHTML = spaceList.map(s => `<p class="text-xs text-slate-300">• ${s}</p>`).join('');
-            }
-
-            const clashTitle = document.getElementById('clash-title');
-            const clashSol = document.getElementById('clash-solution');
-            if (clashTitle) clashTitle.textContent = activeClashTitle;
-            if (clashSol) clashSol.textContent = activeClashSol;
-
-            renderEQCurve(inst);
-            updateSetupSmartBanner(inst);
-            updateGuideSourceBadge();
+            return curve;
         }
 
-        const COLLAB_2_VOICES_GUIDE = {
-            id: 'colaboracion_dos_voces',
-            nombre: 'Emparejamiento de 2 voces (FL Studio Nativos)',
-            regla_oro: 'Mezcla primero la voz principal como referencia. Mantén fija la dinámica en ambas y empareja solo el balance tonal.',
-            nota_rendimiento: 'Consolida o exporta en WAV (Bounce/Freeze) la Voz 1 una vez definida su referencia antes de cargar cadenas pesadas en la Voz 2.',
-            sourceLabel: 'Respaldo local',
-            cadena: [
-                { paso: 1, proceso: 'Balance tonal inicial', plugin_fl: 'Fruity Parametric EQ 2 + Waveshaper/Blood Overdrive', fijo_entre_voces: false },
-                { paso: 2, proceso: 'Compresión principal', plugin_fl: 'Fruity Compressor / Fruity Limiter', fijo_entre_voces: true },
-                { paso: 3, proceso: 'EQ correctivo', plugin_fl: 'Fruity Parametric EQ 2', fijo_entre_voces: false },
-                { paso: 4, proceso: 'Autonivelación multibanda', plugin_fl: 'Maximus', fijo_entre_voces: true },
-                { paso: 5, proceso: 'Aire / Brillo armónico', plugin_fl: 'Fruity Parametric EQ 2 (High Shelf 8-10 kHz)', fijo_entre_voces: false },
-                { paso: 6, proceso: 'De-Esser', plugin_fl: 'Maximus (banda aguda)', fijo_entre_voces: true },
-                { paso: 7, proceso: 'Control de resonancias (~8 kHz)', plugin_fl: 'Maximus (ataque/release lento)', fijo_entre_voces: true }
-            ]
-        };
+        function ensureABGraph(audioEl) {
+            if (!audioEl || abState.ctx) return;
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return;
+            const ctx = new AudioCtx();
+            const source = ctx.createMediaElementSource(audioEl);
+            const dryGain = ctx.createGain();
+            const wetGain = ctx.createGain();
+            const hpf = ctx.createBiquadFilter();
+            hpf.type = 'highpass';
+            hpf.frequency.value = abState.recipe.hpfHz;
 
-        const GUIDE_CACHE_KEY = 'fl_mixing_logic_guide_cache_v1';
+            const boxDip = ctx.createBiquadFilter();
+            boxDip.type = 'peaking';
+            boxDip.frequency.value = abState.recipe.boxHz;
+            boxDip.Q.value = 1.8;
+            boxDip.gain.value = abState.recipe.boxCut;
 
-        function updateGuideSourceBadge() {
-            const badge = document.getElementById('guide-source-badge');
-            if (!badge) return;
-            const loadedFromRepo = COLLAB_2_VOICES_GUIDE.sourceLabel !== 'Respaldo local'
-                && COLLAB_2_VOICES_GUIDE.sourceLabel !== 'Respaldo local (file://)';
-            badge.textContent = `Cerebro: ${COLLAB_2_VOICES_GUIDE.sourceLabel}`;
-            badge.className = loadedFromRepo
-                ? 'text-[10px] font-mono px-2 py-0.5 rounded-full bg-fl-green/15 border border-fl-green/40 text-fl-green'
-                : 'text-[10px] font-mono px-2 py-0.5 rounded-full bg-fl-card border border-fl-border text-fl-cyan';
+            const sibDip = ctx.createBiquadFilter();
+            sibDip.type = 'peaking';
+            sibDip.frequency.value = 7200;
+            sibDip.Q.value = 2.5;
+            sibDip.gain.value = abState.recipe.sibCut;
+
+            const airShelf = ctx.createBiquadFilter();
+            airShelf.type = 'highshelf';
+            airShelf.frequency.value = 10000;
+            airShelf.gain.value = abState.recipe.airBoostDb;
+
+            const saturator = ctx.createWaveShaper();
+            saturator.curve = makeSaturationCurve(10);
+
+            const compressor = ctx.createDynamicsCompressor();
+            compressor.ratio.value = 3.5;
+
+            const limiter = ctx.createDynamicsCompressor();
+            limiter.ratio.value = 12;
+
+            source.connect(dryGain);
+            dryGain.connect(ctx.destination);
+
+            source.connect(hpf);
+            hpf.connect(boxDip);
+            boxDip.connect(sibDip);
+            sibDip.connect(airShelf);
+            airShelf.connect(saturator);
+            saturator.connect(compressor);
+            compressor.connect(limiter);
+            limiter.connect(wetGain);
+            wetGain.connect(ctx.destination);
+
+            abState = { ...abState, ctx, source, dryGain, wetGain, hpf, boxDip, sibDip, airShelf, saturator, compressor, limiter };
+            updateFXChainParams();
         }
 
-        function normalizeGuideSteps(cadena) {
-            return cadena.map((item, idx) => ({
-                paso: item.paso ?? (idx + 1),
-                proceso: item.proceso || 'Paso vocal',
-                plugin_fl: item.plugin_fl || 'Fruity Parametric EQ 2',
-                fijo_entre_voces: Boolean(item.fijo_entre_voces ?? item.fijo)
-            }));
+        /**
+         * Updates filter, saturation, dynamics, and dry/wet crossfade parameters.
+         */
+        function updateFXChainParams() {
+            if (!abState.ctx) return;
+            const eqMix = (Number(document.getElementById('fx-eq-mix')?.value ?? 100)) / 100;
+            const satDrive = (Number(document.getElementById('fx-sat-drive')?.value ?? 28)) / 100;
+            const compAmt = (Number(document.getElementById('fx-comp-amt')?.value ?? 65)) / 100;
+            const limAmt = (Number(document.getElementById('fx-lim-amt')?.value ?? 55)) / 100;
+
+            const r = abState.recipe;
+            abState.hpf.frequency.value = Math.max(25, r.hpfHz * eqMix);
+            abState.boxDip.frequency.value = r.boxHz;
+            abState.boxDip.gain.value = r.boxCut * eqMix;
+            abState.sibDip.gain.value = r.sibCut * eqMix;
+            abState.airShelf.gain.value = r.airBoostDb * eqMix;
+
+            abState.saturator.curve = makeSaturationCurve(satDrive * 35);
+            abState.compressor.threshold.value = -10 - compAmt * 24;
+            abState.limiter.threshold.value = -1 - limAmt * 9;
+
+            const dryVal = abState.isProcessed ? 0 : 1;
+            const wetVal = abState.isProcessed ? 1 : 0;
+            abState.dryGain.gain.setTargetAtTime(dryVal, abState.ctx.currentTime, 0.02);
+            abState.wetGain.gain.setTargetAtTime(wetVal, abState.ctx.currentTime, 0.02);
         }
 
-        function parseGuideJsonFromMarkdown(mdText) {
-            const match = mdText.match(/```(?:json)?\s*(\{[\s\S]*?"cadena"\s*:\s*\[[\s\S]*?\]\s*\})\s*```/i)
-                || mdText.match(/(\{[\s\S]*?"cadena"\s*:\s*\[[\s\S]*?\]\s*\})/);
-            if (!match || !match[1]) return null;
-            const parsed = JSON.parse(match[1]);
-            if (!parsed || !Array.isArray(parsed.cadena) || parsed.cadena.length === 0) return null;
-            parsed.cadena = normalizeGuideSteps(parsed.cadena);
-            return parsed;
-        }
-
-        function parseGuideFromHtml(htmlText) {
-            const fromJson = parseGuideJsonFromMarkdown(htmlText);
-            if (fromJson) return fromJson;
-
-            try {
-                const parser = new DOMParser();
-                const doc = parser.parseFromString(htmlText, 'text/html');
-                const jsonScript = doc.querySelector('script[type="application/json"]#guia-mezcla-json, script[data-guide-json]');
-                if (jsonScript && jsonScript.textContent) {
-                    const parsed = JSON.parse(jsonScript.textContent);
-                    if (parsed && Array.isArray(parsed.cadena) && parsed.cadena.length > 0) {
-                        parsed.cadena = normalizeGuideSteps(parsed.cadena);
-                        return parsed;
-                    }
+        /**
+         * Toggles between Original (A) and Processed (B).
+         */
+        function toggleABMode() {
+            abState.isProcessed = !abState.isProcessed;
+            const btn = document.getElementById('ab-mode-btn');
+            if (btn) {
+                if (abState.isProcessed) {
+                    btn.textContent = 'Modo: PROCESADO (B)';
+                    btn.className = 'px-3.5 py-1.5 rounded-lg bg-fl-orange text-black font-bold text-xs hover:brightness-110 transition';
+                } else {
+                    btn.textContent = 'Modo: ORIGINAL (A)';
+                    btn.className = 'px-3.5 py-1.5 rounded-lg bg-slate-600 text-white font-bold text-xs hover:brightness-110 transition';
                 }
-                const heading = doc.querySelector('h1, h2')?.textContent?.trim();
-                const rows = Array.from(doc.querySelectorAll('table tr')).slice(1);
-                if (rows.length >= 3) {
-                    const cadena = rows.map((tr, idx) => {
-                        const cells = Array.from(tr.querySelectorAll('td')).map(td => td.textContent.trim());
-                        const fixedText = (cells[3] || '').toLowerCase();
-                        return {
-                            paso: idx + 1,
-                            proceso: cells[1] || `Paso ${idx + 1}`,
-                            plugin_fl: cells[2] || 'Fruity Parametric EQ 2',
-                            fijo_entre_voces: fixedText.includes('no') || fixedText.includes('fijo')
-                        };
-                    });
-                    return {
-                        id: 'colaboracion_dos_voces',
-                        nombre: heading || COLLAB_2_VOICES_GUIDE.nombre,
-                        regla_oro: COLLAB_2_VOICES_GUIDE.regla_oro,
-                        nota_rendimiento: COLLAB_2_VOICES_GUIDE.nota_rendimiento,
-                        cadena
-                    };
-                }
-            } catch (_) {}
-            return null;
+            }
+            updateFXChainParams();
         }
 
-        function applyLoadedGuide(parsed, sourceLabel) {
-            Object.assign(COLLAB_2_VOICES_GUIDE, parsed, { sourceLabel });
-            try {
-                localStorage.setItem(GUIDE_CACHE_KEY, JSON.stringify(COLLAB_2_VOICES_GUIDE));
-            } catch (_) {}
-            updateGuideSourceBadge();
-            renderVocalGuideBox();
-            renderCollabRules();
-            const activeTitle = document.getElementById('inst-title')?.textContent || '';
-            if (activeTitle.includes('Voz Principal')) {
-                selectInstrument('vocal_lead');
-            }
-        }
+        /**
+         * Plays or pauses the uploaded vocal through the A/B graph.
+         */
+        async function toggleABPlayback() {
+            const audioEl = document.getElementById('vocal-audio-player');
+            const playBtn = document.getElementById('ab-play-btn');
+            if (!audioEl || !audioEl.src) return;
 
-        let activeVocalGuideMode = 'solo';
-
-        async function loadExternalCollabGuide() {
-            // 1. Revisa caché local previa si existe
-            try {
-                const cachedRaw = localStorage.getItem(GUIDE_CACHE_KEY);
-                if (cachedRaw) {
-                    const cached = JSON.parse(cachedRaw);
-                    if (cached && Array.isArray(cached.cadena) && cached.cadena.length > 0) {
-                        Object.assign(COLLAB_2_VOICES_GUIDE, cached, {
-                            sourceLabel: cached.sourceLabel || 'Caché local'
-                        });
-                        updateGuideSourceBadge();
-                    }
-                }
-            } catch (_) {}
-
-            if (window.location.protocol === 'file:') {
-                if (!COLLAB_2_VOICES_GUIDE.sourceLabel || COLLAB_2_VOICES_GUIDE.sourceLabel === 'Respaldo local') {
-                    COLLAB_2_VOICES_GUIDE.sourceLabel = 'Respaldo local (file://)';
-                }
-                updateGuideSourceBadge();
-                return;
+            ensureABGraph(audioEl);
+            if (abState.ctx && abState.ctx.state === 'suspended') {
+                await abState.ctx.resume();
             }
 
-            // 2. Prioriza el archivo HTML solicitado y luego los respaldos MD/JSON
-            const candidates = [
-                './guia_mezcla_dos_voces.html',
-                './guia_mezcla_2_voces.md',
-                './biblia_mezcla_2_voces.md'
-            ];
-
-            for (const path of candidates) {
+            if (audioEl.paused) {
                 try {
-                    const res = await fetch(path, { cache: 'no-store' });
-                    if (!res.ok) continue;
-                    const rawText = await res.text();
-                    const parsed = path.endsWith('.html')
-                        ? parseGuideFromHtml(rawText)
-                        : parseGuideJsonFromMarkdown(rawText);
-                    if (parsed) {
-                        applyLoadedGuide(parsed, path.replace('./', ''));
-                        return;
-                    }
-                } catch (_) {
-                    // Continúa con el siguiente candidato
+                    await audioEl.play();
+                    if (playBtn) playBtn.textContent = '⏸ Pausar';
+                } catch (e) {
+                    console.error('Error al reproducir audio:', e);
                 }
+            } else {
+                audioEl.pause();
+                if (playBtn) playBtn.textContent = '▶ Reproducir';
             }
-
-            if (!COLLAB_2_VOICES_GUIDE.sourceLabel) {
-                COLLAB_2_VOICES_GUIDE.sourceLabel = 'Respaldo local';
-            }
-            updateGuideSourceBadge();
         }
 
-        function getSharedCollabChecks() {
+        /**
+         * Reads shared setup data (including room scan metrics) from localStorage.
+         */
+        function getSetupFromStorage() {
             try {
-                return JSON.parse(localStorage.getItem(SHARED_COLLAB_CHECKLIST_KEY) || '{}');
-            } catch (_) {
-                return {};
+                const raw = localStorage.getItem(SETUP_STORAGE_KEY);
+                return raw ? JSON.parse(raw) : null;
+            } catch (e) {
+                return null;
             }
         }
 
-        function toggleSharedCollabStep(paso, checked) {
-            const checks = getSharedCollabChecks();
-            checks[paso] = Boolean(checked);
+        /**
+         * Switches between single-vocal and dual-vocal collaboration mode.
+         */
+        function setAnalyzerVocalMode(mode) {
+            const btnSolo = document.getElementById('va-mode-solo');
+            const btnDuo = document.getElementById('va-mode-duo');
+            const panel = document.getElementById('va-duo-panel');
+
             try {
-                localStorage.setItem(SHARED_COLLAB_CHECKLIST_KEY, JSON.stringify(checks));
-                localStorage.setItem(LOGIC_COLLAB_KEY, JSON.stringify(checks));
-            } catch (_) {}
-        }
-
-        function setVocalGuideMode(mode) {
-            activeVocalGuideMode = mode === 'duo' ? 'duo' : 'solo';
-            try {
-                localStorage.setItem(SHARED_VOCAL_MODE_KEY, activeVocalGuideMode);
-                localStorage.setItem(LOGIC_MODE_KEY, activeVocalGuideMode);
-            } catch (_) {}
-            renderVocalGuideBox();
-        }
-
-        function renderVocalGuideBox() {
-            const box = document.getElementById('collab-guide-box');
-            if (!box) return;
-            const isDuo = activeVocalGuideMode === 'duo';
-            const cadena = Array.isArray(COLLAB_2_VOICES_GUIDE.cadena) ? COLLAB_2_VOICES_GUIDE.cadena : [];
-            const fixedSteps = cadena.filter(c => c.fijo_entre_voces);
-            const matchSteps = cadena.filter(c => !c.fijo_entre_voces);
-            const checks = getSharedCollabChecks();
-
-            box.innerHTML = `
-                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                    <div>
-                        <h4 class="text-xs font-mono font-bold uppercase text-fl-cyan">Guía Conectada: ${COLLAB_2_VOICES_GUIDE.nombre}</h4>
-                        <p class="text-xs text-slate-300 mt-0.5">${COLLAB_2_VOICES_GUIDE.regla_oro}</p>
-                    </div>
-                    <div class="flex gap-1.5">
-                        <button type="button" onclick="setVocalGuideMode('solo')" class="px-3 py-1 rounded-lg text-xs font-mono font-bold ${!isDuo ? 'bg-fl-orange text-black' : 'bg-fl-bg text-slate-300 border border-fl-border'}">1 Voz</button>
-                        <button type="button" onclick="setVocalGuideMode('duo')" class="px-3 py-1 rounded-lg text-xs font-mono font-bold ${isDuo ? 'bg-fl-cyan text-black' : 'bg-fl-bg text-slate-300 border border-fl-border'}">2 Voces (Colab)</button>
-                    </div>
-                </div>
-                ${isDuo ? `
-                    <p class="text-[11px] font-mono text-fl-amber bg-fl-bg border border-fl-amber/30 rounded-lg px-3 py-2 mb-3">${COLLAB_2_VOICES_GUIDE.nota_rendimiento}</p>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-                        <div class="bg-fl-bg border border-fl-green/30 rounded-xl p-3 space-y-1.5">
-                            <div class="font-mono font-bold text-fl-green uppercase">Fijos en ambas voces</div>
-                            ${fixedSteps.map(s => `
-                                <label class="flex items-start gap-2 py-1 border-b border-fl-border/50 last:border-0 cursor-pointer">
-                                    <input type="checkbox" ${checks[s.paso] ? 'checked' : ''} onchange="toggleSharedCollabStep(${s.paso}, this.checked)" class="mt-0.5 accent-[#00e676]">
-                                    <span><b>${s.paso}. ${s.proceso}</b> — <span class="text-slate-400">${s.plugin_fl}</span></span>
-                                </label>
-                            `).join('')}
-                        </div>
-                        <div class="bg-fl-bg border border-fl-orange/30 rounded-xl p-3 space-y-1.5">
-                            <div class="font-mono font-bold text-fl-orange uppercase">Emparejar según toma</div>
-                            ${matchSteps.map(s => `
-                                <label class="flex items-start gap-2 py-1 border-b border-fl-border/50 last:border-0 cursor-pointer">
-                                    <input type="checkbox" ${checks[s.paso] ? 'checked' : ''} onchange="toggleSharedCollabStep(${s.paso}, this.checked)" class="mt-0.5 accent-[#ff7b00]">
-                                    <span><b>${s.paso}. ${s.proceso}</b> — <span class="text-slate-400">${s.plugin_fl}</span></span>
-                                </label>
-                            `).join('')}
-                        </div>
-                    </div>
-                ` : `<p class="text-xs text-slate-400">Modo 1 voz activo. Cambia a <b>2 Voces (Colab)</b> para aplicar la cadena de emparejamiento sincronizada con <code>vocal_analyzer.html</code>.</p>`}
-            `;
-        }
-
-        // ============================================================
-        // NAVEGACIÓN POR PESTAÑAS
-        // ============================================================
-        function switchTab(tab) {
-            ['logic', 'setup', 'bpm', 'checklist', 'levels', 'vocal', 'ai'].forEach(t => {
-                const view = document.getElementById(`view-${t}`);
-                const btn = document.getElementById(`tab-${t}`);
-                if (view) view.classList.add('hidden');
-                if (btn) {
-                    btn.classList.remove('bg-fl-orange', 'text-black', 'shadow');
-                    btn.classList.add('text-slate-300');
-                }
-            });
-
-            const activeView = document.getElementById(`view-${tab}`);
-            const activeBtn = document.getElementById(`tab-${tab}`);
-            if (activeView) activeView.classList.remove('hidden');
-            if (activeBtn) {
-                activeBtn.classList.add('bg-fl-orange', 'text-black', 'shadow');
-                activeBtn.classList.remove('text-slate-300');
-            }
-        }
-
-        // ============================================================
-        // MODO COLABORACIÓN (1 VOZ VS 2 VOCES) EN VIEW-VOCAL
-        // ============================================================
-        function setVocalMode(mode) {
-            const btnSolo = document.getElementById('logic-mode-solo');
-            const btnDuo = document.getElementById('logic-mode-duo');
-            const panel = document.getElementById('logic-duo-panel');
-            try { localStorage.setItem(LOGIC_MODE_KEY, mode); } catch (e) {}
+                localStorage.setItem(VA_MODE_KEY, mode);
+            } catch (e) {}
 
             if (mode === 'duo') {
                 btnDuo.className = 'px-3 py-1.5 rounded-lg text-xs font-mono font-bold bg-fl-cyan text-black transition';
                 btnSolo.className = 'px-3 py-1.5 rounded-lg text-xs font-mono font-bold text-slate-300 hover:text-white transition';
                 panel.classList.remove('hidden');
-                renderCollabRules();
+                renderAnalyzerCollabRules();
             } else {
                 btnSolo.className = 'px-3 py-1.5 rounded-lg text-xs font-mono font-bold bg-fl-orange text-black transition';
                 btnDuo.className = 'px-3 py-1.5 rounded-lg text-xs font-mono font-bold text-slate-300 hover:text-white transition';
@@ -1491,171 +864,147 @@
             }
         }
 
-        function renderCollabRules() {
-            const fixedEl = document.getElementById('logic-fixed-list');
-            const matchEl = document.getElementById('logic-match-list');
+        /**
+         * Renders the fixed vs. matchable dual-vocal checklist with localStorage state.
+         */
+        function renderAnalyzerCollabRules() {
+            const fixedEl = document.getElementById('va-fixed-list');
+            const matchEl = document.getElementById('va-match-list');
             if (!fixedEl || !matchEl) return;
 
-            const saved = getSharedCollabChecks();
-            const cadena = Array.isArray(COLLAB_2_VOICES_GUIDE.cadena) ? COLLAB_2_VOICES_GUIDE.cadena : [];
+            let saved = {};
+            try {
+                saved = JSON.parse(localStorage.getItem(VA_COLLAB_KEY) || '{}');
+            } catch (e) {
+                saved = {};
+            }
+
             fixedEl.innerHTML = '';
             matchEl.innerHTML = '';
 
-            cadena.forEach(r => {
-                const checked = saved[r.paso] ? 'checked' : '';
-                const isFixed = Boolean(r.fijo_entre_voces);
-                const html = `
-                    <label class="flex items-start gap-2 bg-fl-bg border border-fl-border rounded-lg p-2.5 cursor-pointer">
-                        <input type="checkbox" ${checked} onchange="toggleSharedCollabStep(${r.paso}, this.checked)" class="mt-0.5 accent-[#ff7b00]">
+            VA_COLLAB_RULES.forEach(rule => {
+                const checked = saved[rule.step] ? 'checked' : '';
+                const item = `
+                    <label class="flex items-start gap-2 bg-fl-bg border border-fl-border rounded-lg p-2.5 cursor-pointer hover:border-slate-500 transition">
+                        <input type="checkbox" ${checked} onchange="toggleVACollab(${rule.step}, this.checked)" class="mt-0.5 accent-[#ff7b00]">
                         <div>
-                            <div class="font-bold text-white">${r.paso}. ${r.proceso}</div>
-                            <div class="text-[10px] font-mono ${isFixed ? 'text-fl-green' : 'text-fl-orange'} mt-0.5">${r.plugin_fl}</div>
-                            <p class="text-[11px] text-slate-300 mt-1">${isFixed ? 'Fijo entre voces (mismo criterio/preset).' : 'Emparejar según toma y micrófono.'}</p>
+                            <div class="font-bold text-white">${rule.step}. ${rule.name}</div>
+                            <div class="text-[10px] font-mono ${rule.fixed ? 'text-fl-green' : 'text-fl-orange'} mt-0.5">${rule.plugin}</div>
+                            <p class="text-[11px] text-slate-300 mt-1 leading-relaxed">${rule.tip}</p>
                         </div>
                     </label>
                 `;
-                if (isFixed) fixedEl.innerHTML += html;
-                else matchEl.innerHTML += html;
+                if (rule.fixed) fixedEl.innerHTML += item;
+                else matchEl.innerHTML += item;
             });
         }
 
-        function toggleLogicCollab(step, isChecked) {
-            toggleSharedCollabStep(step, isChecked);
-        }
-
-        // ============================================================
-        // ANALIZADOR DE VOZ SUBIDA + SIMULADOR A/B
-        // ============================================================
-        let vocalTabObjectUrl = null;
-        let tabAB = { ctx: null, dry: null, wet: null, hpf: null, box: null, sib: null, air: null, sat: null, comp: null, lim: null, wetOn: true };
-
-        function ensureTabAB(audioEl) {
-            if (tabAB.ctx) return;
+        /**
+         * Persists a single checklist toggle for collaboration mode.
+         */
+        function toggleVACollab(step, isChecked) {
+            let saved = {};
             try {
-                const AudioCtx = window.AudioContext || window.webkitAudioContext;
-                const ctx = new AudioCtx();
-                const src = ctx.createMediaElementSource(audioEl);
-                const dry = ctx.createGain();
-                const wet = ctx.createGain();
-                const hpf = ctx.createBiquadFilter(); hpf.type = 'highpass'; hpf.frequency.value = 100;
-                const box = ctx.createBiquadFilter(); box.type = 'peaking'; box.frequency.value = 320; box.Q.value = 1.5; box.gain.value = -2.5;
-                const sib = ctx.createBiquadFilter(); sib.type = 'peaking'; sib.frequency.value = 7200; sib.Q.value = 2.0; sib.gain.value = -2;
-                const air = ctx.createBiquadFilter(); air.type = 'highshelf'; air.frequency.value = 11000; air.gain.value = 1.5;
-                const sat = ctx.createWaveShaper();
-                const curve = new Float32Array(256);
-                for (let i = 0; i < 256; i++) { const x = (i * 2) / 256 - 1; curve[i] = Math.tanh(x * 1.6); }
-                sat.curve = curve;
-                const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -20; comp.ratio.value = 3.5;
-                const lim = ctx.createDynamicsCompressor(); lim.threshold.value = -3; lim.ratio.value = 20; lim.attack.value = 0.002;
-
-                src.connect(dry); dry.connect(ctx.destination);
-                src.connect(hpf); hpf.connect(box); box.connect(sib); sib.connect(air); air.connect(sat); sat.connect(comp); comp.connect(lim); lim.connect(wet); wet.connect(ctx.destination);
-                dry.gain.value = 0; wet.gain.value = 1;
-                tabAB = { ctx, dry, wet, hpf, box, sib, air, sat, comp, lim, wetOn: true };
+                saved = JSON.parse(localStorage.getItem(VA_COLLAB_KEY) || '{}');
             } catch (e) {
-                console.error('Error en A/B:', e);
+                saved = {};
             }
+            saved[step] = isChecked;
+            try {
+                localStorage.setItem(VA_COLLAB_KEY, JSON.stringify(saved));
+            } catch (e) {}
         }
 
-        async function toggleTabABPlay() {
-            const el = document.getElementById('vocal-tab-player');
-            const btn = document.getElementById('vocal-tab-play-btn');
-            if (!el || !el.src) return;
-            ensureTabAB(el);
-            if (tabAB.ctx && tabAB.ctx.state === 'suspended') await tabAB.ctx.resume();
-            if (el.paused) {
-                try { await el.play(); btn.textContent = '⏸ Pausar'; } catch (e) {}
-            } else {
-                el.pause(); btn.textContent = '▶ Escuchar';
-            }
-        }
-
-        function toggleTabABMode() {
-            tabAB.wetOn = !tabAB.wetOn;
-            const btn = document.getElementById('vocal-tab-mode-btn');
-            const st = document.getElementById('vocal-ab-status');
-            if (tabAB.ctx) {
-                tabAB.dry.gain.value = tabAB.wetOn ? 0 : 1;
-                tabAB.wet.gain.value = tabAB.wetOn ? 1 : 0;
-            }
-            if (btn) btn.textContent = tabAB.wetOn ? 'Ver: B (Procesado)' : 'Ver: A (Original)';
-            if (st) st.textContent = tabAB.wetOn ? 'Procesado (EQ + Saturación + Compresión + Limitación)' : 'Original sin efectos';
-        }
-
+        /**
+         * Decodes and analyzes an uploaded vocal file locally using Web Audio API.
+         */
         async function runVocalDiagnosis(event) {
             const file = event.target.files && event.target.files[0];
             if (!file) return;
 
-            const playerWrap = document.getElementById('vocal-player-wrap');
-            const playerEl = document.getElementById('vocal-tab-player');
-            const playerName = document.getElementById('vocal-player-name');
-            if (vocalTabObjectUrl) URL.revokeObjectURL(vocalTabObjectUrl);
-            vocalTabObjectUrl = URL.createObjectURL(file);
-            playerEl.src = vocalTabObjectUrl;
-            playerName.textContent = file.name;
+            const playerWrap = document.getElementById('player-wrap');
+            const playerEl = document.getElementById('vocal-audio-player');
+            const playerFilename = document.getElementById('player-filename');
+            if (activeObjectUrl) URL.revokeObjectURL(activeObjectUrl);
+            activeObjectUrl = URL.createObjectURL(file);
+            playerEl.src = activeObjectUrl;
+            playerFilename.textContent = file.name;
             playerWrap.classList.remove('hidden');
 
-            const statusEl = document.getElementById('vocal-status');
-            statusEl.className = 'text-xs font-mono text-fl-cyan bg-fl-bg border border-fl-cyan/40 rounded-xl px-4 py-3';
-            statusEl.textContent = `Analizando "${file.name}" en tu navegador...`;
+            const playBtn = document.getElementById('ab-play-btn');
+            if (playBtn) playBtn.textContent = '▶ Reproducir';
 
-            let audioCtx = null;
+            const statusBar = document.getElementById('status-bar');
+            statusBar.className = 'mt-4 text-xs font-mono text-fl-cyan bg-fl-bg border border-fl-cyan/40 rounded-xl px-4 py-3';
+            statusBar.textContent = `Decodificando y analizando "${file.name}"...`;
+
+            let ctx = null;
             try {
-                const arrayBuffer = await file.arrayBuffer();
+                const buf = await file.arrayBuffer();
                 const AudioCtx = window.AudioContext || window.webkitAudioContext;
-                audioCtx = new AudioCtx();
-                const audioBuffer = await audioCtx.decodeAudioData(arrayBuffer);
+                ctx = new AudioCtx();
+                const audioBuffer = await ctx.decodeAudioData(buf);
+                const data = audioBuffer.getChannelData(0);
+                const sr = audioBuffer.sampleRate;
 
-                const channelData = audioBuffer.getChannelData(0);
-                const sampleRate = audioBuffer.sampleRate;
-
-                let sumSq = 0, peak = 0;
-                for (let i = 0; i < channelData.length; i++) {
-                    const s = channelData[i];
-                    sumSq += s * s;
+                // 1. RMS, Peak, and Clipping %
+                let sumSq = 0, peak = 0, clippedSamples = 0;
+                for (let i = 0; i < data.length; i++) {
+                    const s = data[i];
                     const abs = Math.abs(s);
+                    sumSq += s * s;
                     if (abs > peak) peak = abs;
+                    if (abs >= 0.99) clippedSamples++;
                 }
-                const rms = Math.sqrt(sumSq / Math.max(1, channelData.length));
+                const rms = Math.sqrt(sumSq / Math.max(1, data.length));
                 const rmsDb = rms > 1e-6 ? 20 * Math.log10(rms) : -80;
                 const peakDb = peak > 1e-6 ? 20 * Math.log10(peak) : -80;
+                const clipPct = (clippedSamples / Math.max(1, data.length)) * 100;
 
+                // 2. 128-band logarithmic DFT average (20 Hz - 16 kHz)
                 const fftSize = 2048;
                 const hann = new Float32Array(fftSize);
-                for (let i = 0; i < fftSize; i++) hann[i] = 0.5 * (1 - Math.cos((2 * Math.PI * i) / (fftSize - 1)));
+                for (let i = 0; i < fftSize; i++) {
+                    hann[i] = 0.5 * (1 - Math.cos((2 * Math.PI * i) / (fftSize - 1)));
+                }
 
-                const targetFreqs = [];
-                for (let i = 0; i < 128; i++) targetFreqs.push(20 * Math.pow(16000 / 20, i / 127));
-                const bandEnergy = new Float32Array(targetFreqs.length);
+                const freqs = [];
+                for (let i = 0; i < 128; i++) {
+                    freqs.push(20 * Math.pow(16000 / 20, i / 127));
+                }
+                const energy = new Float32Array(freqs.length);
 
-                const step = Math.max(fftSize, Math.floor(channelData.length / 36));
-                let windows = 0;
-                for (let start = 0; start + fftSize < channelData.length; start += step) {
-                    if (rms < 1e-5) break;
-                    let winRms = 0;
-                    for (let i = 0; i < fftSize; i += 8) winRms += channelData[start + i] * channelData[start + i];
-                    if (Math.sqrt(winRms / (fftSize / 8)) < rms * 0.25) continue;
+                const stride = Math.max(fftSize, Math.floor(data.length / 36));
+                let frames = 0;
+                for (let start = 0; start + fftSize < data.length; start += stride) {
+                    let wSum = 0;
+                    for (let i = 0; i < fftSize; i += 8) {
+                        wSum += data[start + i] * data[start + i];
+                    }
+                    if (Math.sqrt(wSum / (fftSize / 8)) < rms * 0.25) continue;
 
-                    for (let b = 0; b < targetFreqs.length; b++) {
-                        const omega = (2 * Math.PI * targetFreqs[b]) / sampleRate;
+                    for (let b = 0; b < freqs.length; b++) {
+                        const w = (2 * Math.PI * freqs[b]) / sr;
                         let re = 0, im = 0;
                         for (let n = 0; n < fftSize; n += 4) {
-                            const sample = channelData[start + n] * hann[n];
-                            re += sample * Math.cos(omega * n);
-                            im -= sample * Math.sin(omega * n);
+                            const v = data[start + n] * hann[n];
+                            re += v * Math.cos(w * n);
+                            im -= v * Math.sin(w * n);
                         }
-                        bandEnergy[b] += Math.sqrt(re * re + im * im);
+                        energy[b] += Math.sqrt(re * re + im * im);
                     }
-                    windows++;
+                    frames++;
                 }
-                if (windows > 0) for (let b = 0; b < bandEnergy.length; b++) bandEnergy[b] /= windows;
+                if (frames > 0) {
+                    for (let b = 0; b < energy.length; b++) energy[b] /= frames;
+                }
 
                 const bandAvg = (minHz, maxHz) => {
-                    let sum = 0, count = 0;
-                    for (let b = 0; b < targetFreqs.length; b++) {
-                        if (targetFreqs[b] >= minHz && targetFreqs[b] <= maxHz) { sum += bandEnergy[b]; count++; }
+                    let sum = 0, c = 0;
+                    for (let b = 0; b < freqs.length; b++) {
+                        if (freqs[b] >= minHz && freqs[b] <= maxHz) { sum += energy[b]; c++; }
                     }
-                    return count ? sum / count : 0;
+                    return c ? sum / c : 0;
                 };
 
                 const subE = bandAvg(20, 120);
@@ -1664,307 +1013,120 @@
                 const sibE = bandAvg(5500, 9500);
                 const airE = bandAvg(10000, 16000);
 
-                let boxPeakHz = 320, boxPeakVal = -1;
-                for (let b = 0; b < targetFreqs.length; b++) {
-                    if (targetFreqs[b] >= 180 && targetFreqs[b] <= 650 && bandEnergy[b] > boxPeakVal) {
-                        boxPeakVal = bandEnergy[b];
-                        boxPeakHz = Math.round(targetFreqs[b]);
+                let boxHz = 320, boxVal = -1;
+                for (let b = 0; b < freqs.length; b++) {
+                    if (freqs[b] >= 180 && freqs[b] <= 650 && energy[b] > boxVal) {
+                        boxVal = energy[b];
+                        boxHz = Math.round(freqs[b]);
                     }
+                }
+
+                // 3. Actionable FL Studio decisions
+                const targetRms = -18;
+                const deltaGain = Number((targetRms - rmsDb).toFixed(1));
+                let clipTitle, clipText;
+                if (clipPct > 0.05 || peakDb > -0.3) {
+                    clipTitle = `BAJAR CLIP (${(peakDb - (-3)).toFixed(1)} dB)`;
+                    clipText = `Hay saturación/picos altos (${peakDb.toFixed(1)} dB). Baja el clip antes de comprimir.`;
+                } else if (rmsDb < -26) {
+                    clipTitle = `SUBIR CLIP (+${Math.min(12, Math.abs(deltaGain)).toFixed(1)} dB)`;
+                    clipText = `Toma muy baja (${rmsDb.toFixed(1)} dBFS). Sube el clip para atacar bien el compresor.`;
+                } else {
+                    clipTitle = `CLIP OK (${rmsDb.toFixed(1)} RMS)`;
+                    clipText = `Ganancia sana (Pico ${peakDb.toFixed(1)} dB). No hace falta forzar el clip.`;
                 }
 
                 const hpfHz = subE > boxE * 0.55 ? 120 : 95;
-                const boxCutDb = boxE > midE * 1.15 ? -3.5 : -2.0;
+                const boxCut = boxE > midE * 1.15 ? -3.5 : -2.0;
                 const sibRatio = sibE / Math.max(1e-6, midE);
-                const sibCutDb = sibRatio > 0.55 ? -3.5 : -1.5;
+                const sibCut = sibRatio > 0.55 ? -3.5 : -1.5;
+                const airBoost = airE < midE * 0.2 ? '+2.5 dB' : '+1.0 dB';
                 const airBoostDb = airE < midE * 0.2 ? 2.5 : 1.0;
-                const gainDelta = (-18 - rmsDb).toFixed(1);
 
-                document.getElementById('vocal-ab-box').classList.remove('hidden');
-                if (playerEl && playerEl.src) {
-                    ensureTabAB(playerEl);
-                    if (tabAB.ctx) {
-                        tabAB.hpf.frequency.value = hpfHz;
-                        tabAB.box.frequency.value = boxPeakHz;
-                        tabAB.box.gain.value = boxCutDb;
-                        tabAB.sib.gain.value = sibCutDb;
-                        tabAB.air.gain.value = airBoostDb;
-                    }
+                // Sync recipe into A/B simulator
+                abState.recipe = { hpfHz, boxHz, boxCut, sibCut, airBoostDb };
+                document.getElementById('ab-preview-box').classList.remove('hidden');
+                updateFXChainParams();
+
+                // Draw spectrum canvas
+                const wrap = document.getElementById('spectrum-wrap');
+                const canvas = document.getElementById('spectrum-canvas');
+                wrap.classList.remove('hidden');
+                canvas.width = canvas.clientWidth || 800;
+                canvas.height = canvas.clientHeight || 176;
+                const g = canvas.getContext('2d');
+                g.clearRect(0, 0, canvas.width, canvas.height);
+
+                const maxE = Math.max(...energy, 1e-6);
+                const bw = canvas.width / energy.length;
+                for (let b = 0; b < energy.length; b++) {
+                    const h = Math.min(1, energy[b] / maxE) * (canvas.height - 14);
+                    const f = freqs[b];
+                    g.fillStyle = f < hpfHz ? '#ff4757' : (f < 700 ? '#ffb300' : (f < 9500 ? '#00e5ff' : '#00e676'));
+                    g.fillRect(b * bw, canvas.height - h, Math.max(1.5, bw - 0.5), h);
                 }
 
-                const specBox = document.getElementById('vocal-spectrum-box');
-                const canvas = document.getElementById('vocal-spectrum-canvas');
-                specBox.classList.remove('hidden');
-                canvas.width = canvas.clientWidth || 760;
-                canvas.height = canvas.clientHeight || 160;
-                const ctx = canvas.getContext('2d');
-                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                document.getElementById('file-meta').textContent = `${audioBuffer.duration.toFixed(1)}s • ${Math.round(sr / 1000)} kHz • Pico ${peakDb.toFixed(1)} dB`;
 
-                const maxE = Math.max(...bandEnergy, 1e-6);
-                const barW = canvas.width / bandEnergy.length;
-                for (let b = 0; b < bandEnergy.length; b++) {
-                    const h = Math.min(1, bandEnergy[b] / maxE) * (canvas.height - 16);
-                    const f = targetFreqs[b];
-                    ctx.fillStyle = f < hpfHz ? '#ff4757' : (f < 700 ? '#ffb300' : (f < 9500 ? '#00e5ff' : '#00e676'));
-                    ctx.fillRect(b * barW, canvas.height - h, Math.max(1.5, barW - 0.5), h);
-                }
+                const metricsGrid = document.getElementById('metrics-grid');
+                metricsGrid.classList.remove('hidden');
+                metricsGrid.classList.add('grid');
+                document.getElementById('clip-decision').textContent = clipTitle;
+                document.getElementById('clip-reason').textContent = clipText;
 
-                document.getElementById('vocal-meta').textContent = `${audioBuffer.duration.toFixed(1)}s • ${Math.round(sampleRate / 1000)} kHz`;
-                document.getElementById('vocal-results').classList.remove('hidden');
-                document.getElementById('vocal-level-val').textContent = `${rmsDb.toFixed(1)} / ${peakDb.toFixed(1)} dB`;
-                document.getElementById('vocal-level-tip').textContent =
-                    peakDb > -1 ? 'Pico alto: baja ganancia antes de comprimir.' : `Ajuste estimado: ${gainDelta > 0 ? '+' : ''}${gainDelta} dB hacia -18 dBFS.`;
+                document.getElementById('hpf-decision').textContent = `HPF ${hpfHz} Hz`;
+                document.getElementById('hpf-reason').textContent = 'Corte 18 dB/oct en Fruity Parametric EQ 2 para limpiar retumbos.';
 
-                document.getElementById('vocal-hpf-val').textContent = `${hpfHz} Hz`;
-                document.getElementById('vocal-hpf-tip').textContent = 'Corte limpio (18 dB/oct) en Fruity Parametric EQ 2.';
+                document.getElementById('box-decision').textContent = `${boxHz} Hz (${boxCut} dB)`;
+                document.getElementById('box-reason').textContent = 'Atenuación sugerida para reducir caja/rebote del cuarto.';
 
-                document.getElementById('vocal-mud-val').textContent = `${boxPeakHz} Hz (${boxCutDb} dB)`;
-                document.getElementById('vocal-mud-tip').textContent = 'Atenuación sugerida para caja/rebote.';
+                document.getElementById('air-decision').textContent = `Sibil ${sibCut} dB / Aire ${airBoost}`;
+                document.getElementById('air-reason').textContent = sibRatio > 0.55 ? 'Sibilancia alta: controla 6–8 kHz.' : 'Brillo equilibrado; prueba shelf suave en 11 kHz.';
 
-                document.getElementById('vocal-air-val').textContent = `Sibil ${sibCutDb} dB / Aire +${airBoostDb} dB`;
-                document.getElementById('vocal-air-tip').textContent =
-                    sibRatio > 0.55 ? 'Sibilancia marcada en 6–8 kHz.' : 'Brillo equilibrado.';
+                const setup = getSetupFromStorage();
+                const roomNote = setup && setup.roomScan
+                    ? `Tu medición de cuarto sugiere Noise Gate en ${setup.roomScan.gateRecDb} dB y Low Cut en reverb de ${setup.roomScan.reverbTailMs > 450 ? '400 Hz' : '320 Hz'}.`
+                    : 'Si hay ruido de fondo, usa Noise Gate en Fruity Limiter (-42 a -35 dB).';
 
-                document.getElementById('vocal-recipe-box').classList.remove('hidden');
-                const collabNote = activeVocalGuideMode === 'duo'
-                    ? `5. <b>Colaboración 2 Voces (${COLLAB_2_VOICES_GUIDE.nombre}):</b> ${COLLAB_2_VOICES_GUIDE.regla_oro} ${COLLAB_2_VOICES_GUIDE.nota_rendimiento}`
-                    : `5. <b>Modo 1 Voz:</b> Confirma el balance de tu toma seca antes de sumar envíos o duplicar capas.`;
-                document.getElementById('vocal-recipe-list').innerHTML = [
-                    `1. <b>Fruity Limiter (Gate):</b> ${userSetup.roomScan ? `Threshold ~${userSetup.roomScan.gateRecDb} dB.` : 'Threshold -42 a -35 dB.'}`,
-                    `2. <b>Fruity Parametric EQ 2:</b> HPF <b>${hpfHz} Hz</b>, corte <b>${boxCutDb} dB en ${boxPeakHz} Hz</b>, sibilancia <b>${sibCutDb} dB en 7 kHz</b>, aire <b>+${airBoostDb} dB en 11 kHz</b>.`,
-                    `3. <b>Fruity Compressor:</b> Ratio 3.5:1, Attack 10 ms, Release 80 ms.`,
-                    `4. <b>Fruity Reeverb 2:</b> Low Cut <b>${userSetup.roomScan && userSetup.roomScan.reverbTailMs > 450 ? '400 Hz' : '320 Hz'}</b>, Pre-delay 35 ms.`,
-                    collabNote
-                ].map(r => `<p>${r}</p>`).join('');
+                document.getElementById('diagnosis-card').classList.remove('hidden');
+                document.getElementById('diagnosis-steps').innerHTML = [
+                    `<p><b>1. Clip de audio:</b> ${clipText}</p>`,
+                    `<p><b>2. Limpieza (Fruity Limiter Gate):</b> ${roomNote}</p>`,
+                    `<p><b>3. EQ (Fruity Parametric EQ 2):</b> HPF en <b>${hpfHz} Hz</b>, baja <b>${boxCut} dB en ${boxHz} Hz</b>, controla "S" en <b>7 kHz (${sibCut} dB)</b> y aire <b>${airBoost} en 11 kHz</b>.</p>`,
+                    `<p><b>4. Dinámica (Fruity Compressor):</b> Ratio 3.5:1, Attack 10 ms, Release 80 ms (3–4 dB de reducción).</p>`,
+                    `<p><b>5. Espacio (Envío Reeverb 2 + Delay 3):</b> Pre-delay 35 ms, Low Cut 350 Hz, sin mojar en exceso para no perder frente.</p>`
+                ].join('');
 
-                statusEl.className = 'text-xs font-mono text-fl-green bg-fl-bg border border-fl-green/40 rounded-xl px-4 py-3';
-                statusEl.textContent = `✓ Análisis listo para "${file.name}".`;
-            } catch (err) {
-                statusEl.className = 'text-xs font-mono text-fl-red bg-fl-bg border border-fl-red/40 rounded-xl px-4 py-3';
-                statusEl.textContent = 'No se pudo decodificar el audio. Prueba con WAV o MP3 estándar.';
+                statusBar.className = 'mt-4 text-xs font-mono text-fl-green bg-fl-bg border border-fl-green/40 rounded-xl px-4 py-3';
+                statusBar.textContent = `✓ Diagnóstico completado para "${file.name}".`;
+            } catch (e) {
+                statusBar.className = 'mt-4 text-xs font-mono text-fl-red bg-fl-bg border border-fl-red/40 rounded-xl px-4 py-3';
+                statusBar.textContent = 'No se pudo leer el archivo de audio. Intenta con WAV o MP3 estándar.';
             } finally {
-                if (audioCtx && audioCtx.state !== 'closed') {
-                    try { await audioCtx.close(); } catch (e) {}
+                if (ctx && ctx.state !== 'closed') {
+                    try { await ctx.close(); } catch (e) {}
                 }
             }
         }
 
-        // ============================================================
-        // CALCULADORA BPM
-        // ============================================================
-        function setBPM(val) {
-            document.getElementById('bpm-input').value = val;
-            calculateBPM();
-        }
-
-        function calculateBPM() {
-            const bpm = Math.max(40, Math.min(240, parseFloat(document.getElementById('bpm-input').value) || 95));
-            const quarter = 60000 / bpm;
-
-            const reverbItems = [
-                { name: 'Pre-delay (1/64 — Voz limpia)', ms: (quarter / 16).toFixed(1) },
-                { name: 'Pre-delay (1/32 — Espacio)', ms: (quarter / 8).toFixed(1) },
-                { name: 'Decay corto (Room / Snare)', ms: (quarter * 1).toFixed(0) },
-                { name: 'Decay medio (Voz / Piano)', ms: (quarter * 2).toFixed(0) },
-                { name: 'Decay largo (Ad-libs / Pads)', ms: (quarter * 4).toFixed(0) }
-            ];
-
-            const delayItems = [
-                { name: 'Delay 1/4 (Negra)', ms: quarter.toFixed(1) },
-                { name: 'Delay 1/8 (Corchea)', ms: (quarter / 2).toFixed(1) },
-                { name: 'Delay 1/8 Tresillo', ms: ((quarter / 2) * (2 / 3)).toFixed(1) },
-                { name: 'Delay 1/16 (Slap)', ms: (quarter / 4).toFixed(1) },
-                { name: 'Release Compresor', ms: (quarter / 4).toFixed(1) }
-            ];
-
-            document.getElementById('bpm-reverb').innerHTML = reverbItems.map(i => `
-                <div class="flex items-center justify-between bg-fl-bg border border-fl-border rounded-xl px-3 py-2">
-                    <span class="text-slate-300 text-xs">${i.name}</span>
-                    <span class="font-mono font-bold text-fl-orange">${i.ms} ms</span>
-                </div>
-            `).join('');
-
-            document.getElementById('bpm-delay').innerHTML = delayItems.map(i => `
-                <div class="flex items-center justify-between bg-fl-bg border border-fl-border rounded-xl px-3 py-2">
-                    <span class="text-slate-300 text-xs">${i.name}</span>
-                    <span class="font-mono font-bold text-fl-cyan">${i.ms} ms</span>
-                </div>
-            `).join('');
-        }
-
-        // ============================================================
-        // CHECKLIST RÁPIDO
-        // ============================================================
-        const checklistSteps = [
-            { id: 'gain', title: 'Gain Staging / Clip Gain', desc: 'Ajusta volumen antes de insertar efectos.' },
-            { id: 'gate', title: 'Limpieza / Noise Gate', desc: 'Fruity Limiter en modo Gate si hay ruido.' },
-            { id: 'hpf', title: 'Cortes de Limpieza (HPF)', desc: 'Limpia graves innecesarios en EQ 2.' },
-            { id: 'clash', title: 'Choque Kick vs 808 / Voz', desc: 'Sidechain y EQ sustractiva.' },
-            { id: 'comp', title: 'Compresión y Control', desc: 'Dinámica estable sin aplastar.' },
-            { id: 'space', title: 'Envíos de Reverb y Delay', desc: 'Buses con Low Cut.' },
-            { id: 'mono', title: 'Chequeo en Mono y Fase', desc: 'Verifica suma a mono.' },
-            { id: 'master', title: 'Headroom y Master', desc: 'Deja ~ -6 dB antes de Soft Clipper / Limiter.' }
-        ];
-
-        function loadChecklistState() {
-            try { return JSON.parse(localStorage.getItem(CHECKLIST_KEY) || '{}'); } catch (e) { return {}; }
-        }
-
-        function toggleChecklistItem(id) {
-            const state = loadChecklistState();
-            state[id] = !state[id];
-            try { localStorage.setItem(CHECKLIST_KEY, JSON.stringify(state)); } catch (e) {}
-            renderChecklist();
-        }
-
-        function resetChecklist() {
-            try { localStorage.removeItem(CHECKLIST_KEY); } catch (e) {}
-            renderChecklist();
-        }
-
-        function renderChecklist() {
-            const container = document.getElementById('checklist-container');
-            if (!container) return;
-            const state = loadChecklistState();
-            let doneCount = 0;
-
-            container.innerHTML = checklistSteps.map((step, idx) => {
-                const checked = Boolean(state[step.id]);
-                if (checked) doneCount++;
-                return `
-                    <button type="button" onclick="toggleChecklistItem('${step.id}')"
-                        class="w-full text-left flex items-start gap-3 p-3.5 rounded-xl border transition ${
-                            checked ? 'bg-fl-green/10 border-fl-green/40 text-slate-200' : 'bg-fl-card border-fl-border hover:border-fl-orange text-slate-200'
-                        }">
-                        <span class="mt-0.5 w-5 h-5 rounded-md flex items-center justify-center text-xs font-mono font-bold shrink-0 ${
-                            checked ? 'bg-fl-green text-black' : 'bg-fl-bg border border-fl-border text-slate-400'
-                        }">${checked ? '✓' : idx + 1}</span>
-                        <div>
-                            <div class="text-sm font-bold ${checked ? 'line-through text-slate-400' : 'text-white'}">${step.title}</div>
-                            <div class="text-xs text-slate-400 mt-0.5">${step.desc}</div>
-                        </div>
-                    </button>`;
-            }).join('');
-
-            const pct = Math.round((doneCount / checklistSteps.length) * 100);
-            document.getElementById('checklist-progress-bar').style.width = `${pct}%`;
-            document.getElementById('checklist-progress-text').textContent = `${pct}% completado (${doneCount}/${checklistSteps.length})`;
-        }
-
-        // ============================================================
-        // NIVELES OBJETIVO
-        // ============================================================
-        const levelPresets = {
-            trap: [
-                { name: 'Kick', range: '-9 a -6 dB', pct: 82, color: 'bg-fl-orange' },
-                { name: '808 / Sub', range: '-10 a -7 dB', pct: 76, color: 'bg-fl-amber' },
-                { name: 'Voz Principal', range: '-12 a -9 dB', pct: 68, color: 'bg-fl-green' },
-                { name: 'Snare / Clap', range: '-11 a -8 dB', pct: 72, color: 'bg-fl-cyan' },
-                { name: 'Hi-Hats / Percs', range: '-18 a -14 dB', pct: 46, color: 'bg-slate-400' },
-                { name: 'Melodías / Pads', range: '-18 a -14 dB', pct: 45, color: 'bg-slate-400' }
-            ],
-            reggaeton: [
-                { name: 'Kick (Dembow)', range: '-9 a -6 dB', pct: 80, color: 'bg-fl-orange' },
-                { name: 'Bajo / Sub', range: '-11 a -8 dB', pct: 72, color: 'bg-fl-amber' },
-                { name: 'Voz Principal', range: '-11 a -8 dB', pct: 74, color: 'bg-fl-green' },
-                { name: 'Caja / Snare', range: '-10 a -7 dB', pct: 75, color: 'bg-fl-cyan' },
-                { name: 'Melodías', range: '-17 a -13 dB', pct: 48, color: 'bg-slate-400' }
-            ],
-            dembow: [
-                { name: 'Kick', range: '-8 a -6 dB', pct: 85, color: 'bg-fl-orange' },
-                { name: 'Bajo', range: '-11 a -8 dB', pct: 72, color: 'bg-fl-amber' },
-                { name: 'Voz Principal', range: '-10 a -8 dB', pct: 76, color: 'bg-fl-green' },
-                { name: 'Snare / Loops', range: '-10 a -7 dB', pct: 76, color: 'bg-fl-cyan' }
-            ]
-        };
-
-        function renderLevels(genre = 'trap') {
-            const list = document.getElementById('levels-list');
-            if (!list) return;
-            ['trap', 'reggaeton', 'dembow'].forEach(g => {
-                const btn = document.getElementById(`lvl-btn-${g}`);
-                if (!btn) return;
-                btn.className = g === genre
-                    ? 'px-3 py-1.5 rounded-lg text-xs font-mono font-bold bg-fl-orange text-black transition'
-                    : 'px-3 py-1.5 rounded-lg text-xs font-mono font-bold bg-fl-card border border-fl-border text-slate-300 hover:text-white transition';
-            });
-            const items = levelPresets[genre] || levelPresets.trap;
-            list.innerHTML = items.map(item => `
-                <div class="bg-fl-card border border-fl-border rounded-xl p-3">
-                    <div class="flex items-center justify-between text-xs font-mono mb-1.5">
-                        <span class="font-bold text-white">${item.name}</span>
-                        <span class="text-fl-cyan">${item.range}</span>
-                    </div>
-                    <div class="w-full h-2 bg-fl-bg rounded-full overflow-hidden">
-                        <div class="h-full ${item.color}" style="width: ${item.pct}%"></div>
-                    </div>
-                </div>
-            `).join('');
-        }
-
-        // ============================================================
-        // ASISTENTE IA (GEMINI)
-        // ============================================================
-        function fillPrompt(text) {
-            document.getElementById('ai-prompt').value = text;
-        }
-
-        async function askGemini() {
-            const promptInput = document.getElementById('ai-prompt').value.trim();
-            if (!promptInput) return;
-
-            const btn = document.getElementById('ai-submit-btn');
-            const box = document.getElementById('ai-response-box');
-            const content = document.getElementById('ai-response-content');
-            box.classList.remove('hidden');
-            content.textContent = 'Analizando tu mezcla con la lógica de FL Studio...';
-            btn.disabled = true;
-
-            const s = getActiveSetupSummary();
-            const scanInfo = userSetup.roomScan
-                ? `\n- Medición acústica: Ruido ${userSetup.roomScan.noiseDb} dB (Gate ${userSetup.roomScan.gateRecDb} dB), Eco ${userSetup.roomScan.reverbTailMs} ms, Resonancia ${userSetup.roomScan.dominantHz} Hz.`
-                : '';
-
-            const systemPrompt = `Eres un ingeniero de mezcla urbano experto en FL Studio.
-Setup real: Micrófono ${s.micName}, Monitoreo ${s.monName}, Interfaz ${s.intName}, Cuarto ${s.roomName}, PC ${s.pcName}.${scanInfo}
-Modo de voz activo: ${activeVocalGuideMode === 'duo' ? '2 Voces (Colaboración)' : '1 Voz (Sola)'}.
-Regla de oro de colaboración: ${COLLAB_2_VOICES_GUIDE.regla_oro}
-Responde en español, directo y usando EXCLUSIVAMENTE plugins nativos de FL Studio (Fruity Parametric EQ 2, Fruity Limiter, Fruity Compressor, Fruity Reeverb 2, Fruity Delay 3, Fruity Stereo Enhancer, Fruity WaveShaper, Fruity Soft Clipper, Maximus).`;
-
-            const apiKey = '';
-            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
-
-            try {
-                const response = await fetch(apiUrl, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        contents: [{ parts: [{ text: promptInput }] }],
-                        systemInstruction: { parts: [{ text: systemPrompt }] }
-                    })
-                });
-                const result = await response.json();
-                const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
-                content.textContent = text || 'No se pudo obtener respuesta en este momento.';
-            } catch (err) {
-                content.textContent = 'Error de conexión al consultar la API. El Motor de Lógica y la Calculadora BPM siguen funcionando 100% offline.';
-            } finally {
-                btn.disabled = false;
+        // Restore persisted collaboration mode on load
+        window.addEventListener('DOMContentLoaded', () => {
+            const audioEl = document.getElementById('vocal-audio-player');
+            const playBtn = document.getElementById('ab-play-btn');
+            if (audioEl && playBtn) {
+                audioEl.addEventListener('pause', () => { playBtn.textContent = '▶ Reproducir'; });
+                audioEl.addEventListener('play', () => { playBtn.textContent = '⏸ Pausar'; });
             }
-        }
 
-        // Inicialización
-        window.onload = function () {
-            loadSetup();
-            selectInstrument('piano');
-            calculateBPM();
-            renderChecklist();
-            renderLevels('trap');
             let savedMode = 'solo';
-            try { savedMode = localStorage.getItem(SHARED_VOCAL_MODE_KEY) || localStorage.getItem(LOGIC_MODE_KEY) || 'solo'; } catch (e) {}
-            setVocalMode(savedMode);
-            setVocalGuideMode(savedMode);
-            loadExternalCollabGuide();
-        };
+            try {
+                savedMode = localStorage.getItem(VA_MODE_KEY) || 'solo';
+            } catch (e) {}
+            setAnalyzerVocalMode(savedMode);
+            renderSoundCatalog('voz_2voces');
+            calculateIndexBPM();
+            loadGuideFromHtmlFile();
+        });
     </script>
 </body>
 </html>
